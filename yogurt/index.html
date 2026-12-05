@@ -2,10 +2,17 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Vitantonio（ビタントニオ）ヨーグルトメーカー VYG-60-W を使って、36時間発酵ヨーグルトや通常ヨーグルトを安全かつ手軽に作るためのスマホ対応インタラクティブ手順書・タイマー・効能ガイドです。">
+  <meta name="theme-color" content="#2563eb">
+  <meta property="og:title" content="VYG-60-W ヨーグルトの作り方｜36時間発酵・通常ヨーグルト対応ガイド">
+  <meta property="og:description" content="VYG-60-W対応のチェックリスト、発酵・冷却タイマー、種菌ごとの効能・食べ方・継ぎ足しガイドを1ページにまとめたスマホ向け手順書。">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="VYG-60-W ヨーグルト">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23eff6ff'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%A5%9B%3C/text%3E%3C/svg%3E">
   <title>VYG-60-W ヨーグルトの作り方</title>
   <style>
     :root {
@@ -35,7 +42,7 @@
 
     body {
       margin: 0;
-      padding: 0 0 96px 0;
+      padding: 0 0 calc(96px + env(safe-area-inset-bottom, 0px)) 0;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -57,24 +64,6 @@
     .header-inner {
       max-width: 640px;
       margin: 0 auto;
-    }
-
-    .back-link-row {
-      margin-bottom: 4px;
-    }
-
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      text-decoration: none;
-    }
-
-    .back-link:hover {
-      color: var(--primary);
     }
 
     .header-top {
@@ -1254,20 +1243,337 @@
     }
 
     footer {
-      text-align: center;
+      text-align: left;
       font-size: 12px;
       color: var(--muted);
-      padding: 16px 14px 0;
+      padding: 16px 14px 8px;
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      line-height: 1.65;
     }
+
+    .footer-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .footer-notices {
+      margin: 0;
+      padding-left: 16px;
+    }
+
+    .footer-notices li {
+      margin-bottom: 4px;
+    }
+
+    /* Top 3-column Nav Tabs */
+    .top-nav-tabs {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .top-nav-tabs .tab-btn {
+      font-size: 13px;
+      padding: 10px 4px;
+    }
+
+    /* Docs View */
+    .docs-header-card {
+      padding-bottom: 14px;
+    }
+
+    .docs-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .docs-top-row h2 {
+      margin: 0;
+    }
+
+    .docs-lead {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .doc-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .doc-tab-btn {
+      border: 1.5px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .doc-tab-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .doc-search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .doc-search-row .history-search {
+      flex: 1;
+    }
+
+    .doc-search-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .doc-body-card {
+      padding: 16px;
+    }
+
+    .doc-meta-bar {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .doc-toc {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+
+    .doc-toc-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .doc-toc-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .doc-toc-link {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--primary-dark);
+      background: #fff;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 3px 9px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .doc-content {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .doc-h1 {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 4px 0 10px;
+      color: #111827;
+      line-height: 1.35;
+    }
+
+    .doc-h2 {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 22px 0 10px;
+      padding: 6px 10px;
+      background: #f3f4f6;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      color: #111827;
+      scroll-margin-top: 120px;
+    }
+
+    .doc-h3 {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin: 16px 0 6px;
+      color: #1f2937;
+    }
+
+    .doc-h4 {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 12px 0 4px;
+      color: #374151;
+    }
+
+    .doc-p {
+      margin: 0 0 10px;
+    }
+
+    .doc-list {
+      margin: 6px 0 12px;
+      padding-left: 20px;
+    }
+
+    .doc-list li {
+      margin-bottom: 5px;
+    }
+
+    .doc-hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 18px 0;
+    }
+
+    .doc-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 10px 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 460px;
+    }
+
+    .doc-table th, .doc-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 9px;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    .doc-table th {
+      background: #f3f4f6;
+      font-weight: 700;
+      color: #111827;
+      white-space: nowrap;
+    }
+
+    .doc-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .doc-alert {
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .doc-alert-title {
+      font-weight: 800;
+      margin-bottom: 3px;
+      font-size: 12.5px;
+    }
+
+    .doc-alert-tip {
+      background: var(--success-soft);
+      border-left-color: var(--success);
+      color: #14532d;
+    }
+
+    .doc-alert-important {
+      background: #eff6ff;
+      border-left-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    .doc-alert-warn {
+      background: var(--warn-bg);
+      border-left-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .doc-alert-danger {
+      background: var(--danger-bg);
+      border-left-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .doc-quote {
+      margin: 10px 0;
+      padding: 8px 12px;
+      border-left: 3px solid #d1d5db;
+      color: var(--muted);
+      background: #f9fafb;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .doc-mark {
+      background: #fef08a;
+      color: #111827;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .doc-back-top-wrap {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media print {
+      header, .top-nav-tabs, .docs-header-card, .doc-toc, .doc-back-top-wrap, footer, #makerView {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .doc-body-card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      .doc-table-wrap {
+        overflow: visible;
+      }
+    }
+
   </style>
 </head>
 <body>
 
   <header>
     <div class="header-inner">
-      <div class="back-link-row">
-        <a href="../" class="back-link">← アプリ一覧へ戻る</a>
-      </div>
       <div class="header-top">
         <div class="title-group">
           <h1>🥛 VYG-60-W ヨーグルトの作り方</h1>
@@ -1305,15 +1611,20 @@
   </header>
 
   <main>
-    <!-- コース切替（36時間 / 通常ヨーグルト） -->
-    <div class="tabs" role="tablist" aria-label="作成コース切替">
+    <!-- コース切替（36時間 / 通常ヨーグルト / 資料まとめ） -->
+    <div class="tabs top-nav-tabs" role="tablist" aria-label="作成コース・資料切替">
       <button type="button" class="tab-btn course-btn active" data-course="36h" id="course36h">
-        ⏱ 36時間ヨーグルト
+        ⏱ 36時間
       </button>
       <button type="button" class="tab-btn course-btn" data-course="normal" id="courseNormal">
-        🥛 通常ヨーグルト（7h〜）
+        🥛 通常(7h〜)
+      </button>
+      <button type="button" class="tab-btn" id="courseDocs">
+        📚 資料まとめ
       </button>
     </div>
+
+    <div id="makerView">
 
     <!-- 完成通知バナー（発酵完了後 / 冷却完了後に自動表示） -->
     <section class="complete-banner" id="completeBanner">
@@ -1531,7 +1842,7 @@
     <section class="card">
       <h2>📋 作成チェックリスト</h2>
       <div class="alert alert-warn course-36h-only">
-        <strong>失敗しない3原則</strong><br>
+        <strong>36時間ヨーグルト・失敗しない3原則</strong><br>
         ① <strong>成分無調整牛乳</strong>を使う（低温殺菌牛乳はNG）<br>
         ② <strong>違う種類の種菌を混ぜない</strong>（エサの奪い合い防止）<br>
         ③ <strong>熱湯消毒＆手洗い</strong>を徹底する
@@ -1552,7 +1863,7 @@
             <input type="checkbox" class="step-checkbox" data-step="s1">
             <span class="step-content">
               <span class="step-title">材料を用意する</span>
-              <p class="step-desc" id="stepIngredientsDesc"><strong>成分無調整牛乳（1L）</strong> と <strong id="stepStarterName">オハヨー ロイテリ菌ヨーグルト</strong> 80〜100g（1パック）。※低温殺菌牛乳・加工乳はNG。</p>
+              <p class="step-desc" id="stepIngredientsDesc"><strong>成分無調整牛乳（1L）</strong> と <strong id="stepStarterName">オハヨー ロイテリヨーグルト</strong> 80〜100g（1パック）。※低温殺菌牛乳・加工乳はNG。</p>
             </span>
           </label>
         </li>
@@ -1718,7 +2029,7 @@
       <div class="details-body">
         <p style="margin:10px 0 4px;"><strong>【なぜ36時間なのか？（共通メカニズム）】</strong></p>
         <ul style="margin-top:0;">
-          <li><strong>菌数が桁違いに増える</strong>：発酵後半に指数関数的に増え、通常のヨーグルトの数十〜数百倍規模の生菌を摂取できるとされます。</li>
+          <li><strong>菌数が大幅に増える</strong>：発酵後半にかけて増えやすく、通常のヨーグルトより多くの生菌を摂取できるとされます。</li>
           <li><strong>乳糖が大幅に分解</strong>：通常の7〜8時間より乳糖が大きく減るため乳糖不耐症の方でも食べやすくなります（※完全にゼロとは限らないため重度の方は少量から）。</li>
           <li><strong>カゼインの変性・部分分解</strong>：消化負担が軽くなるとされます（※<strong>乳アレルギーの方は食べられません</strong>）。</li>
           <li><strong>抗菌物質（バクテリオシン等）</strong>：悪玉菌の増殖を抑え、SIBO（小腸内細菌異常増殖症）やガス腹のケアをサポートします。</li>
@@ -2019,14 +2330,330 @@
       </div>
     </details>
 
+    </div><!-- /#makerView -->
+
+    <!-- 資料まとめビュー（4つのガイド全文） -->
+    <section id="docsView" class="hidden" aria-label="ヨーグルト資料まとめ">
+      <div class="card docs-header-card">
+        <div class="docs-top-row">
+          <h2>📚 ヨーグルト資料まとめ <span class="badge">全4ガイド収録</span></h2>
+          <button type="button" class="btn-mini" id="printDocBtn">🖨 印刷 / PDF</button>
+        </div>
+        <p class="docs-lead">作成マニュアル・36時間発酵の効能・通常ヨーグルト全10種・食べ方と注意事項の4資料をすべてこのページで読めます。</p>
+
+        <div class="doc-tabs" role="tablist" aria-label="資料切替">
+          <button type="button" class="doc-tab-btn active" data-doc-id="manual36h">📘 36h作成マニュアル</button>
+          <button type="button" class="doc-tab-btn" data-doc-id="effect36h">✨ 36h効能詳細</button>
+          <button type="button" class="doc-tab-btn" data-doc-id="normalGuide">🥛 通常菌別ガイド</button>
+          <button type="button" class="doc-tab-btn" data-doc-id="eatGuide">🥣 食べ方・コツ</button>
+        </div>
+
+        <div class="doc-search-row">
+          <input type="search" id="docSearchInput" class="history-search" placeholder="🔍 表示中の資料内をキーワード検索（例：オリゴ糖、R-1、41℃、ホエイ）">
+          <span class="doc-search-count" id="docSearchCount"></span>
+        </div>
+      </div>
+
+      <div class="card doc-body-card">
+        <article class="doc-article" data-doc-panel="manual36h">
+          <div class="doc-meta-bar">
+            <div class="doc-meta-desc">VYG-60-Wを使った36時間発酵の標準作業手順・衛生管理・温度設定・マイボタン登録</div>
+          </div>
+          <div class="doc-toc">
+            <div class="doc-toc-title">📑 目次（タップで移動）</div>
+            <div class="doc-toc-links">
+              <a href="#doc-manual36h-h-1" class="doc-toc-link">1. 36時間発酵ヨーグルトのポイントと期待される効能</a>
+              <a href="#doc-manual36h-h-2" class="doc-toc-link">2. 準備するもの</a>
+              <a href="#doc-manual36h-h-3" class="doc-toc-link">3. 事前準備（衛生管理と常温戻し）</a>
+              <a href="#doc-manual36h-h-4" class="doc-toc-link">4. 仕込み手順</a>
+              <a href="#doc-manual36h-h-5" class="doc-toc-link">5. VYG-60-W の操作手順</a>
+              <a href="#doc-manual36h-h-6" class="doc-toc-link">6. 発酵完了後〜冷却・食べ方・保存</a>
+              <a href="#doc-manual36h-h-7" class="doc-toc-link">7. お手入れ方法</a>
+              <a href="#doc-manual36h-h-8" class="doc-toc-link">8. 通常ヨーグルト（菌別の設定・作り方・ギリシャヨーグルト）</a>
+              <a href="#doc-manual36h-h-9" class="doc-toc-link">9. トラブルシューティング</a>
+            </div>
+          </div>
+          <div class="doc-content">
+<h1 class="doc-h1">Vitantonio VYG-60-W 36時間ヨーグルト作成マニュアル</h1>
+<p class="doc-p">Vitantonio（ビタントニオ）ヨーグルトメーカー <strong>VYG-60-W</strong> を使い、「36時間発酵ヨーグルト（スーパーヨーグルト）」を安全かつ安定して作るための標準作業マニュアルです。</p>
+<hr class="doc-hr">
+<h2 id="doc-manual36h-h-1" class="doc-h2">1. 36時間発酵ヨーグルトのポイントと期待される効能</h2>
+<h3 class="doc-h3">36時間発酵に共通するメリット</h3>
+<ul class="doc-list"><li><strong>乳糖の大幅な分解</strong>：長時間発酵させることで通常の7〜8時間発酵より乳糖が大幅に減少するため、牛乳でお腹がゴロゴロしやすい（乳糖不耐症の）方でも食べやすくなります（※完全にゼロとは限らないため重度の方は少量から確認）。</li><li><strong>カゼインの変性・部分分解</strong>：牛乳タンパク質の変性・部分分解が進み、消化負担が軽くなるとされます（※<strong>乳アレルギーの方は食べられません</strong>）。</li><li><strong>善玉菌の大幅な増殖</strong>：通常のヨーグルト（7〜8時間）よりはるかに多くの生菌を摂取でき、小腸の悪玉菌抑制やガス腹・SIBO（小腸内細菌異常増殖症）対策として注目されています。</li><li><strong>VYG-60-W</strong> は温度 25〜70℃（1℃刻み）・タイマー 30分〜99時間に対応しているため、36時間連続発酵にそのまま対応できます。</li></ul>
+<h3 class="doc-h3">種菌ごとの主な特徴・期待される効能</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>種菌（市販ヨーグルト）</th><th>主な菌</th><th>設定温度</th><th>期待される主な働き・効能</th><th>向いている人・注意点</th></tr></thead><tbody><tr><td><strong>オハヨー「ロイテリヨーグルト」</strong><br>（110g）</td><td>ロイテリ菌<br>（DSM 17938株）</td><td><strong>39〜40℃</strong><br>（※至適37〜38℃も可）</td><td>・<strong>口腔ケア</strong>（歯ぐきを丈夫で健康に保つ機能性表示食品）<br>・抗菌物質（ロイテリン等）による小腸の悪玉菌抑制（ガス腹・SIBO対策）<br>・免疫バランスの調整（※オキシトシン研究の主役は主に別株のATCC PTA 6475株）</td><td>腸活・口内ケアまで幅広く狙いたい方に。※妊娠中の36時間発酵摂取は控える・医師に相談が推奨。キシリトール使用のため犬にNG。</td></tr><tr><td><strong>雪印メグミルク「ナチュレ恵」</strong></td><td>ガセリ菌SP株＆ビフィズス菌SP株</td><td><strong>41℃</strong></td><td>・ガセリ菌が小腸、ビフィズス菌が大腸に届く（トクホ：腸内環境改善）<br>・<strong>内臓脂肪低減</strong>の研究（ガセリ菌SP株の働き）<br>・便通改善・お腹の張りケア</td><td>続けやすさ重視の方、マイルドに取り入れたい方に。※ビフィズス菌は嫌気性のため家庭培養では主にガセリ菌側が増えやすい。</td></tr><tr><td><strong>明治「LG21」</strong><br>（112g／112ml）</td><td>LG21乳酸菌<br>（OLL2716株）</td><td><strong>41℃</strong></td><td>・胃酸に強く、<strong>一時的な胃の負担をやわらげる</strong>（機能性表示食品）<br>・ピロリ菌対策の研究で注目<br>・胃から小腸までの消化管コンディションを総合的にケア</td><td>お腹だけでなく<strong>胃の弱さや不快感</strong>も気になる方に。</td></tr></tbody></table></div>
+<div class="doc-alert doc-alert-note"><div class="doc-alert-title">ℹ️ メモ</div><div>上記は一般的に研究・紹介されている働きであり、医薬品のような治療効果を保証するものではありません。体調や体質によって合う菌が異なるため、持病がある方や妊娠中・授乳中の方は医師に相談のうえ少量から試してください。</div></div>
+<hr class="doc-hr">
+<h2 id="doc-manual36h-h-2" class="doc-h2">2. 準備するもの</h2>
+<h3 class="doc-h3">材料</h3>
+<ul class="doc-list"><li><strong>成分無調整牛乳</strong>：1,000ml<ul class="doc-list"><li><strong>推奨</strong>：「種類別：牛乳（成分無調整）」（超高温瞬間殺菌・UHT）</li><li><strong>NG</strong>：低温殺菌牛乳、加工乳、乳飲料（固まりにくいため）</li></ul></li><li><strong>種菌となる市販ヨーグルト</strong>：<strong>80g〜100g</strong>（1カップ／1パック）<ul class="doc-list"><li>以下の中から <strong>1種類だけ</strong> を選びます。</li></ul></li></ul>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>おすすめ種菌</th><th>主な菌</th><th>設定温度</th><th>発酵時間</th><th>備考</th></tr></thead><tbody><tr><td><strong>オハヨー「ロイテリヨーグルト」</strong></td><td>ロイテリ菌（DSM 17938株）</td><td><strong>39℃ 〜 40℃</strong>（38℃も可）</td><td><strong>36時間</strong></td><td>110g。※妊婦さんは控える・医師に相談を推奨。キシリトール含有（犬NG）</td></tr><tr><td><strong>雪印メグミルク「ナチュレ恵」</strong></td><td>ガセリ菌・ビフィズス菌</td><td><strong>41℃</strong></td><td><strong>36時間</strong></td><td>比較的マイルドで妊婦さんでも安心とされます</td></tr><tr><td><strong>明治「LG21」</strong></td><td>LG21乳酸菌</td><td><strong>41℃</strong></td><td><strong>36時間</strong></td><td>—</td></tr></tbody></table></div>
+<div class="doc-alert doc-alert-important"><div class="doc-alert-title">📌 重要</div><div><strong>種類の違うヨーグルトを混ぜて使わないでください。</strong><br>菌同士がエサ（乳糖）の奪い合いをしてしまい、狙った菌が十分に増えなくなります。</div></div>
+<div class="doc-alert doc-alert-note"><div class="doc-alert-title">ℹ️ メモ</div><div><strong>イヌリン（水溶性食物繊維）について</strong><br>菌のエサとして少量加えるアレンジもありますが、SIBOやガス腹の症状が強い方は高FODMAP成分でかえってガスが溜まることがあります。まずは <strong>牛乳＋種菌ヨーグルトのみ</strong> で作るのがおすすめです。</div></div>
+<h3 class="doc-h3">器具</h3>
+<ul class="doc-list"><li>VYG-60-W 本体・カバー</li><li><strong>牛乳パックで作る場合（おすすめ）</strong>：付属の「牛乳パック用カバー」、（必要なら）専用スプーン</li><li><strong>付属の専用容器で作る場合</strong>：付属の専用容器（キャップ含む）、専用スプーン</li><li>熱湯（消毒用）</li></ul>
+<hr class="doc-hr">
+<h2 id="doc-manual36h-h-3" class="doc-h2">3. 事前準備（衛生管理と常温戻し）</h2>
+<div class="doc-alert doc-alert-danger"><div class="doc-alert-title">🚨 厳重注意</div><div>36時間の長時間発酵は雑菌が繁殖しやすいため、<strong>手洗いと熱湯消毒</strong>を毎回徹底してください。</div></div>
+<ol class="doc-list"><li><strong>材料を常温に戻す（約1時間前）</strong><ul class="doc-list"><li>牛乳と種菌ヨーグルトを冷蔵庫から出し、<strong>1時間ほど室温に置いて</strong>冷たさを取っておきます（温度低下による発酵不良を防ぐため。夏場は出しすぎに注意）。</li></ul></li><li><strong>手洗い</strong><ul class="doc-list"><li>作業前に石鹸で手をしっかり洗い、清潔なペーパータオル等で拭きます。</li></ul></li><li><strong>器具の熱湯消毒</strong><ul class="doc-list"><li>使うスプーン、牛乳パック用カバー（または専用容器・キャップ）に<strong>熱湯をまんべんなく回しかける</strong>か、熱湯に数分浸して消毒し、自然乾燥させます（ふきんで拭かないこと）。</li><li>※VYG-60-Wの樹脂パーツは、鍋でグツグツ煮る<strong>煮沸消毒・食洗機・乾燥機はすべて不可</strong>です。</li></ul></li></ol>
+<hr class="doc-hr">
+<h2 id="doc-manual36h-h-4" class="doc-h2">4. 仕込み手順</h2>
+<h3 class="doc-h3">パターンA：牛乳パックでそのまま作る（雑菌リスク最小・おすすめ）</h3>
+<ol class="doc-list"><li>牛乳パックの口を開け、種菌を入れるスペースを空けるため、牛乳を <strong>80〜100mlほど清潔なコップに移して減らします</strong>。</li><li>種菌ヨーグルト（80〜100g）を牛乳パックに入れます（スプーンを使う場合は必ず熱湯消毒したものを使用）。</li><li>パックの口をしっかり手で押さえて閉じ、<strong>上下左右に30秒ほどよく振って</strong>ダマがなくなるまで混ぜます（熱湯消毒した専用スプーンで底から混ぜてもOK）。</li><li>パックの口を閉じ、付属の <strong>「牛乳パック用カバー」</strong> をかぶせます。</li></ol>
+<h3 class="doc-h3">パターンB：付属の専用容器で作る</h3>
+<ol class="doc-list"><li>熱湯消毒した専用容器に種菌ヨーグルトを入れ、牛乳を少量（50〜100ml）加えてダマがなくなるまでよく混ぜます。</li><li>残りの牛乳を容器の容量（700〜800ml目安、あふれる手前）まで注ぎ、全体を均一に混ぜます。</li><li>消毒済みの容器キャップをしっかり閉めます。</li></ol>
+<hr class="doc-hr">
+<h2 id="doc-manual36h-h-5" class="doc-h2">5. VYG-60-W の操作手順</h2>
+<ol class="doc-list"><li>牛乳パック（または専用容器）を本体にセットし、本体カバーをかぶせます。<ul class="doc-list"><li>※直射日光・エアコンの風・振動のない平らな場所に設置してください。</li></ul></li><li>電源プラグをコンセントに差し込みます。</li><li><strong>[MENU 選択ボタン]</strong> を押して、マニュアル表示にします。</li><li><strong>[表示切替ボタン]</strong> を押して <strong>温度（TEMP）</strong> にし、<strong>[▲ / ▼ ボタン]</strong> で種菌に合わせた温度に設定します。<ul class="doc-list"><li>ロイテリ菌：<strong>39℃〜40℃</strong></li><li>ナチュレ恵（ガセリ菌）／LG21：<strong>41℃</strong></li></ul></li><li><strong>[表示切替ボタン]</strong> を押して <strong>時間（TIMER）</strong> にし、<strong>[▲ / ▼ ボタン]</strong> で <strong>36時間</strong> に設定します。</li><li><strong>[START / STOP ボタン]</strong> を押して発酵をスタートします。</li></ol>
+<h3 class="doc-h3">便利ワザ：マイボタン（MY BUTTON）に登録する</h3>
+<p class="doc-p">いつも同じ種菌で作る場合は、初回にマイボタンへ登録しておくと便利です。</p>
+<ol class="doc-list"><li>手順3〜5で温度（例：40℃）と時間（36時間）を合わせた状態にします。</li><li><strong>[MY BUTTON]</strong> を <strong>「ピッ」と鳴るまで長押し</strong> します（登録完了）。</li><li>次回からは <strong>[MY BUTTON]</strong> を1回押す → <strong>[START / STOP]</strong> を押すだけでスタートできます。</li></ol>
+<hr class="doc-hr">
+<h2 id="doc-manual36h-h-6" class="doc-h2">6. 発酵完了後〜冷却・食べ方・保存</h2>
+<ol class="doc-list"><li><strong>取り出し・安全確認</strong><ul class="doc-list"><li>36時間終了後、本体から取り出します。</li><li><strong>異臭（腐敗臭・アンモニア臭）・カビ・変色（ピンクや緑など）がないか必ず確認</strong>してください。</li></ul></li><li><strong>冷却（重要：最低4時間・理想は6時間〜一晩）</strong><ul class="doc-list"><li>出来立ては温かく緩めです。<strong>室温で30分ほど粗熱を取ってから、冷蔵庫で最低4時間（できれば6時間〜一晩）しっかり冷やします</strong>。</li><li>しっかり冷やすことで発酵が止まり、ホエイとなじんで全体が引き締まり、トロッとした食感に固まります。</li><li><strong>スケジュール目安</strong>：スタートから <strong>36時間後</strong> に発酵終了 → さらに <strong>4〜6時間後</strong> が食べ頃です（合計 <strong>40〜42時間</strong> 見ておくと安心です）。</li></ul></li><li><strong>食べ方（最初は少量から）</strong><ul class="doc-list"><li>36時間発酵ヨーグルトは菌の活性が強いため、<strong>最初は1日数十g（大さじ1〜2杯程度）の少量から</strong>始め、お腹の調子を見ながら少しずつ増やしてください。</li></ul></li><li><strong>保存期間</strong><ul class="doc-list"><li>冷蔵庫（10℃以下）で保存し、<strong>3〜5日以内（長くても1週間以内）</strong> を目安に食べ切ってください。</li></ul></li><li><strong>種菌の継ぎ足しレシピ（再利用：2〜4回目まで）</strong><ul class="doc-list"><li><strong>元の市販ヨーグルトから4回まで</strong>作ることができます（1回目：市販ヨーグルト → 2〜4回目：前回の出来上がりから<strong>食べる前に取り分けた清潔な部分、または中心部を 80〜100g</strong> 使用）。</li><li><strong>継ぎ足し前の確認</strong>：異臭・カビ・変色がないことを必ず確認し、熱湯消毒したスプーンで取り出してください。</li><li><strong>菌別の継ぎ足し調整</strong>：<ul class="doc-list"><li><strong>ロイテリ菌</strong>：39〜40℃（または38℃）・36時間。2回目以降は1回目より滑らかに固まりやすい傾向があります。</li><li><strong>ナチュレ恵</strong>：41℃・36時間。ビフィズス菌は嫌気性のため、継ぎ足すほどガセリ菌SP株側が優勢になります。</li><li><strong>LG21</strong>：41℃・36時間。前回酸味が強すぎた場合は継ぎ足し時に <strong>40℃</strong> へ1℃下げて調整します。</li></ul></li><li>雑菌汚染や菌の弱体化を防ぐため、<strong>4回目までで終了し、次は新しい市販ヨーグルトにリセット</strong>してください。</li></ul></li></ol>
+<hr class="doc-hr">
+<h2 id="doc-manual36h-h-7" class="doc-h2">7. お手入れ方法</h2>
+<ul class="doc-list"><li><strong>本体</strong>：水洗い不可。硬く絞った柔らかい布で拭き取ります。</li><li><strong>本体カバー・牛乳パック用カバー・専用容器・キャップ・スプーン</strong>：台所用中性洗剤と柔らかいスポンジで<strong>手洗い</strong>し、よく乾かします。</li><li><strong>禁止事項</strong>：食器洗い乾燥機・食器乾燥機・煮沸消毒・漂白剤・たわし・磨き粉は使用不可。</li></ul>
+<hr class="doc-hr">
+<h2 id="doc-manual36h-h-8" class="doc-h2">8. 通常ヨーグルト（菌別の設定・作り方・ギリシャヨーグルト）</h2>
+<p class="doc-p">VYG-60-Wは <strong>オートメニュー（40℃・7時間）</strong>、<strong>25℃からの低温マニュアル設定</strong>、<strong>付属の水切りフィルター</strong> を備えているため、普段使いの通常ヨーグルトも菌ごとの最適条件で手軽に作れます。</p>
+<blockquote class="doc-quote">詳しい菌ごとの効能・メカニズム・増やせない菌の注意点については、別紙 <strong>[通常ヨーグルト_菌別効能と作り方ガイド.md](通常ヨーグルト_菌別効能と作り方ガイド.md)</strong> をご参照ください。</blockquote>
+<h3 class="doc-h3">菌別・VYG-60-W 推奨設定 早見表（通常ヨーグルト）</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>種菌（代表商品）</th><th>主な菌株</th><th>推奨温度</th><th>推奨時間</th><th>VYG-60-W設定</th><th>主な特徴・効能</th></tr></thead><tbody><tr><td><strong>明治ブルガリア</strong></td><td>LB81乳酸菌</td><td><strong>40〜42℃</strong></td><td><strong>6〜7時間</strong></td><td><strong>オート</strong>（40℃・7h）</td><td>最も失敗しにくい王道。整腸・美肌サポート</td></tr><tr><td><strong>明治 R-1</strong></td><td>1073R-1乳酸菌</td><td><strong>42〜43℃</strong></td><td><strong>8〜9時間</strong></td><td><strong>マニュアル</strong>（43℃・8h）</td><td>免疫サポート・体調管理。※毎回新品推奨</td></tr><tr><td><strong>明治 LG21</strong></td><td>LG21乳酸菌</td><td><strong>40〜42℃</strong></td><td><strong>6〜7時間</strong></td><td><strong>オート</strong> または 41℃・7h</td><td>胃の健康ケア（胃もたれ・ピロリ菌研究）</td></tr><tr><td><strong>雪印 ナチュレ恵</strong></td><td>ガセリ菌SP株＆ビフィズス菌SP株</td><td><strong>40〜42℃</strong></td><td><strong>7〜8時間</strong></td><td><strong>オート</strong> または 41℃・7h</td><td>小腸＋大腸ケア、内臓脂肪の低減サポート</td></tr><tr><td><strong>森永 ビヒダス</strong></td><td>ビフィズス菌 BB536</td><td><strong>40〜42℃</strong></td><td><strong>7〜8時間</strong></td><td><strong>オート</strong>（40℃・7h）</td><td>大腸の整腸・便通改善、マイルドな味</td></tr><tr><td><strong>ダノンビオ</strong></td><td>ビフィズス菌 BE80</td><td><strong>40〜42℃</strong></td><td><strong>7〜8時間</strong></td><td><strong>オート</strong> または 40℃・8h</td><td>胃酸に強い、お腹の張り・便通ケア</td></tr><tr><td><strong>明治 PA-3</strong></td><td>PA-3乳酸菌</td><td><strong>41〜43℃</strong></td><td><strong>7〜8時間</strong></td><td><strong>マニュアル</strong>（42℃・8h）</td><td>プリン体に着目、尿酸値上昇を抑えるサポート</td></tr><tr><td><strong>カスピ海ヨーグルト</strong></td><td>クレモリス菌FC株</td><td><strong>27℃</strong>（27〜30℃）</td><td><strong>7時間〜</strong>（※粉末1回目は24h〜）</td><td><strong>マニュアル必須</strong>（27℃・7h〜）</td><td>独特の粘り（EPS）で整腸・血糖値ケア。※40℃NG</td></tr><tr><td><strong>ケフィア</strong></td><td>複数乳酸菌＋酵母</td><td><strong>25℃</strong></td><td><strong>24時間</strong></td><td><strong>マニュアル必須</strong>（25℃・24h）</td><td>乳酸菌＋酵母の複合発酵。※40℃NG</td></tr><tr><td><strong>豆乳ヨーグルト</strong></td><td>植物性乳酸菌 等</td><td><strong>40℃</strong></td><td><strong>6〜8時間</strong></td><td><strong>オート</strong>（40℃・7h）</td><td>コレステロールゼロ・乳糖フリー・イソフラボン</td></tr></tbody></table></div>
+<h3 class="doc-h3">基本の作り方とポイント</h3>
+<ul class="doc-list"><li><strong>基本比率</strong>：成分無調整牛乳（または成分無調整豆乳）<strong>1L</strong> に対し、種菌ヨーグルト <strong>100g</strong>（500mlなら50g／R-1・LG21は固形112gまたはドリンク112ml、PA-3は112g／ダノンビオは1カップ75g〜）。※乳アレルギー等で完全乳成分不使用の豆乳ヨーグルトを作る場合は、種菌も乳成分不使用の豆乳ヨーグルトを選んでください。</li><li><strong>通常ヨーグルトの継ぎ足し</strong>：雑菌混入や菌バランス劣化を防ぐため、<strong>基本は毎回新しい市販ヨーグルトがおすすめ</strong>（継ぎ足す場合でも最大1〜2回まで）。</li><li><strong>増やせない菌に注意</strong>：加熱殺菌された乳酸菌飲料（死菌タイプ）は固まらないため種菌にできません。また、ビフィズス菌（BB536・BE80等）は酸素に弱く家庭培養では増えにくい性質があります。</li></ul>
+<h3 class="doc-h3">ギリシャヨーグルト／水切りヨーグルト（付属フィルター使用）</h3>
+<ol class="doc-list"><li>まずプレーンヨーグルト（または36時間ヨーグルト）を作り、<strong>冷蔵庫でしっかり冷やします</strong>。</li><li>付属の専用容器に <strong>ギリシャヨーグルト用水切りフィルター</strong> をセットし、冷やしたヨーグルト（約400g）を入れます。</li><li>キャップをして冷蔵庫で <strong>約6〜8時間</strong> 置くと、ホエイ（乳清）が下に落ちて濃厚でもっちりしたギリシャヨーグルトが完成します。</li></ol>
+<hr class="doc-hr">
+<h2 id="doc-manual36h-h-9" class="doc-h2">9. トラブルシューティング</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>症状</th><th>原因と対処</th></tr></thead><tbody><tr><td><strong>ホエイ（水分）と固形に分離した</strong></td><td>36時間発酵ではよく起きます。異臭・変色がなければ<strong>失敗ではありません</strong>。混ぜて食べるか、付属の水切りフィルターでギリシャヨーグルト風にして食べられます。</td></tr><tr><td><strong>シャバシャバで固まらない</strong></td><td>低温殺菌牛乳や加工乳を使った／牛乳が冷たすぎた／設定温度が合っていない可能性があります。成分無調整牛乳（UHT）を1時間室温に戻してから再挑戦してください。</td></tr><tr><td><strong>酸味が強すぎる</strong></td><td>発酵が進みすぎています。次回は設定温度を1℃下げてみてください（例：40℃→39℃）。</td></tr><tr><td><strong>変な臭い・カビ・糸を引く・変色</strong></td><td>雑菌が繁殖しています。<strong>絶対に食べずに廃棄してください。</strong></td></tr></tbody></table></div>
+          </div>
+        </article>
+
+        <article class="doc-article hidden" data-doc-panel="effect36h">
+          <div class="doc-meta-bar">
+            <div class="doc-meta-desc">なぜ36時間なのかのメカニズム、ロイテリ菌・ナチュレ恵・LG21の詳しい働きと注意点</div>
+          </div>
+          <div class="doc-toc">
+            <div class="doc-toc-title">📑 目次（タップで移動）</div>
+            <div class="doc-toc-links">
+              <a href="#doc-effect36h-h-1" class="doc-toc-link">1. なぜ「通常の8時間」ではなく「36時間」なのか？</a>
+              <a href="#doc-effect36h-h-2" class="doc-toc-link">2. 各ヨーグルト（種菌）ごとの詳しい効能と特徴</a>
+              <a href="#doc-effect36h-h-3" class="doc-toc-link">3. 目的別の選び方（どれから始める？）</a>
+              <a href="#doc-effect36h-h-4" class="doc-toc-link">4. 食べ始めに知っておきたい注意点</a>
+            </div>
+          </div>
+          <div class="doc-content">
+<h1 class="doc-h1">36時間発酵ヨーグルト 効能・メカニズム詳細ガイド</h1>
+<p class="doc-p">「36時間発酵ヨーグルト（『SUPER GUT』ベース）」について、<strong>なぜ36時間かけるのか（メカニズム）</strong> と <strong>各ヨーグルト（種菌）ごとの詳しい働き・選び方・注意点</strong> をまとめた詳細ガイドです。</p>
+<hr class="doc-hr">
+<h2 id="doc-effect36h-h-1" class="doc-h2">1. なぜ「通常の8時間」ではなく「36時間」なのか？</h2>
+<p class="doc-p">通常の市販ヨーグルトや手作りヨーグルトは <strong>6〜8時間</strong> 程度で発酵を止めます。これは「酸味が強くなりすぎる前に食べやすい味に仕上げるため」です。<br>一方、36時間発酵には次の <strong>3つの大きな目的</strong> があります。</p>
+<h3 class="doc-h3">① 菌数が大幅に増える（倍増サイクルの差）</h3>
+<ul class="doc-list"><li>乳酸菌（特にロイテリ菌やガセリ菌など）は、至適温度でおよそ <strong>2〜3時間ごとに分裂して2倍</strong> になります。</li><li>発酵の後半（24時間〜36時間目）にかけて菌数は指数関数的に増え、通常のヨーグルトやサプリメント1粒と比べて <strong>数十倍〜数百倍規模（1食あたり数百億〜数千億個レベル）</strong> の生菌を摂取できるとされています。</li></ul>
+<h3 class="doc-h3">② 乳糖（ラクトース）の大幅な分解</h3>
+<ul class="doc-list"><li>乳酸菌は牛乳に含まれる <strong>乳糖（ラクトース）</strong> をエサにして乳酸を作り出します。</li><li>36時間じっくり発酵させることで通常の7〜8時間発酵より乳糖が大幅に減少するため、牛乳を飲むとお腹がゴロゴロする <strong>乳糖不耐症の方でも食べやすくなる</strong> のが大きな特徴です（※完全にゼロになるとは限らないため、重度の乳糖不耐症の方は少量から様子を見てください）。</li></ul>
+<h3 class="doc-h3">③ カゼイン（牛乳タンパク質）の変性・部分分解</h3>
+<ul class="doc-list"><li>長時間の発酵と乳酸による酸性化により、牛乳に含まれるタンパク質 <strong>カゼイン</strong> が凝固・変性し、一部がペプチド等に分解されることで消化しやすくなるとされます。</li><li>腸粘膜への負担を減らしたい方にとって通常の乳製品より取り入れやすい状態になりますが、<strong>乳アレルギー（カゼインアレルギー）の方は食べられません</strong>。</li></ul>
+<h3 class="doc-h3">④ 抗菌物質（バクテリオシン等）と短鎖脂肪酸の産生</h3>
+<ul class="doc-list"><li>特定の乳酸菌が十分に増殖すると、悪玉菌の増殖を抑える天然の抗菌ペプチド（<strong>バクテリオシン</strong>、ロイテリ菌の場合は<strong>ロイテリン</strong>など）を産生します。</li><li>本来は菌が少ないはずの小腸で悪玉菌が増えすぎてしまう <strong>SIBO（小腸内細菌異常増殖症）やガス腹</strong> に対し、小腸に定着しやすい菌を大量に送り込むことでバランスを立て直すアプローチとして注目されています。</li></ul>
+<hr class="doc-hr">
+<h2 id="doc-effect36h-h-2" class="doc-h2">2. 各ヨーグルト（種菌）ごとの詳しい効能と特徴</h2>
+<h3 class="doc-h3">① オハヨー乳業「ロイテリヨーグルト」（<em>Lactobacillus reuteri</em>）</h3>
+<ul class="doc-list"><li><strong>設定温度</strong>：<strong>39℃ 〜 40℃</strong> × 36時間（※ロイテリ菌本来の至適温度は <strong>37〜38℃</strong> 付近・42℃超で弱りやすいため、酸味を抑えたい場合やロイテリ菌優先なら <strong>38℃</strong> 設定も有効）</li><li><strong>主な菌株</strong>：ロイテリ菌 <strong>DSM 17938株</strong>（ヒト母乳・消化管由来の善玉菌／内容量110g・砂糖不使用・キシリトール使用）</li></ul>
+<h4 class="doc-h4">期待される主な働き・効能</h4>
+<ol class="doc-list"><li><strong>口腔ケア（機能性表示食品：歯ぐきを丈夫で健康に保つ）</strong><ul class="doc-list"><li>オハヨー「ロイテリヨーグルト」は、DSM 17938株により「口腔内フローラを良好にし、歯ぐきを丈夫で健康に保つ機能」が届出されている機能性表示食品です。口臭・歯周病菌ケアで広く知られています。</li></ul></li><li><strong>小腸の環境改善・SIBO／ガス腹対策</strong><ul class="doc-list"><li>ロイテリ菌は小腸に棲みつきやすく、天然の抗菌物質「ロイテリン」などの働きで悪玉菌の過剰な増殖を抑えるサポートをします。お腹の張り・ガス溜まり・便通の乱れに悩む方に人気があります。</li></ul></li><li><strong>免疫バランスの調整</strong><ul class="doc-list"><li>腸管免疫に働きかけ、過剰な炎症反応を落ち着かせるサポートが期待されます。</li></ul></li><li><strong>オキシトシン分泌・睡眠・美容に関する研究について（菌株の違いに注意）</strong><ul class="doc-list"><li>『SUPER GUT』等で注目される「迷走神経を介した<strong>オキシトシン</strong>分泌・深い睡眠・ストレス緩和・肌のハリ」に関する動物実験・研究の主役は、主に同種の別株である <strong>ATCC PTA 6475株</strong>（バイオガイア社のタブレット「ガストラス」等にDSM 17938株とともに配合）です。オハヨー「ロイテリヨーグルト」の関与成分は <strong>DSM 17938株</strong> であるため、株の違いを把握したうえで取り入れるのが正確です。</li></ul></li></ol>
+<h4 class="doc-h4">注意点</h4>
+<ul class="doc-list"><li>妊娠中の方における高濃度ロイテリ菌（36時間発酵）の摂取は、一般的に <strong>妊娠中は控える・医師に相談する</strong> よう案内されています。妊娠中は「ナチュレ恵」など別の菌を選ぶか、必ずかかりつけ医にご相談ください。</li><li>オハヨー「ロイテリヨーグルト」には甘味料として<strong>キシリトール</strong>が使用されているため、犬などのペットには絶対に与えないでください。</li></ul>
+<hr class="doc-hr">
+<h3 class="doc-h3">② 雪印メグミルク「ナチュレ 恵 megumi」（ガセリ菌SP株 ＆ ビフィズス菌SP株）</h3>
+<ul class="doc-list"><li><strong>設定温度</strong>：<strong>41℃</strong> × 36時間</li><li><strong>主な菌株</strong>：ガセリ菌SP株（<em>Lactobacillus gasseri</em> SBT2055）＋ ビフィズス菌SP株（<em>Bifidobacterium longum</em> SBT2928）</li></ul>
+<h4 class="doc-h4">期待される主な働き・効能</h4>
+<ol class="doc-list"><li><strong>小腸＋大腸のダブルケア（トクホ：腸内環境改善）</strong><ul class="doc-list"><li><strong>ガセリ菌SP株は主に「小腸」</strong>、<strong>ビフィズス菌SP株は主に「大腸」</strong> に定着しやすい性質を持ち、400gプレーンの「ナチュレ 恵 megumi」は特定保健用食品（腸内環境の改善に役立つ）です。</li></ul></li><li><strong>内臓脂肪低減の研究（ガセリ菌SP株）</strong><ul class="doc-list"><li>ガセリ菌SP株は食事由来の脂肪の吸収を抑え、<strong>内臓脂肪の蓄積を低減する働き</strong> がヒト試験で報告されています（※内臓脂肪低減を届出表示とする機能性表示食品は、同シリーズの「恵 megumi ガセリ菌SP株ヨーグルト」）。</li></ul></li><li><strong>マイルドで続けやすい・入手しやすい</strong><ul class="doc-list"><li>スーパーやコンビニで手に入りやすく、味もクセが少ないため初心者でも継続しやすい種菌です。</li></ul></li></ol>
+<h4 class="doc-h4">注意点</h4>
+<ul class="doc-list"><li>ビフィズス菌SP株は酸素を嫌う（偏性嫌気性）性質のため、家庭での36時間培養では主に<strong>ガセリ菌SP株などの乳酸菌側が増えやすい</strong>点にご留意ください。</li></ul>
+<hr class="doc-hr">
+<h3 class="doc-h3">③ 明治プロビオヨーグルト「LG21」（LG21乳酸菌）</h3>
+<ul class="doc-list"><li><strong>設定温度</strong>：<strong>41℃</strong> × 36時間</li><li><strong>主な菌株</strong>：LG21乳酸菌（<em>Lactobacillus paragasseri</em> OLL2716株／旧分類：<em>L. gasseri</em> OLL2716／食べるタイプ112g・ドリンク112ml）</li></ul>
+<h4 class="doc-h4">期待される主な働き・効能</h4>
+<ol class="doc-list"><li><strong>胃の健康サポート（機能性表示食品：一時的な胃の負担をやわらげる）</strong><ul class="doc-list"><li>多くの乳酸菌は強い胃酸で弱ってしまいますが、LG21は <strong>胃の中で生き抜いて働く力</strong> に特化して選ばれた菌株です。一時的な <strong>胃の負担・胃もたれ・みぞおちの不快感</strong> を和らげる機能が報告されています。</li></ul></li><li><strong>ピロリ菌対策の研究で有名</strong><ul class="doc-list"><li>胃のトラブルの原因となるピロリ菌の活動抑制に関する研究報告が多く、胃腸の入り口からコンディションを整えたい方に選ばれます。</li></ul></li><li><strong>胃〜小腸までのトータルケア</strong><ul class="doc-list"><li>ガセリ菌の仲間（パラガセリ菌）であるため、胃だけでなく小腸以降の環境サポートにも役立ちます。ストレスで胃腸が弱りやすい方や、食後の胃の重さが気になる方におすすめです。</li></ul></li></ol>
+<hr class="doc-hr">
+<h2 id="doc-effect36h-h-3" class="doc-h2">3. 目的別の選び方（どれから始める？）</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>いま一番気になる悩み・目的</th><th>おすすめの種菌</th></tr></thead><tbody><tr><td>ガス腹・SIBO対策・睡眠の質・美容・口内ケアまで狙いたい</td><td><strong>ロイテリヨーグルト</strong>（39〜40℃）</td></tr><tr><td>まずは手に入りやすくマイルドに腸全体を整えたい・内臓脂肪も気になる</td><td><strong>ナチュレ恵</strong>（41℃）</td></tr><tr><td>妊娠中・授乳中などで穏やかに腸活したい</td><td><strong>ナチュレ恵</strong>（41℃）※医師にもご相談ください</td></tr><tr><td>胃もたれ・胃の弱さ・ストレス性の胃腸不調が気になる</td><td><strong>明治 LG21</strong>（41℃）</td></tr></tbody></table></div>
+<h3 class="doc-h3">ローテーションのコツ</h3>
+<ul class="doc-list"><li><strong>同じ容器で混ぜて発酵させない</strong>（菌同士が乳糖を奪い合うため）。</li><li>複数の菌を取り入れたい場合は、<strong>「1〜4回目はロイテリ菌 → 次のサイクル（1〜4回目）はナチュレ恵」</strong> のようにサイクルごとに切り替えるか、別々に作って交互に食べるのがおすすめです。</li></ul>
+<hr class="doc-hr">
+<h2 id="doc-effect36h-h-4" class="doc-h2">4. 食べ始めに知っておきたい注意点</h2>
+<ol class="doc-list"><li><strong>最初は少量（1日大さじ1〜2杯）から</strong><ul class="doc-list"><li>36時間発酵ヨーグルトは菌数が非常に多いため、食べ始めの3〜7日間ほど、一時的にお腹が張る・ガスが増える・便が緩くなる（いわゆる腸内環境の変化／ダイオフ反応のような症状）が出ることがあります。</li><li>いきなり100g以上食べず、<strong>大さじ1〜2杯（20〜30g）から始めて様子を見ながら増やす</strong>のが安全です。</li></ul></li><li><strong>体質に合わないサイン</strong><ul class="doc-list"><li>少量でも強い腹痛・下痢・蕁麻疹などが続く場合は中止し、別の種菌を試すか医師にご相談ください。</li></ul></li><li><strong>医療的な注意点</strong><ul class="doc-list"><li>本ガイドは一般的な研究知見や腸活メソッドとして紹介されている内容を整理したものであり、病気の診断・治療を目的とするものではありません。持病（免疫不全・重い消化器疾患など）がある方、服薬中の方、妊娠中の方は事前にかかりつけ医へご相談ください。</li></ul></li></ol>
+          </div>
+        </article>
+
+        <article class="doc-article hidden" data-doc-panel="normalGuide">
+          <div class="doc-meta-bar">
+            <div class="doc-meta-desc">ブルガリア・R-1・LG21・ビヒダス・PA-3・カスピ海・ケフィア・豆乳など全10種比較</div>
+          </div>
+          <div class="doc-toc">
+            <div class="doc-toc-title">📑 目次（タップで移動）</div>
+            <div class="doc-toc-links">
+              <a href="#doc-normalGuide-h-1" class="doc-toc-link">1. 菌別 効能・発酵条件 一覧比較表</a>
+              <a href="#doc-normalGuide-h-2" class="doc-toc-link">2. 各菌ごとの詳しい効能と作り方・コツ</a>
+              <a href="#doc-normalGuide-h-3" class="doc-toc-link">3. 目的別・おすすめの菌 選び方チャート</a>
+              <a href="#doc-normalGuide-h-4" class="doc-toc-link">4. 知っておきたい重要知識（増やせない菌・家庭培養の注意点）</a>
+              <a href="#doc-normalGuide-h-5" class="doc-toc-link">5. 固さ・酸味のコントロール早見表</a>
+            </div>
+          </div>
+          <div class="doc-content">
+<h1 class="doc-h1">通常ヨーグルト 菌別 効能・作り方 徹底ガイド（VYG-60-W対応）</h1>
+<p class="doc-p">Vitantonio（ビタントニオ）ヨーグルトメーカー <strong>VYG-60-W</strong>（温度 25〜70℃・タイマー 30分〜99時間・オートメニュー「40℃・7時間」搭載）を使い、通常のヨーグルトを<strong>菌（種菌となる市販ヨーグルト）ごとに最適な条件で作る方法</strong>と、<strong>菌別の詳しい効能・選び方・注意点</strong>を徹底的にまとめたガイドです。</p>
+<hr class="doc-hr">
+<h2 id="doc-normalGuide-h-1" class="doc-h2">1. 菌別 効能・発酵条件 一覧比較表</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>種菌（代表商品）</th><th>主な菌株</th><th>推奨温度</th><th>推奨時間</th><th>VYG-60-W設定</th><th>主な期待される効能</th></tr></thead><tbody><tr><td><strong>明治ブルガリアヨーグルト</strong></td><td><strong>LB81乳酸菌</strong><br>（ブルガリア菌＋サーモフィラス菌）</td><td><strong>40〜42℃</strong></td><td><strong>6〜7時間</strong></td><td><strong>オート</strong>（40℃・7h）<br>またはマニュアル</td><td>王道の整腸・便通改善、肌の弾力・乾燥ケア（美肌サポート）</td></tr><tr><td><strong>明治 R-1</strong></td><td><strong>1073R-1乳酸菌</strong></td><td><strong>42〜43℃</strong></td><td><strong>8〜9時間</strong></td><td><strong>マニュアル</strong><br>（43℃・8h〜）</td><td>免疫サポート・体調管理（NK細胞活性化、EPS多糖体の働き）</td></tr><tr><td><strong>明治 LG21</strong></td><td><strong>LG21乳酸菌</strong><br>（OLL2716株）</td><td><strong>40〜42℃</strong></td><td><strong>6〜7時間</strong></td><td><strong>オート</strong>（40℃・7h）<br>またはマニュアル41℃</td><td>胃酸に強く胃で働く、一時的な胃もたれ・胃の不快感ケア、ピロリ菌研究</td></tr><tr><td><strong>雪印メグミルク ナチュレ恵</strong></td><td><strong>ガセリ菌SP株</strong>＆<br><strong>ビフィズス菌SP株</strong></td><td><strong>40〜42℃</strong></td><td><strong>7〜8時間</strong></td><td><strong>オート</strong>（40℃・7h）<br>またはマニュアル41℃</td><td>小腸＋大腸のダブルケア（トクホ：腸内環境改善）、ガセリ菌SP株の内臓脂肪低減研究</td></tr><tr><td><strong>森永 ビヒダス</strong></td><td><strong>ビフィズス菌 BB536</strong></td><td><strong>40〜42℃</strong></td><td><strong>7〜8時間</strong></td><td><strong>オート</strong>（40℃・7h）</td><td>大腸の整腸・便通改善、花粉症などアレルギー症状緩和の研究、マイルドな味</td></tr><tr><td><strong>ダノンビオ（プレーン）</strong></td><td><strong>ビフィズス菌 BE80</strong></td><td><strong>40〜42℃</strong></td><td><strong>7〜8時間</strong></td><td><strong>オート</strong>（40℃・7h）<br>またはマニュアル40℃・8h</td><td>胃酸に強く生きて腸まで届く、お腹の張り（膨満感）軽減、便通スムーズ</td></tr><tr><td><strong>明治 PA-3</strong></td><td><strong>PA-3乳酸菌</strong><br>（<em>L. gasseri</em> PA-3）</td><td><strong>41〜43℃</strong></td><td><strong>7〜8時間</strong></td><td><strong>マニュアル</strong><br>（42℃・8h）</td><td>プリン体に着目、<strong>食後の尿酸値上昇を抑える</strong>サポート</td></tr><tr><td><strong>カスピ海ヨーグルト</strong></td><td><strong>クレモリス菌FC株</strong></td><td><strong>27〜30℃</strong></td><td><strong>7時間〜</strong><br>（※粉末1回目は24h〜）</td><td><strong>マニュアル必須</strong><br>（27℃・7h〜）</td><td>独特の粘り（EPS）による整腸、食後血糖値・コレステロール上昇抑制の研究</td></tr><tr><td><strong>ケフィア（粉末種菌）</strong></td><td><strong>複数乳酸菌＋酵母</strong></td><td><strong>25℃</strong></td><td><strong>24時間</strong><br>（豆乳18〜24h）</td><td><strong>マニュアル必須</strong><br>（25℃・24h）</td><td>乳酸菌＋酵母の複合発酵による腸内フローラ多様性サポート、爽やかな風味</td></tr><tr><td><strong>豆乳ヨーグルト</strong></td><td><strong>植物性乳酸菌</strong>等<br>（無調整豆乳ベース）</td><td><strong>40℃</strong></td><td><strong>6〜8時間</strong></td><td><strong>オート</strong>（40℃・7h）</td><td>コレステロールゼロ・乳糖フリー、大豆イソフラボン（美容）、オリゴ糖</td></tr></tbody></table></div>
+<div class="doc-alert doc-alert-note"><div class="doc-alert-title">ℹ️ メモ</div><div>上記の効能は各菌株に関する一般的な研究報告・機能性表示食品／特定保健用食品の知見を整理したものであり、医薬品のような治療効果を保証するものではありません。また、後述のとおり<strong>家庭培養では市販品と全く同じ菌数バランス・機能性成分（EPSやビフィズス菌量など）を完全に再現できるとは限らない</strong>点にご留意ください。</div></div>
+<hr class="doc-hr">
+<h2 id="doc-normalGuide-h-2" class="doc-h2">2. 各菌ごとの詳しい効能と作り方・コツ</h2>
+<h3 class="doc-h3">① LB81乳酸菌（明治ブルガリアヨーグルト）</h3>
+<ul class="doc-list"><li><strong>菌の正体</strong>：ブルガリア菌（<em>Lactobacillus delbrueckii</em> subsp. <em>bulgaricus</em> 2038株）＋ サーモフィラス菌（<em>Streptococcus thermophilus</em> 1131株）</li><li><strong>期待される効能</strong><ol class="doc-list"><li><strong>王道の整腸作用</strong>：腸内フローラのバランスを整え、便通を改善する（トクホとして広く知られる働き）。</li><li><strong>腸管バリア機能＆美肌サポート</strong>：腸のバリア機能を高め、皮膚の弾力や乾燥など肌コンディション維持に関する研究報告がある。</li></ol></li><li><strong>VYG-60-Wでの作り方</strong><ul class="doc-list"><li><strong>材料</strong>：成分無調整牛乳 1L ＋ ブルガリアヨーグルト（プレーン）100g（500mlなら50g）</li><li><strong>設定</strong>：<strong>オートメニュー（40℃・7時間）</strong> でOK。</li><li><strong>コツ</strong>：家庭で最も再現性が高く失敗しにくい王道。酸味を抑えたい場合は <strong>マニュアル40℃・6時間</strong>、しっかり固め・酸味ありなら <strong>41〜42℃・7〜8時間</strong> に調整。</li></ul></li></ul>
+<hr class="doc-hr">
+<h3 class="doc-h3">② 1073R-1乳酸菌（明治プロビオヨーグルト R-1）</h3>
+<ul class="doc-list"><li><strong>菌の正体</strong>：<em>Lactobacillus delbrueckii</em> subsp. <em>bulgaricus</em> OLL1073R-1株</li><li><strong>期待される効能</strong><ol class="doc-list"><li><strong>免疫サポート・体調管理</strong>：菌が作り出す多糖体 <strong>EPS（Exopolysaccharide）</strong> に着目して選ばれた菌株。NK（ナチュラルキラー）細胞の活性化や、季節の変わり目の体調管理・風邪対策で広く人気。</li></ol></li><li><strong>VYG-60-Wでの作り方</strong><ul class="doc-list"><li><strong>材料</strong>：成分無調整牛乳 1L ＋ R-1（固形カップ1個 112g、またはドリンクタイプ1本 112ml）</li><li><strong>設定</strong>：<strong>マニュアル 43℃・8時間</strong>（固まりが緩ければ9〜10時間まで延長）</li><li><strong>固形 vs ドリンクの違い</strong>：<ul class="doc-list"><li><strong>固形タイプ</strong>：スプーンですくえるしっかりした固さに仕上がりやすい。</li><li><strong>ドリンクタイプ</strong>：牛乳パックに注ぎやすく混ざりやすいが、仕上がりはやや柔らかめ（トロッと系）になりやすい。</li></ul></li><li><strong>重要な注意点</strong>：<ul class="doc-list"><li>40℃・7時間（オート）だと緩く固まりにくい場合が多いため、<strong>42〜43℃・8時間〜</strong> が安定。</li><li>市販品と同等のEPS量・機能性を家庭で完全再現することは難しいとされます（工場では厳密なpH・温度・栄養管理が行われているため）。</li><li><strong>継ぎ足し非推奨</strong>：菌バランスが崩れやすいため、毎回新しい市販R-1を種菌にするのが原則。</li></ul></li></ul></li></ul>
+<hr class="doc-hr">
+<h3 class="doc-h3">③ LG21乳酸菌（明治プロビオヨーグルト LG21）</h3>
+<ul class="doc-list"><li><strong>菌の正体</strong>：<em>Lactobacillus paragasseri</em> OLL2716株（旧分類：ガセリ菌）</li><li><strong>期待される効能</strong><ol class="doc-list"><li><strong>胃の健康ケア</strong>：胃酸に非常に強く、胃粘膜に定着して働く力が強い菌株。一時的な胃の負担（胃もたれ・みぞおちの不快感）を和らげる機能性で知られる。</li><li><strong>ピロリ菌対策の研究</strong>：胃トラブルの原因となるピロリ菌の活動抑制に関する研究報告が豊富。</li></ol></li><li><strong>VYG-60-Wでの作り方</strong><ul class="doc-list"><li><strong>材料</strong>：成分無調整牛乳 1L ＋ LG21（固形1個 112g、またはドリンク1本 112ml）</li><li><strong>設定</strong>：<strong>オートメニュー（40℃・7時間）</strong> または <strong>マニュアル 41℃・7時間</strong></li><li><strong>コツ</strong>：酸味が立ちやすいスッキリした味わい。43℃など高すぎる温度にすると酸味が強く出やすいため <strong>40〜41℃</strong> がおすすめ。</li></ul></li></ul>
+<hr class="doc-hr">
+<h3 class="doc-h3">④ ガセリ菌SP株 ＆ ビフィズス菌SP株（雪印メグミルク ナチュレ 恵 megumi）</h3>
+<ul class="doc-list"><li><strong>菌の正体</strong>：ガセリ菌SP株（<em>Lactobacillus gasseri</em> SBT2055）＋ ビフィズス菌SP株（<em>Bifidobacterium longum</em> SBT2928）</li><li><strong>期待される効能</strong><ol class="doc-list"><li><strong>小腸＋大腸のダブルケア（トクホ）</strong>：ガセリ菌SP株が小腸、ビフィズス菌SP株が大腸に定着し、腸内環境の改善に役立つ（400gプレーンの「ナチュレ 恵 megumi」は特定保健用食品）。</li><li><strong>内臓脂肪低減の研究（ガセリ菌SP株）</strong>：ガセリ菌SP株は食事由来の脂肪吸収を抑え、内臓脂肪を減らす働きが報告されている（※内臓脂肪低減を届出表示とする機能性表示食品は、同シリーズの「恵 megumi ガセリ菌SP株ヨーグルト」）。</li><li><strong>便通改善・続けやすさ</strong>：酸味が穏やかでクセが少なく、毎日続けやすい。</li></ol></li><li><strong>VYG-60-Wでの作り方</strong><ul class="doc-list"><li><strong>材料</strong>：成分無調整牛乳 1L ＋ ナチュレ恵（プレーン）100g</li><li><strong>設定</strong>：<strong>オートメニュー（40℃・7時間）</strong> または <strong>マニュアル 41℃・7〜8時間</strong></li><li><strong>注意点</strong>：ビフィズス菌は酸素を嫌う（嫌気性）ため、家庭培養では乳酸菌側が優勢になりやすい。継ぎ足しは避けるか1〜2回までにするのが安心。</li></ul></li></ul>
+<hr class="doc-hr">
+<h3 class="doc-h3">⑤ ビフィズス菌 BB536（森永ビヒダス プレーンヨーグルト）</h3>
+<ul class="doc-list"><li><strong>菌の正体</strong>：<em>Bifidobacterium longum</em> BB536（ヒト由来の代表的なビフィズス菌）</li><li><strong>期待される効能</strong><ol class="doc-list"><li><strong>大腸の整腸・便通改善</strong>：生きて大腸まで届き、酢酸や乳酸を作り出して悪玉菌を抑え、腸のぜん動運動を促す。</li><li><strong>アレルギー症状緩和の研究</strong>：花粉症など季節性のアレルギー症状緩和に関する研究報告もある。</li></ol></li><li><strong>VYG-60-Wでの作り方</strong><ul class="doc-list"><li><strong>材料</strong>：成分無調整牛乳 1L ＋ ビヒダス（プレーン）100g</li><li><strong>設定</strong>：<strong>オートメニュー（40℃・7時間）</strong>（冬場や固め希望なら8時間）</li><li><strong>注意点</strong>：酸味が少なく非常に食べやすい仕上がりになるが、BB536（ビフィズス菌）自体は酸素に弱く家庭環境では増えにくい。確実なビフィズス菌摂取を重視する場合は市販品と併用し、継ぎ足しは控える。</li></ul></li></ul>
+<hr class="doc-hr">
+<h3 class="doc-h3">⑥ ビフィズス菌 BE80（ダノンビオ プレーン・砂糖不使用）</h3>
+<ul class="doc-list"><li><strong>菌の正体</strong>：<em>Bifidobacterium animalis</em> subsp. <em>lactis</em> CNCM I-2494（BE80菌）</li><li><strong>期待される効能</strong><ol class="doc-list"><li><strong>高生存率で生きて腸まで届く</strong>：胃酸に強く、生きたまま大腸へ届きやすいビフィズス菌。</li><li><strong>お腹の張り・便通ケア</strong>：お腹の張り（膨満感・ガス）を和らげ、便通をスムーズに保つ働きで知られる。</li></ol></li><li><strong>VYG-60-Wでの作り方</strong><ul class="doc-list"><li><strong>材料</strong>：成分無調整牛乳 900ml〜1L ＋ ダノンビオ（プレーン・砂糖不使用）1カップ（75g）〜100g</li><li><strong>設定</strong>：<strong>オートメニュー（40℃・7時間）</strong> または <strong>マニュアル 40℃・8時間</strong></li><li><strong>コツ</strong>：クリーミーで酸味が少ない仕上がり。砂糖不使用タイプを使うとプレーンとして使いやすい。ビフィズス菌系のため毎回新品の種菌が望ましい。</li></ul></li></ul>
+<hr class="doc-hr">
+<h3 class="doc-h3">⑦ PA-3乳酸菌（明治プロビオヨーグルト PA-3）</h3>
+<ul class="doc-list"><li><strong>菌の正体</strong>：<em>Lactobacillus gasseri</em> PA-3（PA-3株）</li><li><strong>期待される効能</strong><ol class="doc-list"><li><strong>尿酸値対策（プリン体ケア）</strong>：プリン体を取り込んで分解・利用する性質を持ち、食後の尿酸値の上昇を抑制する機能が報告されている機能性表示食品。</li></ol></li><li><strong>VYG-60-Wでの作り方</strong><ul class="doc-list"><li><strong>材料</strong>：成分無調整牛乳 1L ＋ PA-3（食べるタイプ 112g または ドリンクタイプ 112g）</li><li><strong>設定</strong>：<strong>マニュアル 42℃・8時間</strong>（様子を見て7〜9時間）</li><li><strong>注意点</strong>：R-1同様にやや高めの温度が安定。機能性を重視する場合は継ぎ足しせず、毎回新しい市販PA-3を使用。</li></ul></li></ul>
+<hr class="doc-hr">
+<h3 class="doc-h3">⑧ クレモリス菌FC株（カスピ海ヨーグルト）</h3>
+<ul class="doc-list"><li><strong>菌の正体</strong>：<em>Lactococcus lactis</em> subsp. <em>cremoris</em> FC株</li><li><strong>期待される効能</strong><ol class="doc-list"><li><strong>粘り成分（EPS）による整腸作用</strong>：独特のねばり成分（多糖体）が消化液で分解されにくく大腸まで届き、便通や腸内環境を整える。</li><li><strong>生活習慣病・免疫サポートの研究</strong>：食後血糖値の上昇を緩やかにする働きや、コレステロール対策・免疫サポートの研究報告がある。</li></ol></li><li><strong>VYG-60-Wでの作り方</strong><ul class="doc-list"><li><strong>市販パックを使う場合</strong>：成分無調整牛乳 1L ＋ 市販カスピ海ヨーグルト 100g（500mlなら50g） → <strong>マニュアル必須：27℃・7時間</strong>（VYG-60公式設定／目安6〜10時間）</li><li><strong>粉末種菌（フジッコ等 1包3g）を使う1回目</strong>：成分無調整牛乳 <strong>500ml</strong> ＋ 粉末種菌 1包 → <strong>27℃・24時間〜</strong>（室温20〜30℃では24〜72時間かかります）</li><li><strong>最重要ポイント</strong>：<ul class="doc-list"><li><strong>40℃のオートメニューは絶対に使わないでください</strong>（温度が高すぎるとクレモリス菌が弱り、固まらない・粘りが出ない原因になります）。</li><li>酸味が少なくもっちり・とろーり食感。植え継ぎ（継ぎ足し）に最も向く菌で、次の種は<strong>冷蔵1週間以内</strong>に使用し、<strong>1〜数ヶ月</strong>を目安に新品へリセットするのが公式推奨です。</li></ul></li></ul></li></ul>
+<hr class="doc-hr">
+<h3 class="doc-h3">⑨ ケフィア（乳酸菌＋酵母の共生発酵）</h3>
+<ul class="doc-list"><li><strong>菌の正体</strong>：複数種の乳酸菌（ラクトコッカス属・ラクトバチルス属など）＋ 酵母（サッカロマイセス属など）</li><li><strong>期待される効能</strong><ol class="doc-list"><li><strong>腸内フローラの多様性サポート</strong>：単独の乳酸菌ではなく、複数種の乳酸菌と酵母が共生発酵することで多様な代謝産物を生み出す。</li><li><strong>便通改善・爽やかな風味</strong>：微量の炭酸や発酵風味があり、さっぱり食べやすい。</li></ol></li><li><strong>VYG-60-Wでの作り方</strong><ul class="doc-list"><li><strong>材料</strong>：成分無調整牛乳（または無調整豆乳）500ml〜1L ＋ 市販ケフィア粉末種菌 1包</li><li><strong>設定</strong>：<strong>マニュアル必須：25℃・24時間</strong>（豆乳の場合は <strong>18〜24時間</strong>）</li><li><strong>コツ</strong>：VYG-60-Wの最低温度 <strong>25℃</strong> を活用。40℃にすると菌・酵母が死滅するため厳禁。酵母がわずかにガスを発生させるため、パックや蓋は完全に密閉しすぎないよう注意。</li></ul></li></ul>
+<hr class="doc-hr">
+<h3 class="doc-h3">⑩ 豆乳ヨーグルト（植物性乳酸菌／市販種菌）</h3>
+<ul class="doc-list"><li><strong>菌の正体</strong>：市販の豆乳ヨーグルト（マルサンアイ「豆乳グルト」のすんき漬け由来・植物性乳酸菌 TUA4408L株 等）または市販プレーンヨーグルトの乳酸菌</li><li><strong>期待される効能</strong><ol class="doc-list"><li><strong>コレステロールゼロ＆乳糖フリー</strong>：牛乳でお腹がゴロゴロする方（乳糖不耐症）や脂質・コレステロールを控えたい方に最適。TUA4408L株はお通じ改善の機能性表示食品としても知られる。</li><li><strong>大豆イソフラボン＆大豆オリゴ糖</strong>：美容・ホルモンバランスサポートに役立つイソフラボンに加え、豆乳に含まれるオリゴ糖が善玉菌のエサになる。</li></ol></li><li><strong>VYG-60-Wでの作り方</strong><ul class="doc-list"><li><strong>材料</strong>：<strong>成分無調整豆乳 1L</strong> ＋ 市販の豆乳ヨーグルト（またはプレーンヨーグルト）100g</li><li><strong>設定</strong>：<strong>オートメニュー（40℃・7時間）</strong>（豆乳は牛乳より早く固まりやすいため、6〜7時間で確認）</li><li><strong>コツ・注意点</strong>：<ul class="doc-list"><li>基本は成分無調整豆乳（大豆固形分9%以上がしっかり固まりやすい）。えぐみが気になる場合はビタントニオ公式レシピ通り「調製豆乳」でも作れる（製品により固まりにくい場合あり）。</li><li><strong>乳アレルギーの方・完全乳成分不使用にしたい場合</strong>は、種菌に牛乳由来のプレーンヨーグルトを使わず、必ず「豆乳グルト」等の<strong>乳成分不使用の植物性豆乳ヨーグルト</strong>を選んでください。</li></ul></li></ul></li></ul>
+<hr class="doc-hr">
+<h2 id="doc-normalGuide-h-3" class="doc-h2">3. 目的別・おすすめの菌 選び方チャート</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>いま一番気になる悩み・目的</th><th>おすすめの種菌（通常ヨーグルト）</th></tr></thead><tbody><tr><td><strong>季節の変わり目の体調管理・免疫ケア</strong></td><td><strong>明治 R-1</strong>（43℃・8h）</td></tr><tr><td><strong>胃もたれ・胃の不快感・胃の弱さ</strong></td><td><strong>明治 LG21</strong>（40〜41℃・7h）</td></tr><tr><td><strong>まずは失敗なく美味しい王道・美肌ケア</strong></td><td><strong>明治ブルガリア（LB81）</strong>（40℃・7h）</td></tr><tr><td><strong>便秘改善・お腹の張りケア・マイルドな味</strong></td><td><strong>森永ビヒダス（BB536）</strong> / <strong>ダノンビオ（BE80）</strong>（40℃・7〜8h）</td></tr><tr><td><strong>内臓脂肪・お腹まわりが気になる</strong></td><td><strong>雪印 ナチュレ恵（ガセリ菌SP株）</strong>（40〜41℃・7〜8h）</td></tr><tr><td><strong>尿酸値・プリン体が気になる</strong></td><td><strong>明治 PA-3</strong>（42℃・8h）</td></tr><tr><td><strong>とろーり食感・酸味控えめ・血糖値ケア</strong></td><td><strong>カスピ海ヨーグルト（クレモリス菌FC株）</strong>（27℃・8h）</td></tr><tr><td><strong>乳製品を控えたい・コレステロールゼロ</strong></td><td><strong>豆乳ヨーグルト</strong>（40℃・6〜7h）</td></tr><tr><td><strong>乳酸菌＋酵母の複合発酵を試したい</strong></td><td><strong>ケフィア</strong>（25℃・24h）</td></tr></tbody></table></div>
+<hr class="doc-hr">
+<h2 id="doc-normalGuide-h-4" class="doc-h2">4. 知っておきたい重要知識（増やせない菌・家庭培養の注意点）</h2>
+<h3 class="doc-h3">① 「殺菌乳酸菌（死菌）」は増やせない</h3>
+<p class="doc-p">市販の乳酸菌飲料やヨーグルト風食品の中には、<strong>加熱殺菌された菌（死菌体）</strong>を使っている商品があります（例：プラズマ乳酸菌飲料の一部、L-92乳酸菌飲料など）。<br>菌が生きていないため、ヨーグルトメーカーで温めても<strong>発酵せず固まりません</strong>。必ず「<strong>生きた乳酸菌・ビフィズス菌</strong>」を含む発酵乳（プレーンヨーグルトや生菌入りドリンクタイプ）を種菌に選んでください。</p>
+<h3 class="doc-h3">② ビフィズス菌は「酸素が苦手（偏性嫌気性）」</h3>
+<p class="doc-p">ビヒダス（BB536）、ダノンビオ（BE80）、ナチュレ恵（ビフィズス菌SP株）、BifiXなどに含まれる<strong>ビフィズス菌は酸素を嫌う性質</strong>があります。<br>家庭のヨーグルトメーカーで仕込むと牛乳はきれいに固まりますが、それは主に同居している酸素に強い乳酸菌が増えるためで、<strong>ビフィズス菌自体は市販品と同じ比率までは増えにくい</strong>のが科学的な現実です。</p>
+<h3 class="doc-h3">③ 機能性ヨーグルト（R-1・PA-3等）の再現性について</h3>
+<p class="doc-p">R-1の「EPS（多糖体）」などは工場の厳密な温度・pH・栄養管理のもとで生成されます。家庭培養では「美味しく経済的に乳酸菌入り発酵乳をたくさん食べる」ことはできますが、<strong>市販品と全く同じ機能性・菌数バランスが保証されるわけではない</strong>点をご理解のうえ活用してください。</p>
+<h3 class="doc-h3">④ 通常ヨーグルト・菌別の「継ぎ足し（植え継ぎ）レシピ」一覧</h3>
+<p class="doc-p">衛生面・菌バランス劣化の観点から、<strong>機能性ヨーグルトやビフィズス菌系・ケフィアは原則毎回新品が推奨</strong>ですが、継ぎ足しを行う場合は以下の<strong>菌別レシピ</strong>に従い、<strong>必ず食べる前に清潔な部分を取り分けておく</strong>か中心部を使い、異臭・変色がないことを確認してから仕込んでください。</p>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>ヨーグルト（菌）</th><th>継ぎ足し適性・回数目安</th><th>継ぎ足し時の種菌量（1Lあたり）</th><th>継ぎ足し時の設定（VYG-60-W）</th><th>継ぎ足しのコツ・注意点</th></tr></thead><tbody><tr><td><strong>カスピ海（クレモリスFC）</strong></td><td><strong>◎ 最適（1〜数ヶ月でリセット）</strong></td><td>前回分 <strong>100g</strong>（500mlなら大さじ3/約50g）</td><td><strong>手動 27℃・7時間</strong>（目安6〜12h）</td><td>牛乳の約1割が目安。次の種は<strong>冷蔵1週間以内</strong>に使用。40℃オート厳禁。粘りが弱まったり酸味が強くなったら新品へリセット。</td></tr><tr><td><strong>ブルガリア（LB81）</strong></td><td><strong>○ 可（2〜3回まで）</strong></td><td>前回分 <strong>100g</strong>（500mlなら50g）</td><td><strong>オート 40℃・7時間</strong>（酸味控えめ6h）</td><td>最も安定して継ぎ足せる王道。2回目以降はやや発酵が早まることがあるため6〜7時間で確認。</td></tr><tr><td><strong>豆乳ヨーグルト</strong></td><td><strong>○ 可（2〜3回まで）</strong></td><td>前回分 <strong>100g</strong>（無調整豆乳1L）</td><td><strong>手動 40℃・6時間</strong>（オート7h可）</td><td>2回目以降はさらに早く固まりやすいため6時間前後で様子見（過発酵による分離防止）。</td></tr><tr><td><strong>ナチュレ恵（ガセリSP＆ビフィズスSP）</strong></td><td><strong>△ 控えめ（1〜2回まで）</strong></td><td>前回分 <strong>100g</strong></td><td><strong>オート 40℃・7h</strong> / 手動 41℃・7h</td><td>ビフィズス菌SP株は嫌気性のため継ぎ足すほど減りやすい。W腸活バランスを保つなら早めに新品へ。</td></tr><tr><td><strong>明治 R-1</strong></td><td><strong>▲ 非推奨（最大1〜2回）</strong></td><td>前回分 <strong>100g</strong></td><td><strong>手動 43℃・8時間</strong>（緩ければ9h）</td><td>菌バランス変化・EPS低下リスクあり。原則毎回新品推奨、継ぎ足す場合も2回目でリセット。</td></tr><tr><td><strong>明治 LG21</strong></td><td><strong>▲ 非推奨（最大1〜2回）</strong></td><td>前回分 <strong>100g</strong></td><td><strong>手動 40〜41℃・7時間</strong></td><td>機能性維持のため原則毎回新品推奨。酸味が強くなりやすいため40℃に下げてもOK。</td></tr><tr><td><strong>明治 PA-3</strong></td><td><strong>▲ 非推奨（最大1〜2回）</strong></td><td>前回分 <strong>100g</strong></td><td><strong>手動 42℃・8時間</strong></td><td>機能性維持のため原則毎回新品推奨。継ぎ足す場合も2回目で新品へリセット。</td></tr><tr><td><strong>ビヒダス（BB536）</strong></td><td><strong>▲ 非推奨（最大1〜2回）</strong></td><td>前回分 <strong>100g</strong></td><td><strong>オート 40℃・7時間</strong></td><td>ビフィズス菌BB536は嫌気性で家庭培養では増えにくく、継ぎ足すほど一般乳酸菌中心になる。</td></tr><tr><td><strong>ダノンビオ（BE80）</strong></td><td><strong>▲ 非推奨（最大1〜2回）</strong></td><td>前回分 <strong>80〜100g</strong></td><td><strong>オート 40℃・7時間</strong>（手動8h）</td><td>ビフィズス菌BE80は嫌気性のため継ぎ足しでは増えにくい。最大2回目までで新品へ。</td></tr><tr><td><strong>ケフィア（乳酸菌＋酵母）</strong></td><td><strong>× 原則不可（毎回粉末推奨）</strong></td><td>毎回新しい粉末種菌を使用</td><td><strong>手動 25℃・24時間</strong>（豆乳18〜24h）</td><td>複数乳酸菌と酵母の共生バランスが崩れやすく雑菌リスクも高いため、メーカー公式では「植え継ぎ不可・毎回使い切り」を推奨。</td></tr></tbody></table></div>
+<ul class="doc-list"><li>※異常（固まらない・強い刺激臭・苦味・ピンクや緑の変色・カビ）があるものは<strong>絶対に種菌に使わず廃棄</strong>してください。</li><li>※36時間ヨーグルト（最大4回まで）とは目的と運用が異なるため区別して管理しましょう。</li></ul>
+<hr class="doc-hr">
+<h2 id="doc-normalGuide-h-5" class="doc-h2">5. 固さ・酸味のコントロール早見表</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>仕上げたいイメージ</th><th>VYG-60-Wでの調整方法</th></tr></thead><tbody><tr><td><strong>酸味を控えめ・マイルドにしたい</strong></td><td>発酵時間を <strong>1時間短くする</strong>（例：7h → 6h）、または温度を <strong>1〜2℃下げる</strong>（例：40℃ → 38〜39℃）</td></tr><tr><td><strong>しっかり固め・コクを出したい</strong></td><td>成分無調整牛乳（乳脂肪分高め）を使い、完成後に冷蔵庫で <strong>半日〜一晩</strong> しっかり冷やす。さらに濃厚にしたい場合は付属の <strong>水切りフィルター（6〜8時間）</strong> でギリシャヨーグルトにする</td></tr><tr><td><strong>冬場に固まりにくいとき</strong></td><td>牛乳と種菌を <strong>30分〜1時間ほど室温に戻す</strong> か、発酵時間を <strong>1〜2時間延長</strong> する</td></tr></tbody></table></div>
+          </div>
+        </article>
+
+        <article class="doc-article hidden" data-doc-panel="eatGuide">
+          <div class="doc-meta-bar">
+            <div class="doc-meta-desc">量・タイミング・温度、シンバイオティクス、オリゴ糖/FODMAP注意、ホエイ活用、レシピ＆保存</div>
+          </div>
+          <div class="doc-toc">
+            <div class="doc-toc-title">📑 目次（タップで移動）</div>
+            <div class="doc-toc-links">
+              <a href="#doc-eatGuide-h-1" class="doc-toc-link">1. 基本の食べ方（量・タイミング・温度）</a>
+              <a href="#doc-eatGuide-h-2" class="doc-toc-link">2. 効果を高める組み合わせ（シンバイオティクス）</a>
+              <a href="#doc-eatGuide-h-3" class="doc-toc-link">3. ホエイ（上澄みの液体）は捨てずに活用！</a>
+              <a href="#doc-eatGuide-h-4" class="doc-toc-link">4. 避けたいNGな食べ方・注意点</a>
+              <a href="#doc-eatGuide-h-5" class="doc-toc-link">5. 飽きずに続けるアレンジレシピ</a>
+              <a href="#doc-eatGuide-h-6" class="doc-toc-link">6. 保存方法・傷みの見分け方・冷凍のコツ</a>
+            </div>
+          </div>
+          <div class="doc-content">
+<h1 class="doc-h1">ヨーグルトの食べ方・効果を高めるコツ 徹底ガイド</h1>
+<p class="doc-p">手作りヨーグルト（通常発酵・36時間発酵）や市販ヨーグルトの<strong>効果を最大限に引き出す食べ方</strong>、<strong>食べるタイミング・量・温度</strong>、<strong>おすすめの組み合わせ</strong>、<strong>NGな食べ方</strong>、<strong>飽きずに続けるアレンジレシピ</strong>、<strong>保存と安全確認</strong>をまとめた実践ガイドです。</p>
+<hr class="doc-hr">
+<h2 id="doc-eatGuide-h-1" class="doc-h2">1. 基本の食べ方（量・タイミング・温度）</h2>
+<h3 class="doc-h3">① 1日の目安量</h3>
+<ul class="doc-list"><li><strong>通常ヨーグルト（6〜8時間発酵・市販品）</strong>：<strong>100g〜200g／日</strong><ul class="doc-list"><li>一度に大量に食べるより、毎日コツコツ続ける方が腸内環境の維持に役立ちます。</li></ul></li><li><strong>36時間発酵ヨーグルト</strong>：<strong>最初は 大さじ1〜2杯（20〜30g）／日</strong> から<ul class="doc-list"><li>菌数が非常に多いため、食べ始めの3〜7日間ほどガスが増えたり便が緩くなったりすることがあります。お腹の調子を見ながら <strong>50〜100g</strong> 程度へ少しずつ増やすのが安全です。</li></ul></li></ul>
+<h3 class="doc-h3">② おすすめの食べるタイミング</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>タイミング</th><th>向いている目的・メリット</th></tr></thead><tbody><tr><td><strong>食後（基本・おすすめ）</strong></td><td>空腹時は胃酸が強く乳酸菌・ビフィズス菌がダメージを受けやすいため、<strong>食事で胃酸が薄まった食後</strong>に食べると生きて腸まで届きやすくなります。</td></tr><tr><td><strong>夜（夕食後）</strong></td><td>腸の働きが活発になりやすい夜間（副交感神経優位の時間帯）に合わせて摂る「夜ヨーグルト」は、翌朝の便通リズムづくり・腸活に人気です。</td></tr><tr><td><strong>朝（朝食時・食後）</strong></td><td>タンパク質・カルシウム補給や体内時計のリセット、朝食後の排便習慣づくりに向いています。</td></tr><tr><td><strong>食事と一緒に（目的別）</strong></td><td>尿酸値ケア（PA-3など）はプリン体を含む食事の前後〜食事中が目安。胃ケア（LG21など）は食前・食後を問わず毎日決まった時間に継続するのがポイントです。</td></tr></tbody></table></div>
+<div class="doc-alert doc-alert-tip"><div class="doc-alert-title">💡 ヒント</div><div><strong>まずは「同じ菌を2週間」続けてみる</strong><br>ヨーグルトの菌は腸内にずっと住み着くわけではなく、数日で排出されます。自分に合う菌かどうかを見極めるには、<strong>同じ種類のヨーグルトを1〜2週間ほど毎日続けて</strong>便通やお腹の張りの変化を見るのがおすすめです。</div></div>
+<h3 class="doc-h3">③ 温度のコツ（常温戻し・ホットヨーグルト）</h3>
+<ul class="doc-list"><li>冷蔵庫から出したての冷たいヨーグルトは、胃腸を冷やして動きを鈍らせることがあります。冷えが気になる方や冬場は、<strong>食べる10〜15分前に室温に出しておく</strong>と食べやすくなります。</li><li><strong>ホットヨーグルトの作り方</strong><ol class="doc-list"><li>耐熱容器にヨーグルト <strong>100g</strong> と、水または牛乳を <strong>大さじ1</strong> 入れて軽く混ぜます（分離防止）。</li><li>ラップをせず電子レンジ（500〜600W）で <strong>30〜40秒</strong> 加熱し、<strong>人肌〜40℃前後</strong> に温めます。</li></ol></li><li><strong>温めすぎに注意</strong>：<strong>50〜60℃以上</strong>になると乳酸菌が死滅しやすくなります（※死菌にも腸管免疫に働くメリットはありますが、生きた菌を届けたい場合は「ぬるめ」に留めましょう）。</li></ul>
+<hr class="doc-hr">
+<h2 id="doc-eatGuide-h-2" class="doc-h2">2. 効果を高める組み合わせ（シンバイオティクス）</h2>
+<p class="doc-p">ヨーグルトの善玉菌（<strong>プロバイオティクス</strong>）と、菌のエサになる食物繊維・オリゴ糖（<strong>プレバイオティクス</strong>）を一緒に摂る食べ方を <strong>シンバイオティクス</strong> と呼び、腸活の相乗効果が期待できます。</p>
+<h3 class="doc-h3">おすすめのトッピング一覧</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>カテゴリ</th><th>おすすめ食材</th><th>期待できる相乗効果</th></tr></thead><tbody><tr><td><strong>水溶性食物繊維</strong></td><td>キウイ、バナナ、りんご、オートミール、もち麦、チアシード</td><td>善玉菌のエサになり、短鎖脂肪酸の産生・便のかさ増しや柔らかさをサポート</td></tr><tr><td><strong>オリゴ糖</strong></td><td>オリゴ糖シロップ、きなこ、はちみつ（※1歳未満NG）、バナナ</td><td>ビフィズス菌・乳酸菌の増殖をサポート。白砂糖の代わりにも◎</td></tr><tr><td><strong>良質なオイル</strong></td><td>エキストラバージンオリーブオイル、えごま油、アマニ油（小さじ1程度）</td><td>便の滑りを良くする、脂溶性栄養素の吸収サポート、満足感アップ</td></tr><tr><td><strong>ポリフェノール・スパイス</strong></td><td>ブルーベリー、いちご、純ココア、シナモン、抹茶</td><td>抗酸化サポート、風味アップ（36時間ヨーグルトの酸味も和らぎます）</td></tr><tr><td><strong>ナッツ・種実</strong></td><td>くるみ、アーモンド、黒ごま</td><td>食物繊維・ビタミンE・噛みごたえの追加</td></tr></tbody></table></div>
+<div class="doc-alert doc-alert-note"><div class="doc-alert-title">ℹ️ メモ</div><div><strong>SIBO・ガス腹が強い方へ（オリゴ糖・FODMAPへの配慮）</strong><br><strong>オリゴ糖</strong>は通常の腸活には良い一方、FODMAPの <strong>「O（Oligosaccharides）」</strong> に該当します。オリゴ糖・イヌリン・はちみつ・りんご・バナナ・きなこ等の高FODMAP食材は、SIBO傾向やガス腹が強い方では小腸で発酵してかえってお腹が張ることがあります。張りやすい場合は <strong>まずはプレーン</strong> で試し、足すなら <strong>低FODMAP寄り</strong> の食材（<strong>ブルーベリー、いちご、キウイ、少量のメープルシロップ、くるみ少量、シナモン、オリーブオイル</strong> など）から試すと安心です。<br>※通常の腸活でオリゴ糖を使う場合も、最初は <strong>小さじ1（約5g）</strong> から始め、砂糖過多でない高純度タイプを選ぶのがおすすめです（仕込み時ではなく食べるときにトッピング）。</div></div>
+<hr class="doc-hr">
+<h2 id="doc-eatGuide-h-3" class="doc-h2">3. ホエイ（上澄みの液体）は捨てずに活用！</h2>
+<p class="doc-p">ヨーグルトの表面に溜まる透明〜薄い黄色の液体は <strong>ホエイ（乳清）</strong> です。</p>
+<ul class="doc-list"><li><strong>栄養の宝庫</strong>：ホエイプロテイン（乳清タンパク質）、水溶性ビタミン（ビタミンB群など）、カルシウムなどのミネラル、乳酸が豊富に含まれています。</li><li><strong>基本の食べ方</strong>：捨てずに <strong>そのままぐるっと混ぜて食べる</strong> のが一番手軽です。</li><li><strong>水切りヨーグルトで出たホエイの使い道</strong><ul class="doc-list"><li><strong>ドリンク</strong>：ホエイ＋レモン果汁＋はちみつ（または炭酸水）で爽やかなラッシー／スカッシュ風に</li><li><strong>料理</strong>：味噌汁やコンソメスープに大さじ1〜2加える（コクと旨味アップ）、カレーの隠し味、パンケーキの牛乳代わり</li><li><strong>お肉の下味</strong>：鶏むね肉や豚肉をホエイに漬けると、乳酸の働きでしっとり柔らかく仕上がります</li></ul></li></ul>
+<hr class="doc-hr">
+<h2 id="doc-eatGuide-h-4" class="doc-h2">4. 避けたいNGな食べ方・注意点</h2>
+<ol class="doc-list"><li><strong>熱湯やグラグラ沸いた料理にそのまま入れる</strong><ul class="doc-list"><li>生菌が死滅しやすく、タンパク質が分離してボソボソになります。スープやカレーに使う場合は火を止めて少し冷ましてから加えましょう。</li></ul></li><li><strong>白砂糖や甘いジャムを大量にかける</strong><ul class="doc-list"><li>糖分の摂りすぎや血糖値の急上昇につながり、腸活のメリットが薄れやすくなります。甘みが欲しいときは果物・オリゴ糖・少量のメープルシロップ・はちみつ等で控えめに。</li></ul></li><li><strong>口をつけたスプーンで容器から直接すくう</strong><ul class="doc-list"><li>特に牛乳パックや専用容器で手作りした大容量ヨーグルトは、唾液の雑菌が入ると傷みやすくなります。<strong>毎回、清潔で乾いたスプーン</strong>で取り分けてください。</li></ul></li><li><strong>抗生物質を服用中の注意点</strong><ul class="doc-list"><li>抗生物質は悪玉菌だけでなく善玉菌も減らしてしまいます。服用中は医師・薬剤師に相談のうえ、服薬と時間をずらして摂るなどの工夫が一般的です。</li></ul></li><li><strong>体質・対象者ごとの絶対NG＆医師相談</strong><ul class="doc-list"><li><strong>乳アレルギー（カゼインアレルギー）の方</strong>：通常ヨーグルトも36時間ヨーグルトも食べられません。</li><li><strong>1歳未満の乳児</strong>：トッピングに <strong>はちみつは絶対NG</strong>（乳児ボツリヌス症のリスク）。</li><li><strong>犬などのペット</strong>：キシリトール入りの種菌（オハヨー「ロイテリヨーグルト」等）を使ったヨーグルトは <strong>絶対に与えないでください</strong>。</li><li><strong>妊娠中・持病のある方</strong>：免疫不全・重い消化器疾患がある方、服薬中の方、妊娠中の方（特に36時間発酵のロイテリ菌）は自己判断せずかかりつけ医へ相談してください。</li><li><strong>合わないサインが出たら中止</strong>：少量でも強い腹痛・下痢・蕁麻疹などが続く場合は食べるのを止め、必要に応じて受診してください。</li></ul></li></ol>
+<hr class="doc-hr">
+<h2 id="doc-eatGuide-h-5" class="doc-h2">5. 飽きずに続けるアレンジレシピ</h2>
+<h3 class="doc-h3">甘い系（朝食・おやつ）</h3>
+<ul class="doc-list"><li><strong>王道シンバイオティクスボウル</strong><ul class="doc-list"><li>ヨーグルト 100g ＋ キウイ1/2個 ＋ くるみ少々 ＋ オリゴ糖またははちみつ小さじ1</li></ul></li><li><strong>和風きなこ黒ごまヨーグルト</strong><ul class="doc-list"><li>ヨーグルト 100g ＋ きなこ大さじ1 ＋ すり黒ごま小さじ1 ＋ オリゴ糖少々（大豆オリゴ糖＆食物繊維たっぷり）</li></ul></li><li><strong>オーバーナイトオーツ（前夜5分仕込み）</strong><ul class="doc-list"><li>容器にオートミール 30g ＋ ヨーグルト 100g ＋ 牛乳（または無調整豆乳）50ml を混ぜて冷蔵庫で一晩。翌朝フルーツやナッツを乗せるだけ。</li></ul></li><li><strong>36時間ヨーグルトの酸味を和らげるアレンジ</strong><ul class="doc-list"><li>36時間発酵で酸味が強く出たときは、<strong>純ココア小さじ1＋メープルシロップ（またはラカント）少々</strong>、または <strong>冷凍ベリー＋シナモン</strong> を合わせるとデザート感覚で食べやすくなります。</li></ul></li></ul>
+<h3 class="doc-h3">食事系（しょっぱい系・料理活用）</h3>
+<ul class="doc-list"><li><strong>地中海風 オリーブオイル＆塩（おすすめ）</strong><ul class="doc-list"><li>ヨーグルト 100g ＋ オリーブオイル小さじ1〜2 ＋ 塩ひとつまみ ＋ 粗びき黒こしょう。甘くないチーズのような感覚で驚くほど合います。</li></ul></li><li><strong>きゅうりのザジキ風ディップ</strong><ul class="doc-list"><li>水切りヨーグルト 100g ＋ 塩もみして水気を絞ったきゅうり1/2本 ＋ オリーブオイル小さじ1 ＋ おろしにんにく少々 ＋ 塩・こしょう。パンや野菜スティック、焼き肉のソースに。</li></ul></li><li><strong>しっとりタンドリーチキン風（漬け込み）</strong><ul class="doc-list"><li>鶏むね肉またはもも肉 1枚に対し、ヨーグルト大さじ3 ＋ カレー粉小さじ2 ＋ ケチャップ大さじ1 ＋ 塩小さじ1/2 ＋ おろしにんにく・しょうが少々を揉み込んで30分〜一晩漬け、フライパンやオーブンで焼きます。</li></ul></li><li><strong>さっぱりポテトサラダ／コールスロー</strong><ul class="doc-list"><li>マヨネーズの半量をヨーグルト（できれば水切り）に置き換えると、脂質を抑えつつ爽やかな仕上がりになります。</li></ul></li></ul>
+<h3 class="doc-h3">水切りヨーグルト（ギリシャヨーグルト風）</h3>
+<ol class="doc-list"><li>ボウルの上にザルを重ね、キッチンペーパー（またはコーヒーフィルター）を敷いてヨーグルトを入れます。</li><li>ラップをして冷蔵庫で <strong>2〜3時間（しっかり固めなら一晩）</strong> 置きます。</li><li>クリームチーズのような濃厚食感になります。クラッカーに乗せて「はちみつ＋黒こしょう」「サーモン＋ディル」などにするとおつまみにも最適です。</li></ol>
+<hr class="doc-hr">
+<h2 id="doc-eatGuide-h-6" class="doc-h2">6. 保存方法・傷みの見分け方・冷凍のコツ</h2>
+<h3 class="doc-h3">保存方法と食べ切り目安</h3>
+<ul class="doc-list"><li><strong>保存温度</strong>：必ず <strong>冷蔵庫（10℃以下）</strong> で密閉して保存してください（常温放置は過発酵・雑菌繁殖の原因になります）。</li><li><strong>食べ切り目安</strong>：手作りヨーグルト（通常・36時間とも）は、衛生的に作って <strong>5〜7日以内</strong> を目安に食べ切ってください。時間が経つほど酸味が強くなります。</li></ul>
+<h3 class="doc-h3">食べてはいけないNGサイン（廃棄の目安）</h3>
+<p class="doc-p">以下のような異変がひとつでもある場合は、食べずに廃棄してください。</p>
+<ul class="doc-list"><li><strong>見た目</strong>：ピンク・緑・黒・オレンジなどの変色、白いフワフワしたカビ</li><li><strong>におい</strong>：腐敗臭、アンモニア臭、強いアルコール臭、ツンとする異臭</li><li><strong>食感・味</strong>：カスピ海ヨーグルト以外の異様な糸引き、強い苦味、舌がピリピリする刺激</li></ul>
+<h3 class="doc-h3">冷凍はできる？</h3>
+<ul class="doc-list"><li>プレーンヨーグルトをそのまま冷凍すると、解凍時に水分と固形分が分離して <strong>ボソボソした食感</strong> になります。</li><li>冷凍したい場合は、<strong>砂糖・はちみつ・ジャム・果物などを混ぜてジッパー袋で薄く凍らせる（フローズンヨーグルト／ヨーグルトバーク）</strong> か、凍ったまま <strong>スムージー・カレー・焼き菓子</strong> に使うのがおすすめです。</li></ul>
+          </div>
+        </article>
+        <div class="doc-back-top-wrap">
+          <button type="button" class="btn-secondary" id="docScrollTopBtn" style="width:100%;">⬆ 資料の先頭へ戻る</button>
+        </div>
+      </div>
+    </section>
+
     <footer>
-      Vitantonio VYG-60-W ヨーグルトの作り方（36時間発酵・通常ヨーグルト対応）<br>
-      選択・チェック状態・開始時刻はこの端末のブラウザに自動保存されます
+      <div class="footer-title">Vitantonio VYG-60-W ヨーグルトの作り方（非公式ガイド）</div>
+      <ul class="footer-notices">
+        <li><strong>非公式ガイド・商標について：</strong>本ページは VYG-60-W ユーザー向けの個人作成ガイドであり、各メーカー（株式会社ゼリックコーポレーション、株式会社明治、雪印メグミルク株式会社、オハヨー乳業株式会社、森永乳業株式会社、ダノンジャパン株式会社 等）とは関係ありません。記載の商品名・商標は各社の登録商標または商標です。また、市販ヨーグルトを種菌とした自家製培養や長時間発酵は、各食品メーカーが公式に推奨・保証する使用方法ではありません。</li>
+        <li><strong>健康・衛生上の免責事項：</strong>記載の効能や研究知見は一般的な情報提供を目的としたものであり、病気の診断・治療・予防を保証するものではありません。アレルギー・持病のある方、服薬中の方、妊娠中・授乳中の方は医師にご相談のうえ、器具の消毒など衛生管理を徹底してご自身の責任でお楽しみください。</li>
+        <li><strong>プライバシー・データ保存：</strong>チェック状態・タイマー・作成履歴などのデータはすべてお使いの端末のブラウザ内のみに保存され、外部サーバーへ送信されることはありません。</li>
+      </ul>
     </footer>
   </main>
 
   <script>
     (function () {
+      // プライベートブラウジング等でも動作が止まらない安全なストレージラッパー
+      const localStorage = (function () {
+        const mem = Object.create(null);
+        return {
+          getItem(k) {
+            try { return window.localStorage.getItem(k); } catch (e) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; }
+          },
+          setItem(k, v) {
+            try { window.localStorage.setItem(k, String(v)); } catch (e) { mem[k] = String(v); }
+          },
+          removeItem(k) {
+            try { window.localStorage.removeItem(k); } catch (e) { delete mem[k]; }
+          }
+        };
+      })();
+
       const STORAGE_KEY_CHECKS = 'vyg60w_checks_v2';
       const STORAGE_KEY_COURSE = 'vyg60w_course_v2';
       const STORAGE_KEY_MODE = 'vyg60w_mode_v2';
@@ -3391,6 +4018,136 @@
         });
       });
 
+
+      // Docs View & Tabs
+      const STORAGE_KEY_VIEW = 'vyg60w_view_v1';
+      const STORAGE_KEY_DOC = 'vyg60w_doc_v1';
+      const makerView = document.getElementById('makerView');
+      const docsView = document.getElementById('docsView');
+      const courseDocsBtn = document.getElementById('courseDocs');
+      const docTabBtns = Array.from(document.querySelectorAll('.doc-tab-btn'));
+      const docPanels = Array.from(document.querySelectorAll('.doc-article'));
+      const docSearchInput = document.getElementById('docSearchInput');
+      const docSearchCount = document.getElementById('docSearchCount');
+      const printDocBtn = document.getElementById('printDocBtn');
+      const docScrollTopBtn = document.getElementById('docScrollTopBtn');
+
+      let currentView = localStorage.getItem(STORAGE_KEY_VIEW) || 'maker';
+      let currentDocId = localStorage.getItem(STORAGE_KEY_DOC) || 'manual36h';
+
+      function clearDocHighlights(container) {
+        container.querySelectorAll('mark.doc-mark').forEach(m => {
+          m.replaceWith(document.createTextNode(m.textContent));
+        });
+        container.normalize();
+      }
+
+      function highlightDocText(container, query) {
+        clearDocHighlights(container);
+        if (!query) {
+          docSearchCount.textContent = '';
+          return;
+        }
+        const qLower = query.toLowerCase();
+        const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+        const textNodes = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue && node.nodeValue.toLowerCase().includes(qLower)) {
+            textNodes.push(node);
+          }
+        }
+        let count = 0;
+        let firstMark = null;
+        textNodes.forEach(tn => {
+          const val = tn.nodeValue;
+          const lower = val.toLowerCase();
+          const frag = document.createDocumentFragment();
+          let lastIdx = 0;
+          let idx;
+          while ((idx = lower.indexOf(qLower, lastIdx)) !== -1) {
+            if (idx > lastIdx) {
+              frag.appendChild(document.createTextNode(val.slice(lastIdx, idx)));
+            }
+            const mark = document.createElement('mark');
+            mark.className = 'doc-mark';
+            mark.textContent = val.slice(idx, idx + query.length);
+            if (!firstMark) firstMark = mark;
+            frag.appendChild(mark);
+            count++;
+            lastIdx = idx + query.length;
+          }
+          if (lastIdx < val.length) {
+            frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+          }
+          tn.parentNode.replaceChild(frag, tn);
+        });
+        docSearchCount.textContent = count > 0 ? `${count}件ヒット` : '0件';
+        if (firstMark) {
+          firstMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function applyDoc(docId) {
+        if (!docPanels.some(p => p.dataset.docPanel === docId)) docId = 'manual36h';
+        currentDocId = docId;
+        localStorage.setItem(STORAGE_KEY_DOC, docId);
+        docTabBtns.forEach(b => b.classList.toggle('active', b.dataset.docId === docId));
+        docPanels.forEach(p => {
+          const isTarget = p.dataset.docPanel === docId;
+          p.classList.toggle('hidden', !isTarget);
+          const contentEl = p.querySelector('.doc-content');
+          if (contentEl && !isTarget) clearDocHighlights(contentEl);
+        });
+        const q = docSearchInput.value.trim();
+        const activePanel = docPanels.find(p => p.dataset.docPanel === docId);
+        if (activePanel) {
+          highlightDocText(activePanel.querySelector('.doc-content'), q);
+        }
+      }
+
+      function applyView(view) {
+        currentView = view === 'docs' ? 'docs' : 'maker';
+        localStorage.setItem(STORAGE_KEY_VIEW, currentView);
+        const isDocs = currentView === 'docs';
+        makerView.classList.toggle('hidden', isDocs);
+        docsView.classList.toggle('hidden', !isDocs);
+        courseDocsBtn.classList.toggle('active', isDocs);
+        if (isDocs) {
+          courseButtons.forEach(b => b.classList.remove('active'));
+          applyDoc(currentDocId);
+        } else {
+          courseButtons.forEach(b => b.classList.toggle('active', b.dataset.course === currentCourse));
+        }
+      }
+
+      courseDocsBtn.addEventListener('click', () => applyView('docs'));
+      courseButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (currentView === 'docs') applyView('maker');
+        });
+      });
+
+      docTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => applyDoc(btn.dataset.docId));
+      });
+
+      let docSearchTimer = null;
+      docSearchInput.addEventListener('input', () => {
+        clearTimeout(docSearchTimer);
+        docSearchTimer = setTimeout(() => {
+          const activePanel = docPanels.find(p => p.dataset.docPanel === currentDocId);
+          if (activePanel) {
+            highlightDocText(activePanel.querySelector('.doc-content'), docSearchInput.value.trim());
+          }
+        }, 180);
+      });
+
+      printDocBtn.addEventListener('click', () => window.print());
+      docScrollTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
       // Init
       const existingStart = localStorage.getItem(STORAGE_KEY_START);
       if (existingStart) {
@@ -3400,6 +4157,7 @@
       applyStarter(currentStarter);
       applyNormal(currentNormal);
       applyCourse(currentCourse);
+      applyView(currentView);
       applyMode(currentMode);
       updateNotifyButtonUI();
       updateTimerUI();
