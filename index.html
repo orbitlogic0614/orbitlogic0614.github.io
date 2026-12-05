@@ -3,191 +3,355 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OrbitLogic Apps</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="K's Browser Apps">
+  <title>K's Browser Apps — 暮らしに役立つブラウザアプリ集</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --border: #e2e8f0;
-      --border-hover: #94a3b8;
-      --text-main: #0f172a;
-      --text-sub: #64748b;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --radius: 16px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --bg: #fffaf2;
+      --bg-accent: #fff1df;
+      --card: #ffffff;
+      --text: #3d2c24;
+      --muted: #7c685d;
+      --border: #f0e2d3;
+      --primary: #e8724f;
+      --primary-dark: #d15b38;
+      --primary-soft: #fff2ec;
+      --tag-bg: #f6efe7;
+      --tag-text: #6e5649;
+      --shadow: 0 8px 24px rgba(92, 61, 46, 0.07);
+      --shadow-hover: 0 14px 32px rgba(92, 61, 46, 0.13);
+      --radius: 20px;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      color: var(--text-main);
-      line-height: 1.6;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background: linear-gradient(180deg, var(--bg-accent) 0%, var(--bg) 280px);
+      color: var(--text);
+      line-height: 1.65;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
-    .container {
-      width: 100%;
+    header {
+      padding: 40px 20px 24px;
+      text-align: center;
+    }
+
+    .header-inner {
       max-width: 880px;
       margin: 0 auto;
-      padding: 64px 24px 48px;
-      flex: 1;
     }
 
-    header {
-      margin-bottom: 40px;
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 4px 12px;
+    .site-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 14px;
       border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(92, 61, 46, 0.05);
       margin-bottom: 14px;
     }
 
     h1 {
-      font-size: clamp(1.75rem, 4vw, 2.25rem);
-      font-weight: 700;
+      margin: 0;
+      font-size: clamp(26px, 5vw, 36px);
+      font-weight: 800;
       letter-spacing: -0.02em;
-      margin-bottom: 8px;
+      color: var(--text);
     }
 
-    .subtitle {
-      color: var(--text-sub);
-      font-size: 0.95rem;
+    .lead {
+      margin: 10px auto 0;
+      max-width: 560px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 20px 56px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+      padding: 0 4px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--muted);
     }
 
     .app-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 22px;
     }
 
     .app-card {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 22px;
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
       text-decoration: none;
       color: inherit;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
-    .app-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-md);
-      border-color: var(--border-hover);
+    a.app-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: #ebc6b3;
     }
 
     .app-card.coming-soon {
-      opacity: 0.65;
-      border-style: dashed;
-      pointer-events: none;
+      opacity: 0.88;
+      cursor: default;
     }
 
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #fff9ee;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
     }
 
-    .app-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: var(--accent-soft);
-      color: var(--accent);
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    a.app-card:hover .thumb-wrap img {
+      transform: scale(1.03);
+    }
+
+    .status-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .status-pill.soon {
+      color: var(--muted);
+    }
+
+    .card-body {
+      padding: 18px 20px 20px;
       display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .card-desc {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+    }
+
+    .card-cta {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
-      flex-shrink: 0;
+      gap: 6px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      transition: background 0.15s ease;
     }
 
-    .arrow {
-      color: var(--text-sub);
-      font-size: 1.1rem;
-      transition: transform 0.18s ease, color 0.18s ease;
+    a.app-card:hover .card-cta {
+      background: var(--primary-dark);
     }
 
-    .app-card:hover .arrow {
-      transform: translate(2px, -2px);
-      color: var(--accent);
+    .card-cta.disabled {
+      background: #efe7df;
+      color: #9c887c;
     }
 
-    .app-title {
-      font-size: 1.05rem;
-      font-weight: 600;
+    .info-box {
+      margin-top: 32px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
     }
 
-    .app-desc {
-      font-size: 0.875rem;
-      color: var(--text-sub);
+    .info-icon {
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .info-box strong {
+      color: var(--text);
     }
 
     footer {
       text-align: center;
-      padding: 24px;
-      font-size: 0.8rem;
-      color: var(--text-sub);
+      padding: 20px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 28px 16px 18px;
+      }
+      main {
+        padding: 8px 16px 40px;
+      }
+      .card-body {
+        padding: 16px;
+      }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <header>
-      <span class="badge">Web Apps</span>
-      <h1>OrbitLogic Apps</h1>
-      <p class="subtitle">ブラウザですぐに使えるWebアプリのリンク集です。</p>
-    </header>
+  <header>
+    <div class="header-inner">
+      <div class="site-badge">✨ インストール不要・ブラウザで動く</div>
+      <h1>K's Browser Apps</h1>
+      <p class="lead">毎日の暮らしをちょっと便利にするオリジナルブラウザアプリ集です。データはお使いのブラウザに自動保存されます。</p>
+    </div>
+  </header>
 
-    <section class="app-grid" aria-label="アプリ一覧">
-      <!-- アプリを追加するときは、この <a> ブロックをコピーして編集します -->
-      <a class="app-card coming-soon" href="#" aria-disabled="true">
-        <div class="card-top">
-          <div class="app-icon">🚀</div>
-          <span class="arrow">↗</span>
+  <main>
+    <div class="section-head">
+      <h2 class="section-title">公開中のアプリ</h2>
+      <span class="section-sub">タップしてすぐ使えます</span>
+    </div>
+
+    <div class="app-grid">
+      <!-- アプリ1：VYG-60-W ヨーグルトの作り方 -->
+      <a class="app-card" href="./yogurt/">
+        <div class="thumb-wrap">
+          <img src="./images/yogurt_app.jpg" alt="VYG-60-W ヨーグルトの作り方">
+          <span class="status-pill">公開中</span>
         </div>
-        <div class="app-title">App 01（準備中）</div>
-        <div class="app-desc">ここにブラウザアプリの説明が入ります。</div>
+        <div class="card-body">
+          <h3 class="card-title">VYG-60-W ヨーグルトの作り方</h3>
+          <p class="card-desc">36時間発酵（小伝馬子さん流）と通常ヨーグルト（全10種）に対応。手順チェックリスト・発酵＆冷却タイマー・作成履歴を記録できます。</p>
+          <div class="tag-list">
+            <span class="tag">タイマー</span>
+            <span class="tag">チェックリスト</span>
+            <span class="tag">作成履歴</span>
+            <span class="tag">継ぎ足し対応</span>
+          </div>
+          <span class="card-cta">アプリを開く →</span>
+        </div>
       </a>
 
-      <a class="app-card coming-soon" href="#" aria-disabled="true">
-        <div class="card-top">
-          <div class="app-icon">✨</div>
-          <span class="arrow">↗</span>
+      <!-- 今後のアプリ枠 -->
+      <div class="app-card coming-soon" aria-disabled="true">
+        <div class="thumb-wrap">
+          <img src="./images/coming_soon.jpg" alt="新しいアプリを準備中">
+          <span class="status-pill soon">準備中</span>
         </div>
-        <div class="app-title">App 02（準備中）</div>
-        <div class="app-desc">新しいアプリができたらリンクを追加します。</div>
-      </a>
-    </section>
+        <div class="card-body">
+          <h3 class="card-title">Coming Soon</h3>
+          <p class="card-desc">次の便利なブラウザアプリを準備中です。公開までどうぞお楽しみに。</p>
+          <div class="tag-list">
+            <span class="tag">制作予定</span>
+          </div>
+          <span class="card-cta disabled">準備中</span>
+        </div>
+      </div>
+
+      <!--
+        新しいアプリを追加するときは、以下のフォルダを作って上のカードを複製してください：
+        例: ./new-app/index.html と ./images/new_app.jpg
+      -->
+    </div>
+
+    <div class="info-box">
+      <span class="info-icon">💾</span>
+      <div>
+        <strong>データ保存について：</strong>入力したタイマーや履歴などのデータは、お使いのブラウザ内（localStorage）に自動保存されます。ブラウザを一度閉じて再度開いても続きから利用できます。<br>
+        ※シークレットモードでの利用や、ブラウザの履歴・サイトデータ削除を行うと保存データは消去されます。
+      </div>
+    </div>
   </main>
 
   <footer>
-    &copy; 2026 orbitlogic0614
+    &copy; K's Browser Apps
   </footer>
 </body>
 </html>

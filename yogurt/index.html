@@ -1,0 +1,3411 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="VYG-60-W ヨーグルト">
+  <title>VYG-60-W ヨーグルトの作り方</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #ef4444;
+      --danger-text: #991b1b;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 96px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px 10px;
+    }
+
+    .header-inner {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .back-link-row {
+      margin-bottom: 4px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      color: var(--primary);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .title-group .subtitle {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Sticky Compact Timer Strip */
+    .header-timer-strip {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .header-timer-strip.finished {
+      background: var(--success-soft);
+      border-color: #86efac;
+    }
+
+    .header-timer-strip.cooling {
+      background: #ecfeff;
+      border-color: #67e8f9;
+    }
+
+    .header-timer-strip.cooling .ht-val {
+      color: #0e7490;
+    }
+
+    .eat-ready-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: #0369a1;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .eat-ready-box strong {
+      color: #0c4a6e;
+    }
+
+    .complete-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-cool {
+      background: #0891b2;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ht-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .ht-label {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .ht-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.3;
+      margin-top: 1px;
+    }
+
+    .header-timer-strip.finished .ht-val {
+      color: #15803d;
+    }
+
+    .progress-wrap {
+      margin-top: 7px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #3b82f6);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.done {
+      background: linear-gradient(90deg, var(--success), #22c55e);
+    }
+
+    .reset-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .reset-btn:active {
+      background: var(--bg);
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px 14px 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Complete Banner */
+    .complete-banner {
+      display: none;
+      background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+      animation: popIn 0.3s ease;
+    }
+
+    .complete-banner.active {
+      display: block;
+    }
+
+    .complete-banner h2 {
+      margin: 0 0 4px 0;
+      font-size: 19px;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .complete-banner p {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      opacity: 0.95;
+    }
+
+    .btn-white {
+      background: #fff;
+      color: #15803d;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Timer Control Card */
+    .timer-card {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border-color: #bfdbfe;
+    }
+
+    .timer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-primary, .btn-secondary, .btn-accent {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:active {
+      background: var(--bg);
+    }
+
+    .btn-accent {
+      background: #0f766e;
+      color: #fff;
+    }
+
+    .btn-accent:active {
+      background: #115e59;
+    }
+
+    .btn-accent:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .notify-note {
+      font-size: 12px;
+      color: #4b5563;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #dbeafe;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .manual-start-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .manual-start-row input[type="datetime-local"] {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .ferment-progress-wrap {
+      margin: 0 0 10px 0;
+      display: none;
+    }
+
+    .ferment-progress-wrap.active {
+      display: block;
+    }
+
+    /* Starter Selector */
+    .starter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .starter-grid.normal-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .starter-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .starter-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .starter-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .starter-btn.active .starter-name {
+      color: var(--primary-dark);
+    }
+
+    .starter-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #0f766e;
+      background: #f0fdfa;
+      border: 1px solid #ccfbf1;
+      border-radius: 999px;
+      padding: 1px 6px;
+      margin-top: 4px;
+    }
+
+    .starter-btn.active .starter-tag {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: var(--primary-dark);
+    }
+
+    .starter-temp {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .starter-btn.active .starter-temp {
+      color: var(--primary);
+    }
+
+    .strain-detail-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      background: #f8fafc;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .strain-detail-title {
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .strain-detail-list {
+      margin: 0 0 8px 0;
+      padding-left: 18px;
+      color: #374151;
+    }
+
+    .strain-detail-list li {
+      margin-bottom: 3px;
+    }
+
+    .strain-detail-tip {
+      margin: 0;
+      padding-top: 7px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 12px;
+      color: #4b5563;
+      line-height: 1.5;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .spec-box {
+      background: var(--primary-soft);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .spec-label {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .spec-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .starter-note {
+      font-size: 13px;
+      color: #4b5563;
+      margin: 10px 0 0;
+      padding: 9px 11px;
+      background: #f9fafb;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* Batch Counter (up to 4 times) */
+    .batch-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .batch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .batch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .batch-grid.normal-batch-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .refill-banner {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: #854d0e;
+      line-height: 1.5;
+    }
+
+    .batch-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 9px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .batch-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .batch-btn.active.last-batch {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+
+    .batch-num {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .batch-btn.active .batch-num {
+      color: var(--primary-dark);
+    }
+
+    .batch-btn.active.last-batch .batch-num {
+      color: var(--warn-text);
+    }
+
+    .batch-sub {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .batch-note {
+      font-size: 12px;
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f9fafb;
+      color: #4b5563;
+      border: 1px solid var(--border);
+    }
+
+    .batch-note.warn {
+      background: var(--warn-bg);
+      border-color: #fcd34d;
+      color: var(--warn-text);
+      font-weight: 600;
+    }
+
+    /* Mode Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e5e7eb;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Alert boxes */
+    .alert {
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      margin: 10px 0;
+      border-left: 4px solid;
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .alert-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    /* Checklist Steps */
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      transition: all 0.18s ease;
+      overflow: hidden;
+    }
+
+    .step-item.checked {
+      background: var(--success-soft);
+      border-color: #bbf7d0;
+    }
+
+    .step-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .step-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border: 2px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      margin-top: 1px;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step-checkbox:checked {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .step-checkbox:checked::after {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 3px;
+      width: 6px;
+      height: 11px;
+      border: solid #fff;
+      border-width: 0 2.5px 2.5px 0;
+      transform: rotate(45deg);
+    }
+
+    .step-content {
+      flex: 1;
+    }
+
+    .step-title {
+      font-weight: 700;
+      font-size: 15px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .step-item.checked .step-title {
+      color: #15803d;
+      text-decoration: line-through;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: #4b5563;
+      margin: 0;
+    }
+
+    .step-item.checked .step-desc {
+      color: #6b7280;
+    }
+
+    .phase-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+      margin: 16px 0 8px 2px;
+    }
+
+    .phase-title:first-of-type {
+      margin-top: 4px;
+    }
+
+    /* Accordion Details */
+    details {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    summary {
+      padding: 14px 16px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "＋";
+      font-size: 16px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    details[open] summary::after {
+      content: "－";
+    }
+
+    .details-body {
+      padding: 0 16px 14px;
+      border-top: 1px solid #f3f4f6;
+      font-size: 14px;
+    }
+
+    .details-body ul, .details-body ol {
+      padding-left: 20px;
+      margin: 10px 0 0;
+    }
+
+    .details-body li {
+      margin-bottom: 6px;
+    }
+
+    .kbd {
+      display: inline-block;
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .trouble-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .trouble-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .trouble-q {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .trouble-a {
+      margin: 0;
+      color: #4b5563;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    /* Eat Guide Subtabs */
+    .eat-subtabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin: 12px 0 10px;
+    }
+
+    .eat-subtab-btn {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .eat-subtab-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .eat-panel {
+      padding-top: 2px;
+    }
+
+    .eat-recipe-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .eat-recipe-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .eat-recipe-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .eat-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .eat-tag.savory {
+      background: var(--success-soft);
+      color: #15803d;
+    }
+
+    .eat-tag.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    /* History & Comment Journal */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .history-header h2 {
+      margin: 0;
+    }
+
+    .btn-mini {
+      border: 1px solid #bfdbfe;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-mini:active {
+      background: #dbeafe;
+    }
+
+    .history-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .history-search {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      background: #f9fafb;
+      color: var(--text);
+    }
+
+    .history-search:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .history-filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 18px 12px;
+      background: #f9fafb;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      line-height: 1.6;
+    }
+
+    .history-item {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .history-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .history-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .history-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .badge-36h {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .badge-normal {
+      background: #f0fdfa;
+      color: #0f766e;
+    }
+
+    .badge-batch {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .history-del-btn {
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .history-del-btn:hover {
+      color: var(--danger-text);
+      background: var(--danger-bg);
+    }
+
+    .history-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .star-btn {
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px;
+      cursor: pointer;
+      color: #d1d5db;
+    }
+
+    .star-btn.filled {
+      color: #f59e0b;
+    }
+
+    .history-comments {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .comment-bubble {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .comment-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .comment-del-btn {
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .comment-del-btn:hover {
+      color: var(--danger-text);
+    }
+
+    .comment-text {
+      margin: 0;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .comment-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 38px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .comment-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .comment-add-btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .comment-add-btn:active {
+      background: var(--primary-dark);
+    }
+
+    .history-io-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+
+    .btn-io {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-io:active {
+      background: var(--bg);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 16px 14px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="back-link-row">
+        <a href="../" class="back-link">← アプリ一覧へ戻る</a>
+      </div>
+      <div class="header-top">
+        <div class="title-group">
+          <h1>🥛 VYG-60-W ヨーグルトの作り方</h1>
+          <div class="subtitle">36時間発酵（小伝馬子さん流）・通常ヨーグルト対応</div>
+        </div>
+        <button type="button" class="reset-btn" id="resetBtn">チェック初期化</button>
+      </div>
+
+      <!-- 上部固定：スタート時間・終了予定・残り時間 -->
+      <div class="header-timer-strip" id="headerTimerStrip">
+        <div class="ht-col">
+          <span class="ht-label" id="htStartLabel">スタート</span>
+          <span class="ht-val" id="htStart">未開始</span>
+        </div>
+        <div class="ht-col">
+          <span class="ht-label" id="htEndLabel">36時間後（終了）</span>
+          <span class="ht-val" id="htEnd">--/-- --:--</span>
+        </div>
+        <div class="ht-col">
+          <span class="ht-label" id="htRemainLabel">残り時間</span>
+          <span class="ht-val" id="htRemain">36時間00分</span>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progressLabel">手順進捗：0 / 10 完了</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- コース切替（36時間 / 通常ヨーグルト） -->
+    <div class="tabs" role="tablist" aria-label="作成コース切替">
+      <button type="button" class="tab-btn course-btn active" data-course="36h" id="course36h">
+        ⏱ 36時間ヨーグルト
+      </button>
+      <button type="button" class="tab-btn course-btn" data-course="normal" id="courseNormal">
+        🥛 通常ヨーグルト（7h〜）
+      </button>
+    </div>
+
+    <!-- 完成通知バナー（発酵完了後 / 冷却完了後に自動表示） -->
+    <section class="complete-banner" id="completeBanner">
+      <h2 id="completeTitle">🎉 36時間の発酵が完了しました！</h2>
+      <p id="completeDesc">異臭・変色がないか確認し、粗熱（約30分）を取ってから冷蔵庫で最低4時間（理想は6時間〜一晩）冷やしましょう。</p>
+      <div class="complete-actions">
+        <button type="button" class="btn-cool" id="startCoolFromBannerBtn">❄️ 冷蔵庫に入れた（4時間冷却タイマー）</button>
+        <button type="button" class="btn-white" id="dismissCompleteBtn">確認しました（終了）</button>
+      </div>
+    </section>
+
+    <!-- タイマー操作 & 通知設定カード -->
+    <section class="card timer-card">
+      <h2>⏱ 発酵・冷却タイマー＆完成通知</h2>
+
+      <div class="eat-ready-box" id="eatReadyBox">
+        ❄️ <strong>食べ頃目安（冷蔵冷却 4〜6時間後）：</strong><br>
+        <span id="eatReadyText">--/-- --:-- 〜 --:-- 頃</span>
+      </div>
+
+      <div class="ferment-progress-wrap" id="fermentProgressWrap">
+        <div class="progress-meta">
+          <span id="fermentProgressLabel">発酵の進み具合：0%</span>
+          <span id="fermentElapsedLabel">経過 0時間0分</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="fermentProgressFill"></div>
+        </div>
+      </div>
+
+      <div class="timer-actions">
+        <button type="button" class="btn-primary" id="startTimerBtn">▶ 発酵スタートを記録</button>
+        <button type="button" class="btn-secondary" id="clearTimerBtn">記録をクリア</button>
+      </div>
+
+      <div class="timer-actions">
+        <button type="button" class="btn-accent" id="calendarBtn">📅 カレンダー通知を登録</button>
+        <button type="button" class="btn-secondary" id="webNotifyBtn">🔔 ブラウザ通知をON</button>
+      </div>
+
+      <div class="timer-actions" style="margin-bottom: 0; grid-template-columns: 1fr;">
+        <button type="button" class="btn-secondary" id="startCoolBtn">❄️ 冷却タイマー（冷蔵庫で4時間）をいま開始</button>
+      </div>
+
+      <div class="manual-start-row">
+        <span>開始時刻を手動修正：</span>
+        <input type="datetime-local" id="manualStartInput">
+      </div>
+
+      <div class="notify-note" id="notifyStatusNote">
+        💡 <strong>確実に通知を受け取るコツ：</strong>スマホのブラウザを閉じるとWeb通知は止まることがあります。<strong>「📅 カレンダー通知を登録」</strong>を押すと、36時間後にアラーム付きの予定をスマホ標準カレンダーへ登録できます。
+      </div>
+    </section>
+
+    <!-- 種菌セレクター & 設定まとめ -->
+    <section class="card">
+      <h2 id="starterCardTitle">1. 使う種菌を選ぶ <span class="badge" id="starterCardBadge">混ぜない！1種類のみ</span></h2>
+
+      <!-- 36時間コース用種菌 -->
+      <div class="starter-grid course-36h-only" role="radiogroup" aria-label="36時間用種菌の選択">
+        <button type="button" class="starter-btn active" data-starter="reuteri">
+          <span class="starter-name">ロイテリ菌<br>ヨーグルト</span>
+          <span class="starter-tag">口腔・小腸ケア</span>
+          <span class="starter-temp">39〜40℃（38℃も可）</span>
+        </button>
+        <button type="button" class="starter-btn" data-starter="megumi">
+          <span class="starter-name">ナチュレ恵<br>（ガセリ菌SP）</span>
+          <span class="starter-tag">W腸活・内臓脂肪</span>
+          <span class="starter-temp">41℃</span>
+        </button>
+        <button type="button" class="starter-btn" data-starter="lg21">
+          <span class="starter-name">明治<br>LG21</span>
+          <span class="starter-tag">胃の健康ケア</span>
+          <span class="starter-temp">41℃</span>
+        </button>
+      </div>
+
+      <!-- 通常コース用：菌別セレクター（10種） -->
+      <div class="starter-grid normal-grid course-normal-only hidden" role="radiogroup" aria-label="通常ヨーグルトの菌を選択">
+        <button type="button" class="starter-btn active" data-normal="bulgaria">
+          <span class="starter-name">ブルガリア（LB81）</span>
+          <span class="starter-tag">王道整腸・美肌</span>
+          <span class="starter-temp">40℃・7時間（オート）</span>
+        </button>
+        <button type="button" class="starter-btn" data-normal="r1">
+          <span class="starter-name">明治 R-1（1073R-1）</span>
+          <span class="starter-tag">免疫・体調管理</span>
+          <span class="starter-temp">43℃・8時間（手動）</span>
+        </button>
+        <button type="button" class="starter-btn" data-normal="lg21">
+          <span class="starter-name">明治 LG21</span>
+          <span class="starter-tag">胃の健康ケア</span>
+          <span class="starter-temp">41℃・7時間</span>
+        </button>
+        <button type="button" class="starter-btn" data-normal="megumi">
+          <span class="starter-name">ナチュレ恵（ガセリSP）</span>
+          <span class="starter-tag">内臓脂肪・W腸活</span>
+          <span class="starter-temp">41℃・7時間</span>
+        </button>
+        <button type="button" class="starter-btn" data-normal="bihidas">
+          <span class="starter-name">ビヒダス（BB536）</span>
+          <span class="starter-tag">大腸整腸・便通</span>
+          <span class="starter-temp">40℃・7時間（オート）</span>
+        </button>
+        <button type="button" class="starter-btn" data-normal="danone">
+          <span class="starter-name">ダノンビオ（BE80）</span>
+          <span class="starter-tag">お腹の張り・高生存</span>
+          <span class="starter-temp">40℃・8時間</span>
+        </button>
+        <button type="button" class="starter-btn" data-normal="pa3">
+          <span class="starter-name">明治 PA-3</span>
+          <span class="starter-tag">尿酸値・プリン体</span>
+          <span class="starter-temp">42℃・8時間（手動）</span>
+        </button>
+        <button type="button" class="starter-btn" data-normal="caspian">
+          <span class="starter-name">カスピ海（クレモリスFC）</span>
+          <span class="starter-tag">粘り整腸・血糖値</span>
+          <span class="starter-temp">27℃・7時間〜（低温必須）</span>
+        </button>
+        <button type="button" class="starter-btn" data-normal="kefir">
+          <span class="starter-name">ケフィア（乳酸菌＋酵母）</span>
+          <span class="starter-tag">複合発酵・多様性</span>
+          <span class="starter-temp">25℃・24時間（低温必須）</span>
+        </button>
+        <button type="button" class="starter-btn" data-normal="soy">
+          <span class="starter-name">豆乳ヨーグルト</span>
+          <span class="starter-tag">乳糖ゼロ・大豆美容</span>
+          <span class="starter-temp">40℃・7時間（オート）</span>
+        </button>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-box">
+          <span class="spec-label">設定温度</span>
+          <span class="spec-value" id="selectedTempValue">39〜40℃</span>
+        </div>
+        <div class="spec-box">
+          <span class="spec-label">発酵時間</span>
+          <span class="spec-value" id="selectedHoursValue">36時間</span>
+        </div>
+        <div class="spec-box">
+          <span class="spec-label">種菌の目安</span>
+          <span class="spec-value" id="selectedAmountValue">80〜100g</span>
+        </div>
+      </div>
+
+      <div class="strain-detail-box" id="strainDetailBox">
+        <div class="strain-detail-title" id="strainDetailTitle"></div>
+        <ul class="strain-detail-list" id="strainDetailBenefits"></ul>
+        <p class="strain-detail-tip" id="strainDetailTip"></p>
+      </div>
+
+      <!-- 元ヨーグルトからの作成回数カウンター（4回まで・36時間コース用） -->
+      <div class="batch-box course-36h-only">
+        <div class="batch-header">
+          <span>🔁 元のヨーグルトから何回目？</span>
+          <span class="badge">上限 4回まで</span>
+        </div>
+        <div class="batch-grid" role="radiogroup" aria-label="元のヨーグルトからの作成回数">
+          <button type="button" class="batch-btn active" data-batch="1">
+            <span class="batch-num">1回目</span>
+            <span class="batch-sub">市販パック</span>
+          </button>
+          <button type="button" class="batch-btn" data-batch="2">
+            <span class="batch-num">2回目</span>
+            <span class="batch-sub">継ぎ足し</span>
+          </button>
+          <button type="button" class="batch-btn" data-batch="3">
+            <span class="batch-num">3回目</span>
+            <span class="batch-sub">継ぎ足し</span>
+          </button>
+          <button type="button" class="batch-btn last-batch" data-batch="4">
+            <span class="batch-num">4回目</span>
+            <span class="batch-sub">最終回</span>
+          </button>
+        </div>
+        <p class="batch-note" id="batchNote"></p>
+      </div>
+
+      <!-- 通常コース用：初回 / 継ぎ足し切替 -->
+      <div class="batch-box course-normal-only hidden">
+        <div class="batch-header">
+          <span>🔁 初回 ／ 継ぎ足しレシピ切替</span>
+          <span class="badge" id="normalRefillBadge">目安 2〜3回まで</span>
+        </div>
+        <div class="batch-grid normal-batch-grid" role="radiogroup" aria-label="通常ヨーグルトの回数選択">
+          <button type="button" class="batch-btn normal-batch-btn active" data-nbatch="1">
+            <span class="batch-num">1回目</span>
+            <span class="batch-sub">市販種菌</span>
+          </button>
+          <button type="button" class="batch-btn normal-batch-btn" data-nbatch="2">
+            <span class="batch-num">2回目</span>
+            <span class="batch-sub">継ぎ足し</span>
+          </button>
+          <button type="button" class="batch-btn normal-batch-btn last-batch" data-nbatch="3">
+            <span class="batch-num">3回目〜</span>
+            <span class="batch-sub">継ぎ足し</span>
+          </button>
+        </div>
+        <p class="batch-note" id="normalBatchNote"></p>
+      </div>
+    </section>
+
+    <!-- 作り方モード切替 -->
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-mode="pack" id="tabPack">
+        📦 牛乳パックで作る（推奨）
+      </button>
+      <button type="button" class="tab-btn" data-mode="container" id="tabContainer">
+        🫙 専用容器で作る
+      </button>
+    </div>
+
+    <!-- 手順チェックリスト -->
+    <section class="card">
+      <h2>📋 作成チェックリスト</h2>
+      <div class="alert alert-warn course-36h-only">
+        <strong>小伝馬子さん流・失敗しない3原則</strong><br>
+        ① <strong>成分無調整牛乳</strong>を使う（低温殺菌牛乳はNG）<br>
+        ② <strong>違う種類の種菌を混ぜない</strong>（エサの奪い合い防止）<br>
+        ③ <strong>熱湯消毒＆手洗い</strong>を徹底する
+      </div>
+      <div class="alert alert-warn course-normal-only hidden">
+        <strong>通常ヨーグルト・基本のポイント（VYG-60-W）</strong><br>
+        ① 比率の目安は <strong>牛乳（または無調整豆乳）10 ： 種菌 1</strong><br>
+        ② <strong>成分無調整牛乳</strong>を使う（低温殺菌牛乳・加工乳はNG）<br>
+        ③ スプーンや容器は<strong>熱湯消毒</strong>して清潔に使う
+      </div>
+
+      <div class="refill-banner hidden" id="refillModeBanner"></div>
+
+      <div class="phase-title">STEP 1：準備・消毒</div>
+      <ul class="step-list">
+        <li class="step-item" data-step="s1">
+          <label class="step-label">
+            <input type="checkbox" class="step-checkbox" data-step="s1">
+            <span class="step-content">
+              <span class="step-title">材料を用意する</span>
+              <p class="step-desc" id="stepIngredientsDesc"><strong>成分無調整牛乳（1L）</strong> と <strong id="stepStarterName">オハヨー ロイテリ菌ヨーグルト</strong> 80〜100g（1パック）。※低温殺菌牛乳・加工乳はNG。</p>
+            </span>
+          </label>
+        </li>
+        <li class="step-item" data-step="s2">
+          <label class="step-label">
+            <input type="checkbox" class="step-checkbox" data-step="s2">
+            <span class="step-content">
+              <span class="step-title" id="stepRoomTempTitle">牛乳と種菌を約1時間、室温に戻す</span>
+              <p class="step-desc" id="stepRoomTempDesc">冷蔵庫から出した直後は温度が下がりやすく失敗の原因になります。（夏場は出しすぎに注意）</p>
+            </span>
+          </label>
+        </li>
+        <li class="step-item" data-step="s3">
+          <label class="step-label">
+            <input type="checkbox" class="step-checkbox" data-step="s3">
+            <span class="step-content">
+              <span class="step-title">石鹸で手をよく洗う</span>
+              <p class="step-desc">清潔なペーパータオル等で水気を拭き取ります。</p>
+            </span>
+          </label>
+        </li>
+        <li class="step-item" data-step="s4">
+          <label class="step-label">
+            <input type="checkbox" class="step-checkbox" data-step="s4">
+            <span class="step-content">
+              <span class="step-title">器具を熱湯消毒して自然乾燥させる</span>
+              <p class="step-desc">
+                <span class="mode-pack">牛乳パック用カバー・スプーンに熱湯を回しかけます。</span>
+                <span class="mode-container hidden">専用容器・キャップ・スプーンに熱湯を回しかけます。</span>
+                ※鍋での煮沸・食洗機・ふきんで拭くのはNG。
+              </p>
+            </span>
+          </label>
+        </li>
+      </ul>
+
+      <div class="phase-title">STEP 2：仕込み</div>
+      <ul class="step-list">
+        <li class="step-item mode-pack" data-step="s5_pack">
+          <label class="step-label">
+            <input type="checkbox" class="step-checkbox" data-step="s5_pack">
+            <span class="step-content">
+              <span class="step-title" id="stepReducePackTitle">牛乳パックから 80〜100ml 減らす</span>
+              <p class="step-desc" id="stepReducePackDesc">種菌を入れるスペースを空けるため、清潔なコップに少し注ぎ出します。</p>
+            </span>
+          </label>
+        </li>
+        <li class="step-item mode-pack" data-step="s6_pack">
+          <label class="step-label">
+            <input type="checkbox" class="step-checkbox" data-step="s6_pack">
+            <span class="step-content">
+              <span class="step-title" id="stepMixPackTitle">種菌を入れて30秒よく振る（または混ぜる）</span>
+              <p class="step-desc" id="stepMixPackDesc">種菌を入れ、口をしっかり押さえて上下左右に30秒ほど振ります。熱湯消毒したスプーンでダマがなくなるまで混ぜてもOK。</p>
+            </span>
+          </label>
+        </li>
+        <li class="step-item mode-pack" data-step="s7_pack">
+          <label class="step-label">
+            <input type="checkbox" class="step-checkbox" data-step="s7_pack">
+            <span class="step-content">
+              <span class="step-title" id="stepCoverPackTitle">牛乳パック用カバーをかぶせる</span>
+              <p class="step-desc" id="stepCoverPackDesc">パックの口を閉じて、付属の「牛乳パック用カバー」を装着します。</p>
+            </span>
+          </label>
+        </li>
+
+        <li class="step-item mode-container hidden" data-step="s5_cont">
+          <label class="step-label">
+            <input type="checkbox" class="step-checkbox" data-step="s5_cont">
+            <span class="step-content">
+              <span class="step-title" id="stepMixContTitle">種菌と少量の牛乳を先によく混ぜる</span>
+              <p class="step-desc" id="stepMixContDesc">専用容器に種菌と牛乳50〜100mlを入れ、ダマがなくなるまでスプーンでよく溶かします。</p>
+            </span>
+          </label>
+        </li>
+        <li class="step-item mode-container hidden" data-step="s6_cont">
+          <label class="step-label">
+            <input type="checkbox" class="step-checkbox" data-step="s6_cont">
+            <span class="step-content">
+              <span class="step-title" id="stepPourContTitle">残りの牛乳を注いで均一に混ぜる</span>
+              <p class="step-desc" id="stepPourContDesc">専用容器（満水800ml）の700ml目安（あふれる手前）まで注ぎ、底から静かに混ぜます。</p>
+            </span>
+          </label>
+        </li>
+        <li class="step-item mode-container hidden" data-step="s7_cont">
+          <label class="step-label">
+            <input type="checkbox" class="step-checkbox" data-step="s7_cont">
+            <span class="step-content">
+              <span class="step-title" id="stepCapContTitle">容器キャップをしっかり閉める</span>
+              <p class="step-desc" id="stepCapContDesc">消毒済みのキャップを取り付けます。</p>
+            </span>
+          </label>
+        </li>
+      </ul>
+
+      <div class="phase-title">STEP 3：VYG-60-W で発酵スタート</div>
+      <ul class="step-list">
+        <li class="step-item" data-step="s8">
+          <label class="step-label">
+            <input type="checkbox" class="step-checkbox" data-step="s8">
+            <span class="step-content">
+              <span class="step-title">本体にセットしてカバーをかぶせる</span>
+              <p class="step-desc">直射日光・エアコンの風・振動のない平らな場所に置き、電源プラグを差します。<strong>※発酵中は終了まで動かさない・開けないでください（固まらなくなる原因）。</strong></p>
+            </span>
+          </label>
+        </li>
+        <li class="step-item" data-step="s9">
+          <label class="step-label">
+            <input type="checkbox" class="step-checkbox" data-step="s9">
+            <span class="step-content">
+              <span class="step-title">温度（<span id="stepTempInline">39〜40℃</span>）・時間（<span id="stepHoursInline">36時間</span>）でスタート</span>
+              <p class="step-desc" id="stepMachineOp">
+                <span class="kbd">MENU</span> でマニュアルを選択 → <span class="kbd">表示切替</span> と <span class="kbd">▲/▼</span> で温度・時間を設定 → <span class="kbd">START/STOP</span> を押す。<br>
+                スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！
+              </p>
+            </span>
+          </label>
+        </li>
+      </ul>
+
+      <div class="phase-title" id="step4PhaseTitle">STEP 4：36時間後・冷却〜完成</div>
+      <ul class="step-list">
+        <li class="step-item" data-step="s10">
+          <label class="step-label">
+            <input type="checkbox" class="step-checkbox" data-step="s10">
+            <span class="step-content">
+              <span class="step-title" id="step4Title">異臭チェック → 粗熱（30分）→ 冷蔵庫で4〜6時間以上冷やす</span>
+              <p class="step-desc"><span id="step4Desc">腐敗臭・カビ・変色がないか確認し、室温で約30分粗熱を取ってから冷蔵庫へ。<strong>最低4時間（理想は6時間〜一晩）</strong>冷やすと発酵が止まり、トロッと引き締まって食べ頃になります。</span><br><span id="stepNextStarterTip"></span></p>
+            </span>
+          </label>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 作成履歴 & 効果・感想メモ -->
+    <section class="card" id="historySection">
+      <div class="history-header">
+        <h2>📝 作成履歴・効果＆感想メモ <span class="badge" id="historyCountBadge">0件</span></h2>
+        <button type="button" class="btn-mini" id="addHistoryManualBtn">＋ 今の設定を記録</button>
+      </div>
+
+      <div class="history-controls">
+        <input type="search" class="history-search" id="historySearchInput" placeholder="🔍 菌名・コメントで検索（例：R-1、ロイテリ、快調、酸味）">
+        <div class="history-filters" role="group" aria-label="コース絞り込み">
+          <button type="button" class="filter-pill active" data-hfilter="all">すべて</button>
+          <button type="button" class="filter-pill" data-hfilter="36h">36時間</button>
+          <button type="button" class="filter-pill" data-hfilter="normal">通常</button>
+        </div>
+      </div>
+
+      <div class="history-list" id="historyList"></div>
+
+      <div class="history-io-bar">
+        <button type="button" class="btn-io" id="exportHistoryBtn">💾 履歴を書き出し (JSON)</button>
+        <button type="button" class="btn-io" id="importHistoryBtn">📂 履歴を読み込み</button>
+        <input type="file" id="importHistoryFile" accept="application/json" class="hidden">
+      </div>
+    </section>
+
+    <!-- 折りたたみリファレンス -->
+    <details class="course-36h-only">
+      <summary>✨ 36時間ヨーグルト・種菌ごとの詳しい効能</summary>
+      <div class="details-body">
+        <p style="margin:10px 0 4px;"><strong>【なぜ36時間なのか？（共通メカニズム）】</strong></p>
+        <ul style="margin-top:0;">
+          <li><strong>菌数が桁違いに増える</strong>：発酵後半に指数関数的に増え、通常のヨーグルトの数十〜数百倍規模の生菌を摂取できるとされます。</li>
+          <li><strong>乳糖が大幅に分解</strong>：通常の7〜8時間より乳糖が大きく減るため乳糖不耐症の方でも食べやすくなります（※完全にゼロとは限らないため重度の方は少量から）。</li>
+          <li><strong>カゼインの変性・部分分解</strong>：消化負担が軽くなるとされます（※<strong>乳アレルギーの方は食べられません</strong>）。</li>
+          <li><strong>抗菌物質（バクテリオシン等）</strong>：悪玉菌の増殖を抑え、SIBO（小腸内細菌異常増殖症）やガス腹のケアをサポートします。</li>
+        </ul>
+
+        <div class="trouble-item">
+          <div class="trouble-q">🥛 オハヨー ロイテリヨーグルト（39〜40℃ ※38℃も可）</div>
+          <p class="trouble-a">
+            <strong>① 口腔ケア（機能性表示食品）</strong>：DSM 17938株が口腔内フローラを良好にし、歯ぐきを丈夫で健康に保つ機能を届出。<br>
+            <strong>② 小腸・SIBO／ガス腹・免疫調整</strong>：小腸に棲みつきやすく、天然抗菌物質（ロイテリン等）で悪玉菌を抑制。<br>
+            <strong>③ オキシトシン研究について</strong>：『SUPER GUT』で話題のオキシトシン分泌・睡眠・美容研究の主役は主に別株（ATCC PTA 6475株）であり、オハヨー品の関与成分はDSM 17938株です。<br>
+            <span style="color:var(--warn-text);">※妊娠中の方は控える・医師に相談が推奨されます。キシリトール含有のため犬には与えないでください。</span>
+          </p>
+        </div>
+
+        <div class="trouble-item">
+          <div class="trouble-q">🥛 雪印メグミルク ナチュレ恵（41℃）</div>
+          <p class="trouble-a">
+            <strong>① 小腸＋大腸のダブルケア（トクホ）</strong>：ガセリ菌SP株が小腸、ビフィズス菌SP株が大腸に届き腸内環境の改善に役立ちます。<br>
+            <strong>② 内臓脂肪低減の研究</strong>：ガセリ菌SP株は内臓脂肪を減らす働きが報告されています（※内臓脂肪低減の機能性表示は同シリーズ「恵 ガセリ菌SP株ヨーグルト」）。<br>
+            <strong>③ マイルドで続けやすい</strong>：クセが少なく続けやすい。※ビフィズス菌は嫌気性のため家庭培養では主にガセリ菌側が増えやすい点に留意。
+          </p>
+        </div>
+
+        <div class="trouble-item">
+          <div class="trouble-q">🥛 明治 LG21（41℃）</div>
+          <p class="trouble-a">
+            <strong>① 胃酸に強く胃の中で働く（機能性表示食品）</strong>：一時的な胃の負担（胃もたれ・みぞおちの不快感）をやわらげる機能が報告されています。<br>
+            <strong>② 胃〜小腸のトータルケア</strong>：ピロリ菌対策の研究でも有名。ストレスで胃腸が弱りやすい方におすすめです。
+          </p>
+        </div>
+
+        <p style="font-size:12px; color:var(--muted); margin:10px 0 0;">
+          ※複数の菌を試したいときは混ぜて発酵させず、4回サイクルごとに切り替えてください。食べ始めは一時的にお腹が張ることがあるため1日大さじ1〜2杯から様子を見ましょう。持病・妊娠中の方は医師にご相談ください。
+        </p>
+      </div>
+    </details>
+
+    <details class="course-normal-only hidden">
+      <summary>✨ 通常ヨーグルト・菌ごとの効能比較＆増やせない菌の注意点</summary>
+      <div class="details-body">
+        <p style="margin:10px 0 4px;"><strong>【目的別・おすすめの菌】</strong></p>
+        <ul style="margin-top:0;">
+          <li><strong>免疫・季節の変わり目の体調管理</strong> → <strong>明治 R-1</strong>（43℃・8h）</li>
+          <li><strong>胃もたれ・胃の弱さケア</strong> → <strong>明治 LG21</strong>（40〜41℃・7h）</li>
+          <li><strong>まずは王道で失敗なく・美肌ケア</strong> → <strong>ブルガリア LB81</strong>（40℃・7h）</li>
+          <li><strong>便秘改善・お腹の張り・マイルド味</strong> → <strong>ビヒダス BB536</strong> / <strong>ダノンビオ BE80</strong>（40℃・7〜8h）</li>
+          <li><strong>内臓脂肪・お腹まわりが気になる</strong> → <strong>ナチュレ恵 ガセリ菌SP株</strong>（40〜41℃・7〜8h）</li>
+          <li><strong>尿酸値・プリン体が気になる</strong> → <strong>明治 PA-3</strong>（42℃・8h）</li>
+          <li><strong>とろーり食感・酸味控えめ・血糖値ケア</strong> → <strong>カスピ海 クレモリス菌FC株</strong>（27℃・8h）</li>
+          <li><strong>乳酸菌＋酵母の複合発酵</strong> → <strong>ケフィア</strong>（25℃・24h）</li>
+          <li><strong>乳糖ゼロ・コレステロールゼロ</strong> → <strong>豆乳ヨーグルト</strong>（40℃・6〜7h）</li>
+        </ul>
+
+        <div class="trouble-item">
+          <div class="trouble-q">⚠️ 増やせない菌（殺菌乳酸菌）に注意</div>
+          <p class="trouble-a">
+            プラズマ乳酸菌飲料（iMUSE等）やL-92乳酸菌飲料など、<strong>加熱殺菌された菌（死菌タイプ）</strong>は菌が生きていないため、ヨーグルトメーカーで温めても固まらず増えません。必ず「生きた乳酸菌・ビフィズス菌」入りの商品を選んでください。
+          </p>
+        </div>
+
+        <div class="trouble-item">
+          <div class="trouble-q">⚠️ ビフィズス菌・機能性成分の家庭培養のリアル</div>
+          <p class="trouble-a">
+            <strong>① ビフィズス菌（BB536・BE80・SP株・BifiX等）</strong>は酸素を嫌う「偏性嫌気性菌」のため、家庭培養では主に同居している乳酸菌が増えて固まり、ビフィズス菌自体の増殖率は限定的です。<br>
+            <strong>② R-1のEPS（多糖体）等</strong>も工場特有の厳密な管理下で生成されるため、市販品と全く同じ機能性が保証されるわけではありません。
+          </p>
+        </div>
+
+        <div class="trouble-item">
+          <div class="trouble-q">🔁 通常ヨーグルトの「継ぎ足し」ルール</div>
+          <p class="trouble-a">
+            雑菌混入や菌バランスの劣化を防ぐため、通常ヨーグルト（特にR-1・PA-3・ビフィズス菌系）は<strong>毎回新しい市販品を種菌にするのが原則</strong>です。どうしても継ぎ足す場合も熱湯消毒を徹底し、<strong>最大1〜2回（多くて3回）まで</strong>にしてください。
+          </p>
+        </div>
+
+        <div class="trouble-item">
+          <div class="trouble-q">🎛 酸味・固さのコントロールコツ</div>
+          <p class="trouble-a">
+            ・<strong>酸味を控えめにしたい</strong>：時間を1時間短くする（7h→6h）、または温度を1〜2℃下げる（38〜39℃）。<br>
+            ・<strong>しっかり固めにしたい</strong>：成分無調整牛乳を使い、完成後に冷蔵庫で半日〜一晩冷やす（さらに濃厚なら付属の水切りフィルターへ）。
+          </p>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>🧀 ギリシャヨーグルト（付属の水切りフィルター）の作り方</summary>
+      <div class="details-body">
+        <p style="margin:10px 0 6px;">VYG-60-W付属の水切りフィルターで、濃厚でもっちりしたギリシャヨーグルトが作れます（36時間ヨーグルト・通常ヨーグルトどちらでもOK）。</p>
+        <ol>
+          <li>完成したヨーグルトを<strong>冷蔵庫でしっかり冷やす</strong>。</li>
+          <li>付属の専用容器に<strong>水切りフィルター</strong>をセットし、冷やしたヨーグルト（約400g）を入れる。</li>
+          <li>キャップをして冷蔵庫で<strong>6〜8時間</strong>置く（ホエイが下に落ちて濃厚になります）。</li>
+        </ol>
+      </div>
+    </details>
+
+    <details>
+      <summary>⭐ マイボタン（MY BUTTON）の登録方法</summary>
+      <div class="details-body">
+        <p>初回に登録しておくと、次回から36時間までボタンを押す手間が省けます。</p>
+        <ol>
+          <li><span class="kbd">MENU</span> でマニュアルを選び、希望の温度（例：40℃ または 41℃）と時間（36時間）に合わせる。</li>
+          <li><span class="kbd">MY BUTTON</span> を<strong>「ピッ」と鳴るまで長押し</strong>する（登録完了）。</li>
+          <li>次回からは <span class="kbd">MY BUTTON</span> を1回押し → <span class="kbd">START/STOP</span> で即スタート！</li>
+        </ol>
+      </div>
+    </details>
+
+    <details id="eatGuideDetails">
+      <summary>🥣 食べ方・効果を高めるコツ・アレンジレシピ</summary>
+      <div class="details-body">
+        <div class="eat-subtabs" role="tablist" aria-label="食べ方ガイド切替">
+          <button type="button" class="eat-subtab-btn active" data-eat-tab="basic">⏱ 基本・タイミング</button>
+          <button type="button" class="eat-subtab-btn" data-eat-tab="combo">🥝 組み合わせ・ホエイ</button>
+          <button type="button" class="eat-subtab-btn" data-eat-tab="recipe">🍽 アレンジレシピ</button>
+          <button type="button" class="eat-subtab-btn" data-eat-tab="storage">⚠️ NG・保存・引き継ぎ</button>
+        </div>
+
+        <!-- ① 基本・タイミング -->
+        <div class="eat-panel" data-eat-panel="basic">
+          <div class="trouble-item">
+            <div class="trouble-q">🥄 1日の目安量</div>
+            <p class="trouble-a">
+              ・<strong>通常ヨーグルト</strong>：<strong>100〜200g／日</strong>（毎日コツコツ続けるのが基本）。<br>
+              ・<strong>36時間発酵ヨーグルト</strong>：菌数が非常に多いため、最初は <strong>大さじ1〜2杯（20〜30g）</strong> からスタート。お腹の張りや便通を見ながら <strong>50〜100g</strong> 程度へ少しずつ増やしてください。
+            </p>
+          </div>
+          <div class="trouble-item">
+            <div class="trouble-q">⏰ おすすめの食べるタイミング</div>
+            <p class="trouble-a">
+              ・<strong>食後（基本）</strong>：空腹時は胃酸が強く菌が弱りやすいため、食事で胃酸が薄まった<strong>食後</strong>が生きて腸まで届きやすいです。<br>
+              ・<strong>夜（夕食後）</strong>：腸の動きが活発になりやすい夜間に合わせる「夜ヨーグルト」は翌朝の便通リズムづくりに人気。<br>
+              ・<strong>朝（朝食時・食後）</strong>：タンパク質補給や体内時計のリセットに。<br>
+              ・<strong>目的別</strong>：尿酸値ケア（PA-3）はプリン体を含む食事と一緒〜前後、胃ケア（LG21）は毎日決まった時間に継続するのが目安。
+            </p>
+          </div>
+          <div class="trouble-item">
+            <div class="trouble-q">🔥 温度のコツ（常温戻し・ホットヨーグルト）</div>
+            <p class="trouble-a">
+              冷えが気になるときは<strong>食べる10〜15分前に室温へ</strong>戻すか、<strong>ホットヨーグルト</strong>がおすすめ。<br>
+              <strong>作り方</strong>：耐熱容器にヨーグルト100g＋水または牛乳大さじ1を混ぜ、ラップなしでレンジ（500〜600W）<strong>30〜40秒</strong>（人肌〜40℃前後）。<br>
+              ※<strong>50〜60℃以上</strong>に温めすぎると生菌が死滅しやすくなるため「ぬるめ」に留めましょう。
+            </p>
+          </div>
+          <div class="trouble-item">
+            <div class="trouble-q">📅 まずは「同じ菌を1〜2週間」</div>
+            <p class="trouble-a">
+              ヨーグルトの菌は数日で排出されます。自分に合う菌を見極めるには、同じ種類を<strong>1〜2週間ほど毎日続けて</strong>お腹の調子を見るのがおすすめです。
+            </p>
+          </div>
+        </div>
+
+        <!-- ② 組み合わせ・ホエイ -->
+        <div class="eat-panel hidden" data-eat-panel="combo">
+          <div class="trouble-item">
+            <div class="trouble-q">✨ 効果を高める「シンバイオティクス」</div>
+            <p class="trouble-a">
+              善玉菌（ヨーグルト）＋ 菌のエサ（食物繊維・オリゴ糖）を一緒に摂ると腸活の相乗効果が期待できます。<br>
+              ・<strong>水溶性食物繊維</strong>：キウイ、バナナ、りんご、オートミール、もち麦、チアシード<br>
+              ・<strong>オリゴ糖</strong>：オリゴ糖シロップ、きなこ、はちみつ（※1歳未満NG）、バナナ<br>
+              ・<strong>良質なオイル</strong>：オリーブオイル、えごま油、アマニ油（小さじ1）→ 便の滑り＆満足感UP<br>
+              ・<strong>ポリフェノール・ナッツ</strong>：ブルーベリー、いちご、純ココア、シナモン、くるみ、黒ごま
+            </p>
+          </div>
+          <div class="alert alert-warn" style="margin:8px 0;">
+            <strong>SIBO・ガス腹が強い方へ（オリゴ糖・FODMAP配慮）</strong><br>
+            <strong>オリゴ糖</strong>は通常の腸活には良い一方、FODMAPの「O（Oligosaccharides）」に該当します。オリゴ糖・イヌリン・はちみつ・りんご・バナナ・きなこ等は小腸で発酵してお腹が張ることがあるため、ガス腹が強い方は<strong>まずはプレーン</strong>で試し、足すなら<strong>ブルーベリー・いちご・キウイ・シナモン・少量のメープルシロップ・オリーブオイル</strong>など低FODMAP寄りの食材から試すと安心です。<br>
+            ※通常の腸活でオリゴ糖を使う場合も、最初は<strong>小さじ1（約5g）</strong>から始め、砂糖過多でない高純度タイプを選ぶのがコツです（仕込み時ではなく食べるときにトッピング）。
+          </div>
+          <div class="trouble-item">
+            <div class="trouble-q">💧 ホエイ（上澄みの液体）は捨てずに活用！</div>
+            <p class="trouble-a">
+              ホエイには<strong>ホエイプロテイン（乳清タンパク質）・ビタミンB群・カルシウム・乳酸</strong>が豊富。基本は<strong>そのまま混ぜて食べる</strong>のが一番手軽です。<br>
+              水切りで出たホエイは、①レモン＋はちみつ＋炭酸水でドリンクに、②味噌汁・スープ・カレーの隠し味に、③パンケーキの牛乳代わりに、④鶏むね肉の下味（柔らかくなる）に活用できます。
+            </p>
+          </div>
+        </div>
+
+        <!-- ③ アレンジレシピ -->
+        <div class="eat-panel hidden" data-eat-panel="recipe">
+          <div class="eat-recipe-card">
+            <div class="eat-recipe-title">🥝 王道シンバイオティクスボウル <span class="eat-tag">甘い系</span></div>
+            <p class="trouble-a">ヨーグルト100g ＋ キウイ1/2個 ＋ くるみ少々 ＋ オリゴ糖（またははちみつ）小さじ1。</p>
+          </div>
+          <div class="eat-recipe-card">
+            <div class="eat-recipe-title">🫘 和風きなこ黒ごまヨーグルト <span class="eat-tag">甘い系</span></div>
+            <p class="trouble-a">ヨーグルト100g ＋ きなこ大さじ1 ＋ すり黒ごま小さじ1 ＋ オリゴ糖少々。大豆オリゴ糖＆食物繊維がたっぷり。</p>
+          </div>
+          <div class="eat-recipe-card">
+            <div class="eat-recipe-title">🥣 オーバーナイトオーツ <span class="eat-tag">朝食</span></div>
+            <p class="trouble-a">オートミール30g ＋ ヨーグルト100g ＋ 牛乳（または無調整豆乳）50mlを混ぜて冷蔵で一晩。翌朝フルーツ等を乗せるだけ。</p>
+          </div>
+          <div class="eat-recipe-card">
+            <div class="eat-recipe-title">🍫 36時間発酵の酸味をやわらげるココア風 <span class="eat-tag warn">36h向け</span></div>
+            <p class="trouble-a">酸味が強く出たときは、純ココア小さじ1 ＋ メープルシロップ（またはラカント）少々、または冷凍ベリー＋シナモンでデザート感覚に。</p>
+          </div>
+          <div class="eat-recipe-card">
+            <div class="eat-recipe-title">🫒 地中海風 オリーブオイル＆塩 <span class="eat-tag savory">食事系</span></div>
+            <p class="trouble-a">ヨーグルト100g ＋ オリーブオイル小さじ1〜2 ＋ 塩ひとつまみ ＋ 粗びき黒こしょう。甘くないチーズ感覚で驚くほど合います。</p>
+          </div>
+          <div class="eat-recipe-card">
+            <div class="eat-recipe-title">🥒 きゅうりのザジキ風ディップ <span class="eat-tag savory">食事系</span></div>
+            <p class="trouble-a">水切りヨーグルト100g ＋ 塩もみきゅうり1/2本 ＋ オリーブオイル小さじ1 ＋ おろしにんにく少々 ＋ 塩こしょう。パンや野菜・お肉に。</p>
+          </div>
+          <div class="eat-recipe-card">
+            <div class="eat-recipe-title">🍗 しっとりタンドリーチキン漬け込み <span class="eat-tag savory">料理</span></div>
+            <p class="trouble-a">鶏肉1枚に、ヨーグルト大さじ3 ＋ カレー粉小さじ2 ＋ ケチャップ大さじ1 ＋ 塩小さじ1/2 ＋ にんにく・しょうが少々を揉み込み30分〜一晩漬けて焼く。</p>
+          </div>
+          <div class="eat-recipe-card">
+            <div class="eat-recipe-title">🥗 ヘルシーポテサラ・コールスロー <span class="eat-tag savory">料理</span></div>
+            <p class="trouble-a">マヨネーズの半量をヨーグルト（できれば水切り）に置き換えると、脂質を抑えてさっぱり仕上がります。</p>
+          </div>
+        </div>
+
+        <!-- ④ NG・保存・引き継ぎ -->
+        <div class="eat-panel hidden" data-eat-panel="storage">
+          <div class="alert alert-danger" style="margin:6px 0 10px;">
+            <strong>① 体質・対象者別の絶対NG＆医師相談</strong><br>
+            ・<strong>乳アレルギー（カゼインアレルギー）の方</strong>：36時間発酵でも食べられません。<br>
+            ・<strong>1歳未満の乳児</strong>：トッピングに<strong>はちみつ絶対NG</strong>（乳児ボツリヌス症のリスク）。<br>
+            ・<strong>犬などのペット</strong>：キシリトール入り種菌（ロイテリ等）を使ったものは<strong>絶対NG</strong>。<br>
+            ・<strong>妊娠中・持病のある方</strong>：免疫不全・重い消化器疾患がある方、服薬中の方、妊娠中の方（特に36時間発酵のロイテリ菌）は自己判断せずかかりつけ医へ相談してください。
+          </div>
+          <div class="trouble-item">
+            <div class="trouble-q">🩺 ② お腹の調子・オリゴ糖＆トッピングの注意</div>
+            <p class="trouble-a">
+              ・<strong>36時間発酵は少量から</strong>：最初の3〜7日はガス・張り・軟便が出ることがあるため、<strong>1日大さじ1〜2杯（20〜30g）</strong>から様子を見て増やしてください。<br>
+              ・<strong>合わないサインで中止</strong>：強い腹痛・下痢・蕁麻疹などが続く場合は中止し受診を。<br>
+              ・<strong>ガス腹・SIBO傾向の方は高FODMAPに注意</strong>：<strong>オリゴ糖</strong>（FODMAPの「O」）・イヌリン・はちみつ・りんご・バナナ・きなこ等で張りやすいため、まずはプレーンから試すのが安全です。<br>
+              ・<strong>白砂糖・甘いジャムの入れすぎNG</strong>：血糖値急上昇や糖分過多で腸活のメリットが薄れやすくなります。
+            </p>
+          </div>
+          <div class="trouble-item">
+            <div class="trouble-q">🚫 ③ 温度・タイミング・薬との飲み合わせ</div>
+            <p class="trouble-a">
+              ・<strong>熱しすぎNG（50〜60℃以上）</strong>：熱湯や沸騰中の料理に直接入れると生菌が死滅・分離しやすいです。温めるなら<strong>人肌〜40℃前後</strong>まで。<br>
+              ・<strong>冷たすぎに注意</strong>：冷え性・胃腸が弱い方は冷蔵庫から出して10〜15分置くか、ぬるめのホットヨーグルトに。<br>
+              ・<strong>空腹時より「食後」が基本</strong>：空腹時は胃酸が強く菌が弱りやすいため、食後の方が腸まで届きやすいです。<br>
+              ・<strong>抗生物質を服用中</strong>：善玉菌も減るため、医師・薬剤師に相談のうえ服薬と時間をずらすなどの工夫を。
+            </p>
+          </div>
+          <div class="trouble-item">
+            <div class="trouble-q">❄️ ④ 衛生・保存期間・廃棄サイン・冷凍のコツ</div>
+            <p class="trouble-a">
+              ・<strong>清潔なスプーンを使う</strong>：口をつけたスプーンで大容量容器から直接すくうと雑菌が繁殖します。毎回清潔で乾いたスプーンを使用してください。<br>
+              ・<strong>常温放置NG・保存期間</strong>：必ず冷蔵庫（10℃以下）で密閉保存し、<strong>5〜7日以内</strong>（36時間発酵は<strong>3〜5日以内</strong>が理想）を目安に食べ切ってください。<br>
+              ・<strong>食べてはいけない廃棄サイン</strong>：ピンク・緑・黒などの変色、カビ、腐敗臭・アンモニア臭・強いアルコール臭、異様な糸引き（カスピ海以外）、強い苦味・舌のピリピリ感があれば食べずに廃棄。<br>
+              ・<strong>ホエイは捨てない</strong>：上澄みの透明な液体は栄養豊富なので混ぜてOK（異臭・変色がなければ正常）。<br>
+              ・<strong>冷凍の注意</strong>：プレーンのまま冷凍すると解凍時に分離してボソボソになります。冷凍するなら果物等を混ぜてフローズンヨーグルトにするか、スムージー・料理用として活用してください。
+            </p>
+          </div>
+          <div class="trouble-item">
+            <div class="trouble-q">🔁 ⑤ 36時間発酵の種菌引き継ぎ（4回まで）＆イヌリン</div>
+            <p class="trouble-a">
+              ・<strong>引き継ぎ</strong>：元の市販ヨーグルトから<strong>4回まで</strong>作れます（1回目：市販品 → 2〜4回目：前回の清潔な部分を80〜100g取り分け）。4回目で終了し、次は新しい市販ヨーグルトにリセットしてください。<br>
+              ・<strong>仕込み時のイヌリン・オリゴ糖</strong>：菌のエサとして加える方法もありますが、SIBO・ガス腹が強い方は高FODMAPで張ることがあるため、まずは牛乳＋種菌だけで作り、食べるときに体調を見て調整するのが安心です。
+            </p>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>🧼 お手入れ・禁止事項（VYG-60-W）</summary>
+      <div class="details-body">
+        <div class="alert alert-danger" style="margin-top:10px;">
+          <strong>食洗機・乾燥機・煮沸は全パーツ不可！</strong><br>
+          変形や故障の原因になるため、必ず手洗い＆熱湯を回しかける消毒にしてください。
+        </div>
+        <ul>
+          <li><strong>本体</strong>：水洗い不可。硬く絞った柔らかい布で拭きます。</li>
+          <li><strong>カバー・容器・スプーン</strong>：台所用中性洗剤と柔らかいスポンジで手洗いし、よく乾かします。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>❓ 失敗かな？トラブルシューティング</summary>
+      <div class="details-body">
+        <div class="trouble-item">
+          <div class="trouble-q">Q. 水分（ホエイ）と固形に分離した</div>
+          <p class="trouble-a">36時間発酵ではよく起きます。異臭・変色がなければ<strong>失敗ではありません</strong>。混ぜて食べるか、付属の水切りフィルターでギリシャヨーグルト風にして食べられます。</p>
+        </div>
+        <div class="trouble-item">
+          <div class="trouble-q">Q. シャバシャバで固まらない</div>
+          <p class="trouble-a">低温殺菌牛乳や加工乳を使った、牛乳が冷たすぎた、設定温度が合っていない可能性があります。成分無調整牛乳（UHT）を1時間室温に戻してから再挑戦してください。</p>
+        </div>
+        <div class="trouble-item">
+          <div class="trouble-q">Q. 酸味が強すぎる</div>
+          <p class="trouble-a">発酵が進みすぎています。次回は設定温度を1℃下げてみてください（例：40℃→39℃）。</p>
+        </div>
+        <div class="trouble-item">
+          <div class="trouble-q" style="color: var(--danger-text);">Q. 変な臭い・カビ・ピンクや緑の変色がある</div>
+          <p class="trouble-a">雑菌が繁殖しています。<strong>絶対に食べずに廃棄してください。</strong>次回は手洗い・熱湯消毒を徹底し、牛乳パック方式をお試しください。</p>
+        </div>
+      </div>
+    </details>
+
+    <footer>
+      Vitantonio VYG-60-W ヨーグルトの作り方（36時間発酵・通常ヨーグルト対応）<br>
+      選択・チェック状態・開始時刻はこの端末のブラウザに自動保存されます
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY_CHECKS = 'vyg60w_checks_v2';
+      const STORAGE_KEY_COURSE = 'vyg60w_course_v2';
+      const STORAGE_KEY_MODE = 'vyg60w_mode_v2';
+      const STORAGE_KEY_STARTER = 'vyg60w_starter_v2';
+      const STORAGE_KEY_NORMAL = 'vyg60w_normal_v2';
+      const STORAGE_KEY_BATCH = 'vyg60w_batch_v2';
+      const STORAGE_KEY_NORMAL_BATCH = 'vyg60w_normal_batch_v1';
+      const STORAGE_KEY_START = 'vyg60w_start_v2';
+      const STORAGE_KEY_COOL_START = 'vyg60w_cool_start_v2';
+      const STORAGE_KEY_NOTIFIED = 'vyg60w_notified_v2';
+      const STORAGE_KEY_HISTORY = 'vyg60w_history_v1';
+      const STORAGE_KEY_ACTIVE_HISTORY_ID = 'vyg60w_active_history_id_v1';
+      const HOUR_MS = 60 * 60 * 1000;
+      const HOURS_4_MS = 4 * HOUR_MS;
+      const HOURS_6_MS = 6 * HOUR_MS;
+
+      const STARTERS = {
+        reuteri: {
+          name: 'オハヨー ロイテリヨーグルト（110g）',
+          strain: 'ロイテリ菌（L. reuteri DSM 17938株）',
+          temp: '39〜40℃',
+          hours: 36,
+          amount: '80〜110g (1個)',
+          benefits: [
+            '口腔ケア（機能性表示食品）：口腔内フローラを良好にし、歯ぐきを丈夫で健康に保つ機能',
+            '小腸・SIBO／ガス腹対策＆免疫調整：小腸に棲みつきやすく、抗菌物質（ロイテリン等）で悪玉菌を抑制'
+          ],
+          tips: 'ロイテリ菌本来の至適温度は37〜38℃（42℃超で弱りやすい）のため、酸味が強ければ38℃設定も有効。※オキシトシン研究の主役は主に別株（ATCC PTA 6475株）。妊娠中の方は控える・医師に相談推奨。キシリトール含有のため犬NG。',
+          opHtml: '<span class="kbd">MENU</span> でマニュアルを選択 → <span class="kbd">表示切替</span> と <span class="kbd">▲/▼</span> で温度（39〜40℃、または38℃）・時間（36時間）を設定 → <span class="kbd">START/STOP</span> を押す。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+          note: '💡 ロイテリ菌（DSM 17938株）：39〜40℃（または38℃）で36時間発酵。',
+          refill: {
+            temp: '39〜40℃',
+            hours: 36,
+            amount: '前回分 80〜100g',
+            starterLabel: '前回作った自家製ロイテリヨーグルトの清潔な部分',
+            tips: '【継ぎ足しレシピ（2〜4回目）】食べる前に清潔な容器へ取り分けておいた分（または中心部）80〜100gを種菌にします。2回目以降は1回目より滑らかに固まりやすい傾向があります。4回目で終了し次回は新品へリセット。'
+          }
+        },
+        megumi: {
+          name: '雪印メグミルク ナチュレ恵（400gプレーン）',
+          strain: 'ガセリ菌SP株（SBT2055）＆ ビフィズス菌SP株（SBT2928）',
+          temp: '41℃',
+          hours: 36,
+          amount: '80〜100g',
+          benefits: [
+            '小腸＋大腸のダブルケア（トクホ）：腸内環境の改善に役立つ',
+            '内臓脂肪低減の研究：ガセリ菌SP株は脂肪吸収抑制・内臓脂肪低減の働きが報告されている（※機能性表示は同シリーズ単体品）'
+          ],
+          tips: '比較的マイルドでクセが少なく続けやすい。※ビフィズス菌は酸素を嫌う（嫌気性）ため、家庭での36時間培養では主にガセリ菌SP株など乳酸菌側が増えやすい点に留意。妊娠中の方も念のため医師に相談を。',
+          opHtml: '<span class="kbd">MENU</span> でマニュアルを選択 → <span class="kbd">表示切替</span> と <span class="kbd">▲/▼</span> で温度（41℃）・時間（36時間）を設定 → <span class="kbd">START/STOP</span> を押す。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+          note: '💡 ガセリ菌SP株＆ビフィズス菌SP株（ナチュレ恵）：41℃で36時間発酵。',
+          refill: {
+            temp: '41℃',
+            hours: 36,
+            amount: '前回分 80〜100g',
+            starterLabel: '前回作った自家製ナチュレ恵の清潔な部分',
+            tips: '【継ぎ足しレシピ（2〜4回目）】前回の清潔な部分80〜100gを使用。ビフィズス菌は酸素に弱いため、継ぎ足すほどガセリ菌SP株側が優勢になります。衛生管理を徹底し4回目で新品にリセット。'
+          }
+        },
+        lg21: {
+          name: '明治プロビオヨーグルト LG21（112g / 112ml）',
+          strain: 'LG21乳酸菌（L. paragasseri OLL2716株）',
+          temp: '41℃',
+          hours: 36,
+          amount: '80〜112g (1個/1本)',
+          benefits: [
+            '胃の健康サポート（機能性表示食品）：胃酸に非常に強く、一時的な胃の負担（胃もたれ等）をやわらげる',
+            '胃〜小腸のトータルケア：ピロリ菌対策の研究でも広く知られる'
+          ],
+          tips: '他の種菌とは混ぜずLG21単独で仕込むこと。酸味が強くなりすぎた場合は次回40℃に下げて調整してください。',
+          opHtml: '<span class="kbd">MENU</span> でマニュアルを選択 → <span class="kbd">表示切替</span> と <span class="kbd">▲/▼</span> で温度（41℃）・時間（36時間）を設定 → <span class="kbd">START/STOP</span> を押す。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+          note: '💡 LG21乳酸菌：41℃で36時間発酵。他の種菌とは混ぜず単独で仕込んでください。',
+          refill: {
+            temp: '41℃',
+            hours: 36,
+            amount: '前回分 80〜100g',
+            starterLabel: '前回作った自家製LG21ヨーグルトの清潔な部分',
+            tips: '【継ぎ足しレシピ（2〜4回目）】前回の清潔な部分80〜100gを使用。酸味が立ちやすい菌のため、前回酸っぱすぎた場合は継ぎ足し時は40℃に1℃下げてみてください。4回目で新品へリセット。'
+          }
+        }
+      };
+
+      const NORMAL_TYPES = {
+        bulgaria: {
+          name: '明治ブルガリアヨーグルト（プレーン）',
+          strain: 'LB81乳酸菌（ブルガリア菌2038株＋サーモフィラス菌1131株）',
+          temp: '40℃',
+          hours: 7,
+          amount: '100g (500mlなら50g)',
+          baseMilk: '成分無調整牛乳（1L または 500ml）',
+          benefits: [
+            '王道の整腸作用：腸内フローラを整え、便通を改善する働き（トクホで知られる代表菌）',
+            '腸管バリア機能＆美肌サポート：皮膚の弾力や乾燥など肌コンディション維持の研究報告あり'
+          ],
+          tips: '家庭で最も再現性が高く失敗しにくい王道。酸味控えめなら6時間、しっかり固めなら41〜42℃・7〜8時間に調整。',
+          opHtml: '<span class="kbd">MENU</span> で<strong>「プレーン・豆乳ヨーグルト」（オート：40℃・7時間）</strong>を選び、<span class="kbd">START/STOP</span> を押すだけ！<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+          note: '💡 VYG-60-Wのオートメニュー（40℃・7時間）でワンボタン調理。最も失敗しにくい王道レシピです。',
+          refill: {
+            suitability: 'ok',
+            badge: '継ぎ足し可（目安 2〜3回）',
+            maxRec: 3,
+            temp: '40℃',
+            hours: 7,
+            amount: '前回分 100g (500mlなら50g)',
+            starterLabel: '前回作った自家製ブルガリアヨーグルトの清潔な部分',
+            opHtml: '<span class="kbd">MENU</span> で<strong>オート（40℃・7時間）</strong>、または酸味控えめなら<strong>マニュアル（40℃・6時間）</strong>でスタート。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+            tips: '【継ぎ足しレシピ】最も安定して継ぎ足せる王道。食べる前に清潔な部分から100g取り分けて使います。2回目以降は発酵がやや早まることがあるため6〜7時間で確認し、衛生面から2〜3回で新品にリセット。'
+          }
+        },
+        r1: {
+          name: '明治プロビオヨーグルト R-1（固形1個 or ドリンク1本）',
+          strain: '1073R-1乳酸菌（EPS＝多糖体を産生）',
+          temp: '43℃',
+          hours: 8,
+          amount: '100〜112g (1個/1本)',
+          baseMilk: '成分無調整牛乳（1L）',
+          benefits: [
+            '免疫サポート・体調管理：NK（ナチュラルキラー）細胞の活性化や、季節の変わり目の体調管理に人気',
+            'EPS（多糖体）の働き：菌が作り出す多糖体が強さのカギとして研究されている'
+          ],
+          tips: '40℃・7時間だと緩くなりやすいため43℃・8時間（緩ければ9〜10時間）が安定。固形はしっかり固まり、ドリンクは混ぜやすいが柔らかめ。※市販品と同等のEPS量は完全再現できないため、継ぎ足しせず毎回新品のR-1推奨。',
+          opHtml: '<span class="kbd">MENU</span> で<strong>マニュアル</strong>を選択 → 温度 <strong>43℃</strong>・時間 <strong>8時間</strong>（緩ければ9〜10h）に設定して <span class="kbd">START/STOP</span> を押す。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+          note: '💡 R-1はやや高め（42〜43℃・8時間〜）のマニュアル設定が安定します。',
+          refill: {
+            suitability: 'warn',
+            badge: '継ぎ足し非推奨（最大1〜2回）',
+            maxRec: 2,
+            temp: '43℃',
+            hours: 8,
+            amount: '前回分 100g',
+            starterLabel: '前回作った自家製R-1ヨーグルトの清潔な部分',
+            opHtml: '<span class="kbd">MENU</span> で<strong>マニュアル</strong>を選択 → 温度 <strong>43℃</strong>・時間 <strong>8時間</strong>（緩ければ9時間）でスタート。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+            tips: '【継ぎ足し注意】R-1は継ぎ足すと菌バランス変化・EPS低下・雑菌リスクが上がるため原則「毎回新品」推奨。どうしても継ぎ足す場合は前回の清潔な部分100gを使い、最大2回目までで必ず新品R-1にリセットしてください。'
+          }
+        },
+        lg21: {
+          name: '明治プロビオヨーグルト LG21（固形1個 or ドリンク1本）',
+          strain: 'LG21乳酸菌（OLL2716株）',
+          temp: '41℃',
+          hours: 7,
+          amount: '100〜112g (1個/1本)',
+          baseMilk: '成分無調整牛乳（1L）',
+          benefits: [
+            '胃の健康ケア：胃酸に非常に強く胃粘膜で働き、一時的な胃もたれ・みぞおちの不快感を和らげる',
+            'ピロリ菌対策の研究：胃トラブルの原因となるピロリ菌の活動抑制に関する研究報告が豊富'
+          ],
+          tips: '酸味が立ちやすいスッキリ系。43℃以上だと酸っぱくなりやすいため40〜41℃・7時間（オート40℃・7hでも可）がおすすめ。継ぎ足しは避け毎回新品推奨。',
+          opHtml: '<span class="kbd">MENU</span> で<strong>マニュアル（41℃・7時間）</strong>、または<strong>オート（40℃・7時間）</strong>を選んで <span class="kbd">START/STOP</span> を押す。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+          note: '💡 40〜41℃・7時間ですっきりした味わいに仕上がります。',
+          refill: {
+            suitability: 'warn',
+            badge: '継ぎ足し非推奨（最大1〜2回）',
+            maxRec: 2,
+            temp: '40〜41℃',
+            hours: 7,
+            amount: '前回分 100g',
+            starterLabel: '前回作った自家製LG21ヨーグルトの清潔な部分',
+            opHtml: '<span class="kbd">MENU</span> で<strong>マニュアル（40〜41℃・7時間）</strong>、または<strong>オート（40℃・7時間）</strong>でスタート。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+            tips: '【継ぎ足し注意】機能性維持のため原則毎回新品推奨。継ぎ足す場合は前回の清潔な部分100gを使用。酸味が強くなりやすいので40℃に下げてもOK。最大2回目までで新品へリセット。'
+          }
+        },
+        megumi: {
+          name: '雪印メグミルク ナチュレ恵（プレーン）',
+          strain: 'ガセリ菌SP株（小腸）＆ ビフィズス菌SP株（大腸）',
+          temp: '41℃',
+          hours: 7,
+          amount: '100g (500mlなら50g)',
+          baseMilk: '成分無調整牛乳（1L または 500ml）',
+          benefits: [
+            '小腸＋大腸のダブルケア：ガセリ菌SP株が小腸、ビフィズス菌SP株が大腸に届き腸全体を整える',
+            '内臓脂肪の低減サポート：ガセリ菌SP株は食事由来の脂肪吸収を抑え、内臓脂肪を減らす働きが報告されている'
+          ],
+          tips: '酸味が穏やかで続けやすい。※ビフィズス菌は酸素に弱い（嫌気性）ため、家庭培養では乳酸菌側が優勢になりやすい点に留意（継ぎ足しは控えめに）。',
+          opHtml: '<span class="kbd">MENU</span> で<strong>オート（40℃・7時間）</strong>、または<strong>マニュアル（41℃・7〜8時間）</strong>を選んで <span class="kbd">START/STOP</span> を押す。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+          note: '💡 オート（40℃・7h）でもマニュアル（41℃・7〜8h）でも手軽に作れます。',
+          refill: {
+            suitability: 'warn',
+            badge: '控えめ（目安 1〜2回まで）',
+            maxRec: 2,
+            temp: '41℃',
+            hours: 7,
+            amount: '前回分 100g (500mlなら50g)',
+            starterLabel: '前回作った自家製ナチュレ恵の清潔な部分',
+            opHtml: '<span class="kbd">MENU</span> で<strong>オート（40℃・7時間）</strong>または<strong>マニュアル（41℃・7時間）</strong>でスタート。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+            tips: '【継ぎ足しレシピ】前回の清潔な部分100gを使用。ビフィズス菌SP株は酸素に弱く継ぎ足すほど減りやすいため、W腸活バランスを保つには最大2回目までで新品にリセットするのがおすすめ。'
+          }
+        },
+        bihidas: {
+          name: '森永ビヒダス プレーンヨーグルト',
+          strain: 'ビフィズス菌 BB536（ヒト由来）',
+          temp: '40℃',
+          hours: 7,
+          amount: '100g (500mlなら50g)',
+          baseMilk: '成分無調整牛乳（1L または 500ml）',
+          benefits: [
+            '大腸の整腸・便通改善：生きて大腸まで届き、酢酸や乳酸で腸のぜん動運動を促す',
+            'アレルギー緩和の研究：花粉症など季節性のアレルギー症状緩和に関する研究報告あり'
+          ],
+          tips: '酸味が少なく非常にマイルド。※BB536（ビフィズス菌）自体は酸素に弱く家庭環境では増えにくいため、衛生管理を丁寧にし毎回新品の種菌を使うのが理想。',
+          opHtml: '<span class="kbd">MENU</span> で<strong>「プレーン・豆乳ヨーグルト」（オート：40℃・7時間）</strong>を選び、<span class="kbd">START/STOP</span> を押すだけ！<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+          note: '💡 オートメニュー（40℃・7時間）でマイルドなヨーグルトが作れます。',
+          refill: {
+            suitability: 'warn',
+            badge: '継ぎ足し非推奨（最大1〜2回）',
+            maxRec: 2,
+            temp: '40℃',
+            hours: 7,
+            amount: '前回分 100g (500mlなら50g)',
+            starterLabel: '前回作った自家製ビヒダスの清潔な部分',
+            opHtml: '<span class="kbd">MENU</span> で<strong>オート（40℃・7時間）</strong>を選んで <span class="kbd">START/STOP</span> を押す。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+            tips: '【継ぎ足し注意】BB536（ビフィズス菌）は嫌気性で家庭培養では増えにくいため、継ぎ足すほど一般的な乳酸菌中心になります。継ぎ足す場合も最大2回目までとし、BB536目的なら毎回新品が理想です。'
+          }
+        },
+        danone: {
+          name: 'ダノンビオ（プレーン・砂糖不使用）',
+          strain: 'ビフィズス菌 BE80（高生存率）',
+          temp: '40℃',
+          hours: 8,
+          amount: '75g (1カップ)〜100g',
+          baseMilk: '成分無調整牛乳（900ml〜1L）',
+          benefits: [
+            '生きて腸まで届く高生存率：胃酸に強く、生きたまま大腸へ届きやすいビフィズス菌',
+            'お腹の張り・便通ケア：お腹の膨満感（張り・ガス）を和らげ、便通をスムーズにする働きで知られる'
+          ],
+          tips: '1カップ（75g）で900ml〜1Lに仕込め、クリーミーで酸味が少ない仕上がり。ビフィズス菌系のため毎回新品の種菌が望ましい。',
+          opHtml: '<span class="kbd">MENU</span> で<strong>マニュアル（40℃・8時間）</strong>、または<strong>オート（40℃・7時間）</strong>を選んで <span class="kbd">START/STOP</span> を押す。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+          note: '💡 40℃・7〜8時間でクリーミーに仕上がります（砂糖不使用タイプ推奨）。',
+          refill: {
+            suitability: 'warn',
+            badge: '継ぎ足し非推奨（最大1〜2回）',
+            maxRec: 2,
+            temp: '40℃',
+            hours: 7,
+            amount: '前回分 80〜100g',
+            starterLabel: '前回作った自家製ダノンビオの清潔な部分',
+            opHtml: '<span class="kbd">MENU</span> で<strong>オート（40℃・7時間）</strong>または<strong>マニュアル（40℃・8時間）</strong>でスタート。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+            tips: '【継ぎ足し注意】BE80（ビフィズス菌）は嫌気性のため継ぎ足しでは増えにくい性質があります。継ぎ足す場合は前回の清潔な部分80〜100gを使い、最大2回目までで新品へリセット。'
+          }
+        },
+        pa3: {
+          name: '明治プロビオヨーグルト PA-3（食べるタイプ112g or ドリンク112g）',
+          strain: 'PA-3乳酸菌（Lactobacillus gasseri PA-3）',
+          temp: '42℃',
+          hours: 8,
+          amount: '100〜112g (1個/1本)',
+          baseMilk: '成分無調整牛乳（1L）',
+          benefits: [
+            '尿酸値・プリン体ケア：プリン体を取り込んで分解・利用し、食後の尿酸値上昇を抑制する機能が報告されている機能性表示食品'
+          ],
+          tips: 'R-1同様やや高め（42℃・8時間前後）だと固まりやすい。食べるタイプ・ドリンクどちらも可。※機能性を維持したい場合は継ぎ足しせず毎回新品のPA-3を使用。',
+          opHtml: '<span class="kbd">MENU</span> で<strong>マニュアル</strong>を選択 → 温度 <strong>42℃</strong>・時間 <strong>8時間</strong>に設定して <span class="kbd">START/STOP</span> を押す。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+          note: '💡 マニュアル42℃・8時間目安で安定して固まります。',
+          refill: {
+            suitability: 'warn',
+            badge: '継ぎ足し非推奨（最大1〜2回）',
+            maxRec: 2,
+            temp: '42℃',
+            hours: 8,
+            amount: '前回分 100g',
+            starterLabel: '前回作った自家製PA-3ヨーグルトの清潔な部分',
+            opHtml: '<span class="kbd">MENU</span> で<strong>マニュアル</strong>を選択 → 温度 <strong>42℃</strong>・時間 <strong>8時間</strong>に設定して <span class="kbd">START/STOP</span> を押す。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+            tips: '【継ぎ足し注意】PA-3の機能性維持のため原則毎回新品推奨。どうしても継ぎ足す場合は前回の清潔な部分100gを使い、最大2回目までで新品へリセットしてください。'
+          }
+        },
+        caspian: {
+          name: 'カスピ海ヨーグルト（市販パック 100g ／ ※粉末種菌は牛乳500ml＋1包）',
+          strain: 'クレモリス菌FC株（粘り成分EPSを産生）',
+          temp: '27℃',
+          hours: 7,
+          amount: '100g (500mlなら50g)',
+          baseMilk: '成分無調整牛乳（1L ※粉末種菌は500ml）',
+          benefits: [
+            '独特の粘り（EPS）による整腸作用：消化されにくく大腸まで届き、便通・腸内環境を整える',
+            '生活習慣病・免疫サポート：食後血糖値の上昇抑制やコレステロール対策の研究報告あり'
+          ],
+          tips: '【重要】40℃のオートメニューは絶対NG（高温で菌が弱る）。市販パックならVYG-60公式通り「27℃・7時間（目安6〜10h）」。※フジッコ等の粉末種菌（1包3g）を使う1回目は「牛乳500ml・27℃・24時間〜」かかります。',
+          opHtml: '<span class="kbd">MENU</span> で<strong>マニュアル</strong>を選択 → 温度 <strong>27℃</strong>・時間 <strong>7時間</strong>（市販パックの場合。粉末種菌1回目は500mlで24h〜）に設定して <span class="kbd">START/STOP</span> を押す。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+          note: '💡 カスピ海ヨーグルトは低温発酵（27℃）のため必ずマニュアルモードを使用します。',
+          refill: {
+            suitability: 'great',
+            badge: '継ぎ足しに最適！（1〜数ヶ月でリセット）',
+            maxRec: 10,
+            temp: '27℃',
+            hours: 7,
+            amount: '前回分 100g (500mlなら大さじ3/約50g)',
+            starterLabel: '前回作った自家製カスピ海ヨーグルトの清潔な部分（冷蔵1週間以内）',
+            opHtml: '<span class="kbd">MENU</span> で<strong>マニュアル</strong>を選択 → 温度 <strong>27℃</strong>・時間 <strong>7時間</strong>（目安6〜12h、固まり具合を見て調整）に設定して <span class="kbd">START/STOP</span> を押す。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+            tips: '【継ぎ足しレシピ】カスピ海は植え継ぎに最適！牛乳の約1割（500mlに大さじ3/約50g、1Lに約100g）を使用。次の種に使う分は冷蔵1週間以内に使ってください。粘りが弱まる・酸味が強くなる・1〜数ヶ月経ったら新しい種菌へリセット。'
+          }
+        },
+        kefir: {
+          name: '市販ケフィア種菌（粉末1包）',
+          strain: '複数種の乳酸菌 ＋ 酵母（共生発酵）',
+          temp: '25℃',
+          hours: 24,
+          amount: '粉末種菌 1包',
+          baseMilk: '成分無調整牛乳（500ml〜1L）※豆乳も可',
+          benefits: [
+            '腸内フローラの多様性サポート：単独の乳酸菌ではなく複数乳酸菌＋酵母の複合発酵による働き',
+            '便通改善＆爽やかな風味：微量の炭酸と酵母由来のさっぱりした風味で食べやすい'
+          ],
+          tips: '【重要】VYG-60-Wの最低温度25℃・24時間（豆乳なら18〜24時間）で設定。40℃にすると菌・酵母が死滅するため厳禁。酵母がわずかにガスを出すため密閉しすぎに注意。',
+          opHtml: '<span class="kbd">MENU</span> で<strong>マニュアル</strong>を選択 → 温度 <strong>25℃</strong>・時間 <strong>24時間</strong>（豆乳は18〜24h）に設定して <span class="kbd">START/STOP</span> を押す。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+          note: '💡 VYG-60-Wの最低温度25℃で24時間じっくり共生発酵させます。',
+          refill: {
+            suitability: 'warn',
+            badge: '原則 継ぎ足し不可（毎回粉末推奨）',
+            maxRec: 1,
+            temp: '25℃',
+            hours: 20,
+            amount: '前回分 50〜100g（※非推奨）',
+            starterLabel: '前回作った自家製ケフィアの清潔な部分（※メーカー非推奨）',
+            opHtml: '<span class="kbd">MENU</span> で<strong>マニュアル</strong>を選択 → 温度 <strong>25℃</strong>・時間 <strong>18〜24時間</strong>（※メーカー公式は毎回新しい粉末種菌を推奨）。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+            tips: '【重要：メーカー公式は植え継ぎ非推奨】市販のケフィア粉末種菌は、複数種の乳酸菌と酵母の共生バランスが崩れやすく雑菌リスクも高いため、メーカー公式では「毎回新しい粉末種菌（使い切り）」が推奨されています。'
+          }
+        },
+        soy: {
+          name: '市販の豆乳ヨーグルト（またはプレーンヨーグルト）',
+          strain: '植物性乳酸菌 等（無調整豆乳ベース）',
+          temp: '40℃',
+          hours: 7,
+          amount: '100g (豆乳1L)',
+          baseMilk: '成分無調整豆乳（1L）',
+          benefits: [
+            'コレステロールゼロ＆乳糖フリー：乳糖不耐症の方や脂質を控えたい方に最適',
+            '大豆イソフラボン＆オリゴ糖：美容・ホルモンバランスサポートに加え、オリゴ糖が善玉菌のエサに'
+          ],
+          tips: '基本は成分無調整豆乳（大豆固形分9%以上が固まりやすい）。牛乳より早く固まる傾向があるため6〜7時間で確認を。※乳アレルギー・完全乳成分不使用にしたい場合は、種菌にも「豆乳グルト（TUA4408L株）」等の植物性豆乳ヨーグルトを選んでください。',
+          opHtml: '<span class="kbd">MENU</span> で<strong>「プレーン・豆乳ヨーグルト」（オート：40℃・7時間）</strong>を選び、<span class="kbd">START/STOP</span> を押すだけ！<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+          note: '💡 成分無調整豆乳（1L）を使用。オートメニュー（40℃・7時間）で手軽に作れます。',
+          refill: {
+            suitability: 'ok',
+            badge: '継ぎ足し可（目安 2〜3回）',
+            maxRec: 3,
+            temp: '40℃',
+            hours: 6,
+            amount: '前回分 100g (豆乳1L)',
+            starterLabel: '前回作った自家製豆乳ヨーグルトの清潔な部分',
+            opHtml: '<span class="kbd">MENU</span> で<strong>マニュアル（40℃・6時間）</strong>、または<strong>オート（40℃・7時間）</strong>でスタート。<br>スタートしたら上の<strong>「▶ 発酵スタートを記録」</strong>を押しておきましょう！',
+            tips: '【継ぎ足しレシピ】前回の清潔な豆乳ヨーグルト100gを使用。豆乳は2回目以降さらに早く固まりやすいため6時間前後で様子を見るのがコツ（発酵しすぎると分離しやすい）。2〜3回を目安に新品へリセット。'
+          }
+        }
+      };
+
+      const checkboxes = Array.from(document.querySelectorAll('.step-checkbox'));
+      const courseButtons = Array.from(document.querySelectorAll('.course-btn'));
+      const tabButtons = Array.from(document.querySelectorAll('.tab-btn[data-mode]'));
+      const starterButtons = Array.from(document.querySelectorAll('.starter-btn[data-starter]'));
+      const normalButtons = Array.from(document.querySelectorAll('.starter-btn[data-normal]'));
+      const batchButtons = Array.from(document.querySelectorAll('.batch-btn[data-batch]'));
+      const normalBatchButtons = Array.from(document.querySelectorAll('.normal-batch-btn[data-nbatch]'));
+      const batchNote = document.getElementById('batchNote');
+      const normalRefillBadge = document.getElementById('normalRefillBadge');
+      const normalBatchNote = document.getElementById('normalBatchNote');
+      const refillModeBanner = document.getElementById('refillModeBanner');
+      const stepReducePackTitle = document.getElementById('stepReducePackTitle');
+      const stepReducePackDesc = document.getElementById('stepReducePackDesc');
+      const stepMixPackTitle = document.getElementById('stepMixPackTitle');
+      const stepMixPackDesc = document.getElementById('stepMixPackDesc');
+      const stepCoverPackTitle = document.getElementById('stepCoverPackTitle');
+      const stepCoverPackDesc = document.getElementById('stepCoverPackDesc');
+      const stepMixContTitle = document.getElementById('stepMixContTitle');
+      const stepMixContDesc = document.getElementById('stepMixContDesc');
+      const stepPourContTitle = document.getElementById('stepPourContTitle');
+      const stepPourContDesc = document.getElementById('stepPourContDesc');
+      const stepCapContTitle = document.getElementById('stepCapContTitle');
+      const stepCapContDesc = document.getElementById('stepCapContDesc');
+      const stepNextStarterTip = document.getElementById('stepNextStarterTip');
+      const starterCardTitle = document.getElementById('starterCardTitle');
+      const starterCardBadge = document.getElementById('starterCardBadge');
+      const progressFill = document.getElementById('progressFill');
+      const progressLabel = document.getElementById('progressLabel');
+      const progressPercent = document.getElementById('progressPercent');
+      const resetBtn = document.getElementById('resetBtn');
+
+      const headerTimerStrip = document.getElementById('headerTimerStrip');
+      const htStartLabel = document.getElementById('htStartLabel');
+      const htEndLabel = document.getElementById('htEndLabel');
+      const htRemainLabel = document.getElementById('htRemainLabel');
+      const htStart = document.getElementById('htStart');
+      const htEnd = document.getElementById('htEnd');
+      const htRemain = document.getElementById('htRemain');
+
+      const completeBanner = document.getElementById('completeBanner');
+      const completeTitle = document.getElementById('completeTitle');
+      const completeDesc = document.getElementById('completeDesc');
+      const startCoolFromBannerBtn = document.getElementById('startCoolFromBannerBtn');
+      const dismissCompleteBtn = document.getElementById('dismissCompleteBtn');
+
+      const eatReadyText = document.getElementById('eatReadyText');
+      const startCoolBtn = document.getElementById('startCoolBtn');
+
+      const fermentProgressWrap = document.getElementById('fermentProgressWrap');
+      const fermentProgressLabel = document.getElementById('fermentProgressLabel');
+      const fermentElapsedLabel = document.getElementById('fermentElapsedLabel');
+      const fermentProgressFill = document.getElementById('fermentProgressFill');
+
+      const selectedTempValue = document.getElementById('selectedTempValue');
+      const selectedHoursValue = document.getElementById('selectedHoursValue');
+      const selectedAmountValue = document.getElementById('selectedAmountValue');
+      const strainDetailTitle = document.getElementById('strainDetailTitle');
+      const strainDetailBenefits = document.getElementById('strainDetailBenefits');
+      const strainDetailTip = document.getElementById('strainDetailTip');
+      const stepIngredientsDesc = document.getElementById('stepIngredientsDesc');
+      const stepRoomTempTitle = document.getElementById('stepRoomTempTitle');
+      const stepRoomTempDesc = document.getElementById('stepRoomTempDesc');
+      const stepTempInline = document.getElementById('stepTempInline');
+      const stepHoursInline = document.getElementById('stepHoursInline');
+      const stepMachineOp = document.getElementById('stepMachineOp');
+      const step4PhaseTitle = document.getElementById('step4PhaseTitle');
+      const step4Title = document.getElementById('step4Title');
+      const step4Desc = document.getElementById('step4Desc');
+
+      const startTimerBtn = document.getElementById('startTimerBtn');
+      const clearTimerBtn = document.getElementById('clearTimerBtn');
+      const calendarBtn = document.getElementById('calendarBtn');
+      const webNotifyBtn = document.getElementById('webNotifyBtn');
+      const manualStartInput = document.getElementById('manualStartInput');
+      const notifyStatusNote = document.getElementById('notifyStatusNote');
+
+      const historyCountBadge = document.getElementById('historyCountBadge');
+      const addHistoryManualBtn = document.getElementById('addHistoryManualBtn');
+      const historySearchInput = document.getElementById('historySearchInput');
+      const historyFilterBtns = Array.from(document.querySelectorAll('.filter-pill[data-hfilter]'));
+      const historyList = document.getElementById('historyList');
+      const exportHistoryBtn = document.getElementById('exportHistoryBtn');
+      const importHistoryBtn = document.getElementById('importHistoryBtn');
+      const importHistoryFile = document.getElementById('importHistoryFile');
+
+      let currentCourse = localStorage.getItem(STORAGE_KEY_COURSE) || '36h';
+      if (currentCourse !== '36h' && currentCourse !== 'normal') currentCourse = '36h';
+      let currentMode = localStorage.getItem(STORAGE_KEY_MODE) || 'pack';
+      let currentStarter = localStorage.getItem(STORAGE_KEY_STARTER) || 'reuteri';
+      if (!STARTERS[currentStarter]) currentStarter = 'reuteri';
+      let currentNormal = localStorage.getItem(STORAGE_KEY_NORMAL) || 'bulgaria';
+      if (currentNormal === 'plain') currentNormal = 'bulgaria';
+      if (!NORMAL_TYPES[currentNormal]) currentNormal = 'bulgaria';
+      let currentBatch = Number(localStorage.getItem(STORAGE_KEY_BATCH) || '1');
+      if (![1, 2, 3, 4].includes(currentBatch)) currentBatch = 1;
+      let currentNormalBatch = Number(localStorage.getItem(STORAGE_KEY_NORMAL_BATCH) || '1');
+      if (![1, 2, 3].includes(currentNormalBatch)) currentNormalBatch = 1;
+
+      function isRefillMode() {
+        return currentCourse === '36h' ? currentBatch > 1 : currentNormalBatch > 1;
+      }
+
+      function getCurrentBatchNumber() {
+        return currentCourse === '36h' ? currentBatch : currentNormalBatch;
+      }
+
+      function getActiveConfig() {
+        const base = currentCourse === '36h' ? STARTERS[currentStarter] : NORMAL_TYPES[currentNormal];
+        if (isRefillMode() && base.refill) {
+          return {
+            ...base,
+            temp: base.refill.temp || base.temp,
+            hours: base.refill.hours || base.hours,
+            amount: base.refill.amount || base.amount,
+            opHtml: base.refill.opHtml || base.opHtml,
+            tips: base.refill.tips || base.tips,
+            starterLabel: base.refill.starterLabel || base.name,
+            isRefill: true
+          };
+        }
+        return { ...base, starterLabel: base.name, isRefill: false };
+      }
+
+      function getFermentDurationMs() {
+        return getActiveConfig().hours * HOUR_MS;
+      }
+
+      function updateNormalBatchUI() {
+        const base = NORMAL_TYPES[currentNormal];
+        const rf = base.refill;
+        normalBatchButtons.forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.nbatch) === currentNormalBatch);
+        });
+        normalRefillBadge.textContent = rf.badge;
+
+        if (currentNormalBatch === 1) {
+          normalBatchNote.className = 'batch-note';
+          normalBatchNote.textContent = `1回目：市販の「${base.name}」を使用します。（${rf.badge}）`;
+        } else if (rf.suitability === 'great') {
+          normalBatchNote.className = 'batch-note';
+          normalBatchNote.textContent = `🔁 ${currentNormalBatch === 3 ? '3回目以降' : '2回目'}（継ぎ足しレシピ）：前回の清潔な部分（${rf.amount}）を使用します。カスピ海は植え継ぎに最適で、2回目以降は6〜8時間で固まりやすくなります。`;
+        } else if (rf.suitability === 'ok') {
+          normalBatchNote.className = currentNormalBatch >= 3 ? 'batch-note warn' : 'batch-note';
+          normalBatchNote.textContent = currentNormalBatch >= 3
+            ? `⚠️ 3回目（継ぎ足し上限目安）：前回の清潔な部分（${rf.amount}）を使用。雑菌対策のため、次回は新しい市販種菌へリセットするのがおすすめです。`
+            : `🔁 2回目（継ぎ足しレシピ）：前回の清潔な部分（${rf.amount}）を使用します。2回目以降はやや早く固まることがあるため時間を様子見してください。`;
+        } else {
+          normalBatchNote.className = 'batch-note warn';
+          normalBatchNote.textContent = `⚠️ ${rf.badge}：この菌は菌バランス変化や特性低下が起きやすいため原則「毎回新品」推奨です。継ぎ足す場合は前回の清潔な部分（${rf.amount}）を使い、衛生管理を徹底してください。`;
+        }
+      }
+
+      function renderActiveRecipeUI() {
+        const cfg = getActiveConfig();
+        const refill = cfg.isRefill;
+        const batchNum = getCurrentBatchNumber();
+        const isSoy = currentCourse === 'normal' && currentNormal === 'soy';
+        const isKefirFirst = currentCourse === 'normal' && currentNormal === 'kefir' && !refill;
+        const isKefir = currentCourse === 'normal' && currentNormal === 'kefir';
+        const is112gFirst = !refill && (
+          (currentCourse === 'normal' && ['r1', 'lg21', 'pa3'].includes(currentNormal)) ||
+          (currentCourse === '36h' && ['reuteri', 'lg21'].includes(currentStarter))
+        );
+        const isDanoneFirst = currentCourse === 'normal' && currentNormal === 'danone' && !refill;
+        const liquidName = isSoy ? '豆乳' : '牛乳';
+
+        selectedTempValue.textContent = cfg.temp;
+        selectedHoursValue.textContent = `${cfg.hours}時間`;
+        selectedAmountValue.textContent = cfg.amount;
+        strainDetailTitle.textContent = `🦠 ${cfg.strain}${refill ? '（🔁 継ぎ足しレシピ）' : ''}`;
+        strainDetailBenefits.innerHTML = cfg.benefits.map(b => `<li>${b}</li>`).join('');
+        strainDetailTip.innerHTML = `<strong>${refill ? '継ぎ足しのコツ・注意点：' : '作り方のコツ・注意点：'}</strong>${cfg.tips}`;
+        stepTempInline.textContent = cfg.temp;
+        stepHoursInline.textContent = `${cfg.hours}時間`;
+        stepMachineOp.innerHTML = cfg.opHtml;
+        step4PhaseTitle.textContent = `STEP 4：${cfg.hours}時間後・冷却〜完成`;
+
+        // STEP 2: パックから減らす量・カバー・専用容器の注ぎ量・キャップを菌別に最適化
+        if (isKefirFirst) {
+          stepReducePackTitle.textContent = '牛乳パックから大さじ1〜2だけ減らす（空きがあれば不要）';
+          stepReducePackDesc.textContent = '粉末種菌（1包）はかさばらないため、振るスペースだけ確保できればOKです。';
+        } else if (isDanoneFirst) {
+          stepReducePackTitle.textContent = '牛乳パックから 150〜200ml 減らす（重要）';
+          stepReducePackDesc.textContent = 'ダノンビオ1カップは75gと少し少なめのため、牛乳を800〜850mlに減らすと比率が整い失敗なくクリーミーに固まります。';
+        } else if (is112gFirst) {
+          stepReducePackTitle.textContent = '牛乳パックから 120ml ほど減らす';
+          stepReducePackDesc.textContent = '種菌が110〜112g（ml）あるため、少し余裕を持って減らしておくと溢れずにしっかり振れます。';
+        } else {
+          stepReducePackTitle.textContent = `${liquidName}パックから 100ml ほど減らす`;
+          stepReducePackDesc.textContent = `種菌を入れるスペースを空けるため、清潔なコップに少し注ぎ出します。${isSoy ? '（※口が狭いキャップ付き豆乳パックで固形種菌が入れにくい場合は「専用容器モード」がおすすめです）' : ''}`;
+        }
+
+        if (isSoy) {
+          stepCoverPackTitle.textContent = 'パックの口を閉じる（キャップ付きは軽く閉める）';
+          stepCoverPackDesc.textContent = '紙パック型は付属の「牛乳パック用カバー」を装着。スクリューキャップ型豆乳パックはキャップを閉めてそのままセットできます。';
+        } else if (isKefir) {
+          stepCoverPackTitle.textContent = 'パックの口を閉じ、付属カバーをかぶせる（密閉しすぎ注意）';
+          stepCoverPackDesc.textContent = '酵母がわずかに炭酸ガスを発生させるため、クリップ等で完全に密閉しすぎず、付属の「牛乳パック用カバー」をかぶせます。';
+        } else {
+          stepCoverPackTitle.textContent = '牛乳パック用カバーをかぶせる';
+          stepCoverPackDesc.textContent = 'パックの口を閉じて、付属の「牛乳パック用カバー」を装着します。';
+        }
+
+        stepPourContTitle.textContent = `残りの${liquidName}を注いで均一に混ぜる`;
+        stepPourContDesc.textContent = `専用容器（満水800ml）は溢れ防止のため、種菌と合わせて合計 700ml 目安（${liquidName} 600〜650ml＋種菌 60〜100g）にして底から静かに混ぜます。`;
+
+        if (isKefir) {
+          stepCapContTitle.textContent = '容器キャップを軽く乗せる（きつく締めない）';
+          stepCapContDesc.textContent = '酵母がわずかに炭酸ガスを出すため、きつく密閉せず軽く閉めるか乗せる程度にしてください。';
+        } else {
+          stepCapContTitle.textContent = '容器キャップをしっかり閉める';
+          stepCapContDesc.textContent = '消毒済みのキャップを取り付けます。';
+        }
+
+        if (refill) {
+          refillModeBanner.classList.remove('hidden');
+          refillModeBanner.innerHTML = `🔁 <strong>継ぎ足しレシピ表示中（${currentCourse === 'normal' && batchNum === 3 ? '3回目〜' : batchNum + '回目'}）</strong>：前回作った自家製ヨーグルトの<strong>清潔な部分（食べる前に取り分けた分／中心部）</strong>を種菌にします。使う前に<strong>異臭・カビ・変色がないか必ず確認</strong>してください。`;
+          stepMixPackTitle.textContent = '前回の清潔なヨーグルトを入れて30秒よく振る（または混ぜる）';
+          stepMixPackDesc.textContent = `熱湯消毒したスプーンで「${cfg.starterLabel}」（${cfg.amount}）を取り出して入れ、口をしっかり押さえて上下左右に30秒ほど振ります。`;
+          stepMixContTitle.textContent = `前回の清潔なヨーグルトと少量の${liquidName}を先によく混ぜる`;
+          stepMixContDesc.textContent = `専用容器に「${cfg.starterLabel}」（60〜80g目安）と${liquidName}50〜100mlを入れ、ダマがなくなるまでスプーンでよく溶かします。`;
+        } else {
+          refillModeBanner.classList.add('hidden');
+          stepMixPackTitle.textContent = isKefirFirst ? '粉末種菌（1包）を入れて30秒よく振る' : '種菌を入れて30秒よく振る（または混ぜる）';
+          stepMixPackDesc.textContent = isKefirFirst
+            ? '未開封の牛乳パックにケフィア粉末種菌1包を直接入れ、口をしっかり押さえて上下左右に30秒ほどよく振ります。'
+            : '種菌を入れ、口をしっかり押さえて上下左右に30秒ほど振ります。熱湯消毒したスプーンでダマがなくなるまで混ぜてもOK。';
+          stepMixContTitle.textContent = `種菌と少量の${liquidName}を先によく混ぜる`;
+          stepMixContDesc.textContent = `専用容器に種菌（60〜100g目安、または粉末1包）と${liquidName}50〜100mlを入れ、ダマがなくなるまでスプーンでよく溶かします。`;
+        }
+
+        if (currentCourse === 'normal') {
+          updateNormalBatchUI();
+          const baseMilk = cfg.baseMilk || '成分無調整牛乳（1L）';
+          const milkCaution = currentNormal === 'soy'
+            ? '※大豆固形分9%以上の無調整豆乳が固まりやすいです。'
+            : '※低温殺菌牛乳・加工乳は固まりにくいため避けてください。';
+          stepIngredientsDesc.innerHTML = refill
+            ? `<strong>${baseMilk}</strong> と <strong>${cfg.starterLabel}</strong>（${cfg.amount}）。※必ず異臭・変色がない清潔な部分を使用。${milkCaution}`
+            : `<strong>${baseMilk}</strong> と <strong>${cfg.name}</strong> ${cfg.amount}。${milkCaution}`;
+          stepRoomTempTitle.textContent = '牛乳と種菌を少し室温になじませる（冬場おすすめ）';
+          stepRoomTempDesc.textContent = '冷蔵庫から出した直後でも作れますが、冬場など冷えすぎているときは少し常温に置くと固まりやすくなります。';
+          step4Title.textContent = '粗熱を取り、冷蔵庫でしっかり冷やす';
+          step4Desc.innerHTML = '発酵終了後、本体から取り出して粗熱を取り、<strong>冷蔵庫で数時間（目安3〜4時間〜）</strong>冷やすと発酵が止まり、ちょうどよい固さに仕上がります。';
+
+          const rf = NORMAL_TYPES[currentNormal].refill;
+          if (rf.suitability === 'great') {
+            stepNextStarterTip.textContent = `👉 次回継ぎ足す場合は、食べる前に清潔な部分から ${rf.amount} を別容器へ取り分けておくと衛生的です（目安5〜10回で新品リセット）。`;
+          } else if (rf.suitability === 'ok' && currentNormalBatch < 3) {
+            stepNextStarterTip.textContent = `👉 次回（${currentNormalBatch + 1}回目）に継ぎ足す場合は、食べる前に清潔な部分から ${rf.amount} を取り分けておくと便利です。`;
+          } else if (rf.suitability === 'warn' && currentNormalBatch === 1) {
+            stepNextStarterTip.textContent = '👉 機能性・菌バランス維持のため次回も新しい市販品が推奨です（やむを得ず2回目へ継ぎ足す場合は食べる前に清潔な部分を取り分け）。';
+          } else {
+            stepNextStarterTip.textContent = '✅ 衛生面・菌バランス維持のため、次回は新しい市販の種菌へリセットするのがおすすめです。';
+          }
+        } else {
+          stepIngredientsDesc.innerHTML = refill
+            ? `<strong>成分無調整牛乳（1L）</strong> と <strong>${cfg.starterLabel}</strong>（${cfg.amount}）。※必ず異臭・変色がない清潔な部分を使用。低温殺菌牛乳・加工乳はNG。`
+            : `<strong>成分無調整牛乳（1L）</strong> と <strong>${cfg.name}</strong> ${cfg.amount}。※低温殺菌牛乳・加工乳はNG。`;
+          stepRoomTempTitle.textContent = '牛乳と種菌を約1時間、室温に戻す';
+          stepRoomTempDesc.textContent = '冷蔵庫から出した直後は温度が下がりやすく失敗の原因になります。（夏場は出しすぎに注意）';
+          step4Title.textContent = '異臭チェック → 粗熱（30分）→ 冷蔵庫で4〜6時間以上冷やす';
+          step4Desc.innerHTML = '腐敗臭・カビ・変色がないか確認し、室温で約30分粗熱を取ってから冷蔵庫へ。<strong>最低4時間（理想は6時間〜一晩）</strong>冷やすと発酵が止まり、トロッと引き締まって食べ頃になります。';
+          updateBatch36hUI();
+        }
+        notifyStatusNote.innerHTML = `💡 <strong>確実に通知を受け取るコツ：</strong>スマホのブラウザを閉じるとWeb通知は止まることがあります。<strong>「📅 カレンダー通知を登録」</strong>を押すと、${cfg.hours}時間後にアラーム付きの予定をスマホ標準カレンダーへ登録できます。`;
+        updateTimerUI();
+      }
+
+      function applyCourse(course) {
+        currentCourse = course;
+        localStorage.setItem(STORAGE_KEY_COURSE, course);
+        courseButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.course === course);
+        });
+        document.querySelectorAll('.course-36h-only').forEach(el => {
+          el.classList.toggle('hidden', course !== '36h');
+        });
+        document.querySelectorAll('.course-normal-only').forEach(el => {
+          el.classList.toggle('hidden', course !== 'normal');
+        });
+        if (course === '36h') {
+          starterCardTitle.firstChild.textContent = '1. 使う種菌を選ぶ ';
+          starterCardBadge.textContent = '混ぜない！1種類のみ';
+        } else {
+          starterCardTitle.firstChild.textContent = '1. 菌（種菌）を選ぶ ';
+          starterCardBadge.textContent = '全10種・菌別レシピ';
+        }
+        renderActiveRecipeUI();
+      }
+
+      function applyNormal(key) {
+        if (!NORMAL_TYPES[key]) return;
+        currentNormal = key;
+        localStorage.setItem(STORAGE_KEY_NORMAL, key);
+        normalButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.normal === key);
+        });
+        renderActiveRecipeUI();
+      }
+
+      courseButtons.forEach(btn => {
+        btn.addEventListener('click', () => applyCourse(btn.dataset.course));
+      });
+
+      normalButtons.forEach(btn => {
+        btn.addEventListener('click', () => applyNormal(btn.dataset.normal));
+      });
+
+      function updateBatch36hUI() {
+        const num = currentBatch;
+        batchButtons.forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.batch) === num);
+        });
+
+        if (num === 1) {
+          batchNote.className = 'batch-note';
+          batchNote.textContent = '1回目：新しい市販ヨーグルト（80〜100g）を使用します。元のヨーグルトから最大4回まで作れます。';
+          stepNextStarterTip.textContent = '👉 次回（2回目）用に、食べる前に清潔な部分から80〜100g取り分けておくと便利です。';
+        } else if (num === 2 || num === 3) {
+          batchNote.className = 'batch-note';
+          batchNote.textContent = `🔁 ${num}回目（継ぎ足しレシピ）：前回作ったヨーグルトの清潔な部分（80〜100g）を種菌に使います。（あと${4 - num}回継ぎ足し可）`;
+          stepNextStarterTip.textContent = `👉 次回（${num + 1}回目）用に、食べる前に清潔な部分から80〜100g取り分けておくと便利です。`;
+        } else {
+          batchNote.className = 'batch-note warn';
+          batchNote.textContent = '⚠️ 今回が4回目（上限・継ぎ足し最終回）です！雑菌汚染や菌の弱体化を防ぐため、次回は新しい市販ヨーグルトから1回目として作り直しましょう。';
+          stepNextStarterTip.textContent = '✅ 今回が4回目（最終）なので種菌の取り分けは不要です。次回は新しい市販ヨーグルトをご準備ください。';
+        }
+      }
+
+      function applyBatch(num) {
+        currentBatch = num;
+        localStorage.setItem(STORAGE_KEY_BATCH, String(num));
+        renderActiveRecipeUI();
+      }
+
+      function applyNormalBatch(num) {
+        currentNormalBatch = num;
+        localStorage.setItem(STORAGE_KEY_NORMAL_BATCH, String(num));
+        renderActiveRecipeUI();
+      }
+
+      batchButtons.forEach(btn => {
+        btn.addEventListener('click', () => applyBatch(Number(btn.dataset.batch)));
+      });
+
+      normalBatchButtons.forEach(btn => {
+        btn.addEventListener('click', () => applyNormalBatch(Number(btn.dataset.nbatch)));
+      });
+
+      let savedChecks = {};
+      try {
+        savedChecks = JSON.parse(localStorage.getItem(STORAGE_KEY_CHECKS) || '{}');
+      } catch (e) {
+        savedChecks = {};
+      }
+
+      function applyStarter(key) {
+        if (!STARTERS[key]) return;
+        currentStarter = key;
+        localStorage.setItem(STORAGE_KEY_STARTER, key);
+
+        starterButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.starter === key);
+        });
+
+        renderActiveRecipeUI();
+      }
+
+      function applyMode(mode) {
+        currentMode = mode;
+        localStorage.setItem(STORAGE_KEY_MODE, mode);
+        tabButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+        document.querySelectorAll('.mode-pack').forEach(el => {
+          el.classList.toggle('hidden', mode !== 'pack');
+        });
+        document.querySelectorAll('.mode-container').forEach(el => {
+          el.classList.toggle('hidden', mode !== 'container');
+        });
+        updateProgress();
+      }
+
+      function updateProgress() {
+        const visibleCheckboxes = checkboxes.filter(cb => {
+          const item = cb.closest('.step-item');
+          return item && !item.classList.contains('hidden');
+        });
+        const total = visibleCheckboxes.length;
+        const done = visibleCheckboxes.filter(cb => cb.checked).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        progressLabel.textContent = `手順進捗：${done} / ${total} 完了`;
+        progressPercent.textContent = `${pct}%`;
+        progressFill.style.width = `${pct}%`;
+        progressFill.classList.toggle('done', done === total && total > 0);
+      }
+
+      function syncCheckboxUI(cb) {
+        const item = cb.closest('.step-item');
+        if (item) {
+          item.classList.toggle('checked', cb.checked);
+        }
+      }
+
+      checkboxes.forEach(cb => {
+        const key = cb.dataset.step;
+        cb.checked = Boolean(savedChecks[key]);
+        syncCheckboxUI(cb);
+        cb.addEventListener('change', () => {
+          savedChecks[key] = cb.checked;
+          localStorage.setItem(STORAGE_KEY_CHECKS, JSON.stringify(savedChecks));
+          syncCheckboxUI(cb);
+          updateProgress();
+        });
+      });
+
+      starterButtons.forEach(btn => {
+        btn.addEventListener('click', () => applyStarter(btn.dataset.starter));
+      });
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => applyMode(btn.dataset.mode));
+      });
+
+      resetBtn.addEventListener('click', () => {
+        if (!confirm('チェックリストをすべてリセットしますか？')) return;
+        savedChecks = {};
+        localStorage.removeItem(STORAGE_KEY_CHECKS);
+        checkboxes.forEach(cb => {
+          cb.checked = false;
+          syncCheckboxUI(cb);
+        });
+        updateProgress();
+      });
+
+      // Formatting helpers
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatShort(date) {
+        const days = ['日', '月', '火', '水', '木', '金', '土'];
+        return `${date.getMonth() + 1}/${date.getDate()}(${days[date.getDay()]}) ${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+      }
+
+      function toDatetimeLocalValue(ms) {
+        const d = new Date(ms);
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      }
+
+      // Chime sound using Web Audio API (no external file)
+      function playChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.16 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.16);
+            osc.stop(ctx.currentTime + idx * 0.16 + 0.36);
+          });
+        } catch (e) {
+          // Ignore audio autoplay restriction
+        }
+      }
+
+      function triggerCompletionNotification(startMs) {
+        const notifiedFor = localStorage.getItem(STORAGE_KEY_NOTIFIED);
+        if (notifiedFor === String(startMs)) return;
+
+        localStorage.setItem(STORAGE_KEY_NOTIFIED, String(startMs));
+        playChime();
+        if (navigator.vibrate) {
+          try { navigator.vibrate([200, 100, 200, 100, 300]); } catch (e) {}
+        }
+
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            const cfg = getActiveConfig();
+            new Notification(`🥛 ${cfg.hours}時間ヨーグルト完成！`, {
+              body: `VYG-60-Wの発酵が${cfg.hours}時間経過しました。取り出して冷蔵庫で冷やしましょう。`
+            });
+          } catch (e) {
+            // Some mobile browsers require ServiceWorker for new Notification()
+          }
+        }
+      }
+
+      function updateNotifyButtonUI() {
+        if (!('Notification' in window)) {
+          webNotifyBtn.textContent = '🔔 ブラウザ通知（非対応）';
+          webNotifyBtn.disabled = true;
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          webNotifyBtn.textContent = '🔔 ブラウザ通知：ON';
+        } else if (Notification.permission === 'denied') {
+          webNotifyBtn.textContent = '🔕 ブラウザ通知：拒否中';
+        } else {
+          webNotifyBtn.textContent = '🔔 ブラウザ通知をON';
+        }
+      }
+
+      webNotifyBtn.addEventListener('click', async () => {
+        if (!('Notification' in window)) {
+          alert('このブラウザはWeb通知に対応していません。「📅 カレンダー通知を登録」をご利用ください。');
+          return;
+        }
+        try {
+          const perm = await Notification.requestPermission();
+          updateNotifyButtonUI();
+          if (perm === 'granted') {
+            playChime();
+            notifyStatusNote.innerHTML = '✅ <strong>ブラウザ通知がONになりました！</strong>（ページを開いていると完成時に通知します。ブラウザを閉じる場合は「📅 カレンダー通知」も併用すると確実です）';
+          } else {
+            notifyStatusNote.innerHTML = '⚠️ ブラウザ通知が許可されませんでした。スマホで確実に通知を受け取るには<strong>「📅 カレンダー通知を登録」</strong>をご利用ください。';
+          }
+        } catch (e) {
+          alert('通知設定に失敗しました。「📅 カレンダー通知を登録」をご利用ください。');
+        }
+      });
+
+      // Generate .ics calendar event with alarm at finish time
+      calendarBtn.addEventListener('click', () => {
+        const savedStart = localStorage.getItem(STORAGE_KEY_START);
+        const startMs = savedStart ? Number(savedStart) : Date.now();
+        const cfg = getActiveConfig();
+        const durationMs = getFermentDurationMs();
+        const endDate = new Date(startMs + durationMs);
+        const endPlus15 = new Date(startMs + durationMs + 15 * 60 * 1000);
+
+        function toICSDateUTC(d) {
+          return (
+            d.getUTCFullYear() +
+            pad2(d.getUTCMonth() + 1) +
+            pad2(d.getUTCDate()) + 'T' +
+            pad2(d.getUTCHours()) +
+            pad2(d.getUTCMinutes()) +
+            pad2(d.getUTCSeconds()) + 'Z'
+          );
+        }
+
+        const icsLines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//VYG-60-W//Yogurt Manual//JA',
+          'BEGIN:VEVENT',
+          `UID:vyg60w-${startMs}@local`,
+          `DTSTAMP:${toICSDateUTC(new Date())}`,
+          `DTSTART:${toICSDateUTC(endDate)}`,
+          `DTEND:${toICSDateUTC(endPlus15)}`,
+          `SUMMARY:🥛 ${cfg.hours}時間ヨーグルト完成！（VYG-60-W）`,
+          `DESCRIPTION:種菌：${cfg.name}（${cfg.temp}・${cfg.hours}時間）\\n発酵が完了しました。異臭・変色がないか確認し、室温で約30分粗熱を取ってから冷蔵庫で最低4時間（理想は6時間〜一晩）冷やしてください。`,
+          'BEGIN:VALARM',
+          'TRIGGER:PT0M',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${cfg.hours}時間ヨーグルトが完成しました！`,
+          'END:VALARM',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ];
+
+        const blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `vyg60w-${cfg.hours}h-yogurt-finish.ics`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      // --- History & Comment Journal ---
+      let historyFilter = 'all';
+      let historyItems = [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+        if (Array.isArray(parsed)) historyItems = parsed;
+      } catch (e) {
+        historyItems = [];
+      }
+
+      function saveHistory() {
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyItems));
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatFullDate(ms) {
+        const d = new Date(ms);
+        const days = ['日', '月', '火', '水', '木', '金', '土'];
+        return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}(${days[d.getDay()]}) ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      }
+
+      function createHistoryEntry(startMs) {
+        const cfg = getActiveConfig();
+        const entry = {
+          id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          createdAt: startMs,
+          course: currentCourse,
+          starterKey: currentCourse === '36h' ? currentStarter : currentNormal,
+          starterName: cfg.name,
+          strain: cfg.strain,
+          temp: cfg.temp,
+          hours: cfg.hours,
+          mode: currentMode === 'pack' ? '牛乳パック' : '専用容器',
+          batch: getCurrentBatchNumber(),
+          isRefill: cfg.isRefill,
+          rating: 0,
+          comments: []
+        };
+        historyItems.unshift(entry);
+        saveHistory();
+        renderHistory();
+        return entry;
+      }
+
+      function renderHistory() {
+        const query = (historySearchInput.value || '').trim().toLowerCase();
+        historyCountBadge.textContent = `${historyItems.length}件`;
+
+        const filtered = historyItems.filter(item => {
+          if (historyFilter !== 'all' && item.course !== historyFilter) return false;
+          if (!query) return true;
+          const haystack = [
+            item.starterName,
+            item.strain,
+            item.temp,
+            `${item.hours}時間`,
+            item.mode,
+            item.course === '36h' ? '36時間' : '通常',
+            ...(item.comments || []).map(c => c.text)
+          ].join(' ').toLowerCase();
+          return haystack.includes(query);
+        });
+
+        if (filtered.length === 0) {
+          historyList.innerHTML = historyItems.length === 0
+            ? '<div class="history-empty">まだ作成履歴がありません。<br><strong>「▶ 発酵スタートを記録」</strong>を押すと自動で記録されます。<br>過去の分は右上の<strong>「＋ 今の設定を記録」</strong>からも追加できます。</div>'
+            : '<div class="history-empty">検索条件に一致する履歴が見つかりませんでした。</div>';
+          return;
+        }
+
+        historyList.innerHTML = filtered.map(item => {
+          const courseBadge = item.course === '36h'
+            ? '<span class="badge badge-36h">36時間</span>'
+            : '<span class="badge badge-normal">通常</span>';
+          const batchBadge = item.batch
+            ? `<span class="badge badge-batch">${item.course === 'normal' && item.batch === 3 ? '3回目〜' : item.batch + '回目'}${item.batch > 1 ? '・継ぎ足し' : ''}</span>`
+            : '';
+
+          const starsHtml = [1, 2, 3, 4, 5].map(n => {
+            const filled = (item.rating || 0) >= n ? 'filled' : '';
+            return `<button type="button" class="star-btn ${filled}" data-action="rate" data-id="${escapeHtml(item.id)}" data-star="${n}" aria-label="${n}つ星">★</button>`;
+          }).join('');
+
+          const commentsHtml = (item.comments || []).map(c => `
+            <div class="comment-bubble">
+              <div class="comment-head">
+                <span>🕒 ${escapeHtml(formatShort(new Date(c.createdAt)))}</span>
+                <button type="button" class="comment-del-btn" data-action="del-comment" data-id="${escapeHtml(item.id)}" data-cid="${escapeHtml(c.id)}" title="コメントを削除">×</button>
+              </div>
+              <p class="comment-text">${escapeHtml(c.text)}</p>
+            </div>
+          `).join('');
+
+          return `
+            <article class="history-item" data-hid="${escapeHtml(item.id)}">
+              <div class="history-item-top">
+                <div class="history-badges">
+                  <span class="history-date">${escapeHtml(formatFullDate(item.createdAt))}</span>
+                  ${courseBadge}
+                  ${batchBadge}
+                </div>
+                <button type="button" class="history-del-btn" data-action="del-item" data-id="${escapeHtml(item.id)}">削除</button>
+              </div>
+              <div class="history-title">${escapeHtml(item.starterName)}</div>
+              <div class="history-meta">
+                🦠 ${escapeHtml(item.strain || '')}<br>
+                ⚙️ ${escapeHtml(item.temp)}・${escapeHtml(String(item.hours))}時間 ／ ${escapeHtml(item.mode || '牛乳パック')}
+              </div>
+              <div class="rating-row">
+                <span>体感・評価：</span>${starsHtml}
+              </div>
+              ${commentsHtml ? `<div class="history-comments">${commentsHtml}</div>` : ''}
+              <div class="comment-form">
+                <textarea class="comment-input" rows="1" placeholder="効果・味・固さ・体調の変化などを追記..." data-comment-input="${escapeHtml(item.id)}"></textarea>
+                <button type="button" class="comment-add-btn" data-action="add-comment" data-id="${escapeHtml(item.id)}">＋ 追記</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      historySearchInput.addEventListener('input', renderHistory);
+
+      historyFilterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          historyFilter = btn.dataset.hfilter;
+          historyFilterBtns.forEach(b => b.classList.toggle('active', b === btn));
+          renderHistory();
+        });
+      });
+
+      addHistoryManualBtn.addEventListener('click', () => {
+        createHistoryEntry(Date.now());
+      });
+
+      historyList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const item = historyItems.find(h => h.id === id);
+        if (!item) return;
+
+        if (action === 'rate') {
+          const star = Number(btn.dataset.star);
+          item.rating = item.rating === star ? 0 : star;
+          saveHistory();
+          renderHistory();
+        } else if (action === 'add-comment') {
+          const input = historyList.querySelector(`textarea[data-comment-input="${id}"]`);
+          const text = input ? input.value.trim() : '';
+          if (!text) return;
+          if (!Array.isArray(item.comments)) item.comments = [];
+          item.comments.push({
+            id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            createdAt: Date.now(),
+            text
+          });
+          saveHistory();
+          renderHistory();
+        } else if (action === 'del-comment') {
+          const cid = btn.dataset.cid;
+          item.comments = (item.comments || []).filter(c => c.id !== cid);
+          saveHistory();
+          renderHistory();
+        } else if (action === 'del-item') {
+          if (!confirm(`「${item.starterName}」の履歴を削除しますか？`)) return;
+          historyItems = historyItems.filter(h => h.id !== id);
+          if (localStorage.getItem(STORAGE_KEY_ACTIVE_HISTORY_ID) === id) {
+            localStorage.removeItem(STORAGE_KEY_ACTIVE_HISTORY_ID);
+          }
+          saveHistory();
+          renderHistory();
+        }
+      });
+
+      exportHistoryBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(historyItems, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const d = new Date();
+        a.download = `vyg60w-yogurt-history-${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      importHistoryBtn.addEventListener('click', () => {
+        importHistoryFile.value = '';
+        importHistoryFile.click();
+      });
+
+      importHistoryFile.addEventListener('change', () => {
+        const file = importHistoryFile.files && importHistoryFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result || '[]'));
+            if (!Array.isArray(imported)) throw new Error('Invalid format');
+            const existingIds = new Set(historyItems.map(h => h.id));
+            let addedCount = 0;
+            imported.forEach(entry => {
+              if (entry && entry.id && entry.starterName && !existingIds.has(entry.id)) {
+                historyItems.push(entry);
+                existingIds.add(entry.id);
+                addedCount++;
+              }
+            });
+            historyItems.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            saveHistory();
+            renderHistory();
+            alert(`${addedCount}件の履歴を読み込みました。`);
+          } catch (err) {
+            alert('履歴ファイルの読み込みに失敗しました。書き出したJSONファイルを選択してください。');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      function setStartTime(ms, shouldRecordHistory) {
+        const hadActive = Boolean(localStorage.getItem(STORAGE_KEY_START));
+        localStorage.setItem(STORAGE_KEY_START, String(ms));
+        localStorage.removeItem(STORAGE_KEY_COOL_START);
+        localStorage.removeItem(STORAGE_KEY_NOTIFIED);
+        manualStartInput.value = toDatetimeLocalValue(ms);
+
+        if (shouldRecordHistory) {
+          const activeHistId = localStorage.getItem(STORAGE_KEY_ACTIVE_HISTORY_ID);
+          const existing = hadActive && activeHistId ? historyItems.find(h => h.id === activeHistId) : null;
+          if (existing) {
+            existing.createdAt = ms;
+            saveHistory();
+            renderHistory();
+          } else {
+            const entry = createHistoryEntry(ms);
+            localStorage.setItem(STORAGE_KEY_ACTIVE_HISTORY_ID, entry.id);
+          }
+        }
+        updateTimerUI();
+      }
+
+      function startCoolingTimer() {
+        const now = Date.now();
+        localStorage.setItem(STORAGE_KEY_COOL_START, String(now));
+        localStorage.removeItem(STORAGE_KEY_NOTIFIED);
+        updateTimerUI();
+      }
+
+      startTimerBtn.addEventListener('click', () => {
+        setStartTime(Date.now(), true);
+      });
+
+      startCoolBtn.addEventListener('click', startCoolingTimer);
+      startCoolFromBannerBtn.addEventListener('click', startCoolingTimer);
+
+      manualStartInput.addEventListener('change', () => {
+        if (!manualStartInput.value) return;
+        const parsed = new Date(manualStartInput.value).getTime();
+        if (!isNaN(parsed)) {
+          setStartTime(parsed, true);
+        }
+      });
+
+      function clearTimer() {
+        localStorage.removeItem(STORAGE_KEY_START);
+        localStorage.removeItem(STORAGE_KEY_COOL_START);
+        localStorage.removeItem(STORAGE_KEY_NOTIFIED);
+        localStorage.removeItem(STORAGE_KEY_ACTIVE_HISTORY_ID);
+        manualStartInput.value = '';
+        updateTimerUI();
+      }
+
+      clearTimerBtn.addEventListener('click', clearTimer);
+      dismissCompleteBtn.addEventListener('click', clearTimer);
+
+      function triggerCoolingNotification(coolStartMs) {
+        const key = 'cool_' + coolStartMs;
+        if (localStorage.getItem(STORAGE_KEY_NOTIFIED) === key) return;
+        localStorage.setItem(STORAGE_KEY_NOTIFIED, key);
+        playChime();
+        if (navigator.vibrate) {
+          try { navigator.vibrate([200, 100, 200]); } catch (e) {}
+        }
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification('❄️ 冷却完了！食べ頃です', {
+              body: '冷蔵庫で4時間冷えました。自家製ヨーグルトをお楽しみください！'
+            });
+          } catch (e) {}
+        }
+      }
+
+      function formatTimeOnly(date) {
+        return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+      }
+
+      function updateTimerUI() {
+        const savedCool = localStorage.getItem(STORAGE_KEY_COOL_START);
+        const savedStart = localStorage.getItem(STORAGE_KEY_START);
+        const now = Date.now();
+
+        // 冷却タイマー稼働中
+        if (savedCool) {
+          const coolStartMs = Number(savedCool);
+          const coolEndMs = coolStartMs + HOURS_4_MS;
+          const coolIdealMs = coolStartMs + HOURS_6_MS;
+          const elapsedMs = Math.max(0, now - coolStartMs);
+          const remainMs = coolEndMs - now;
+          const pct = Math.min(100, Math.max(0, Math.round((elapsedMs / HOURS_4_MS) * 100)));
+
+          htStartLabel.textContent = '❄️ 冷却開始';
+          htEndLabel.textContent = '食べ頃（4時間後）';
+          htRemainLabel.textContent = '冷却残り';
+          htStart.textContent = formatShort(new Date(coolStartMs));
+          htEnd.textContent = formatShort(new Date(coolEndMs));
+
+          eatReadyText.textContent = `${formatShort(new Date(coolEndMs))} 〜 ${formatTimeOnly(new Date(coolIdealMs))} 頃`;
+
+          fermentProgressWrap.classList.add('active');
+          fermentProgressLabel.textContent = `冷却の進み具合（4時間目安）：${pct}%`;
+          const elH = Math.floor(elapsedMs / 3600000);
+          const elM = Math.floor((elapsedMs % 3600000) / 60000);
+          fermentElapsedLabel.textContent = `冷却経過 ${elH}時間${elM}分`;
+          fermentProgressFill.style.width = `${pct}%`;
+
+          if (remainMs <= 0) {
+            htRemain.textContent = '🎉 食べ頃！';
+            headerTimerStrip.classList.remove('cooling');
+            headerTimerStrip.classList.add('finished');
+            fermentProgressFill.classList.add('done');
+            completeTitle.textContent = '❄️ 冷却完了！食べ頃です！';
+            completeDesc.textContent = currentCourse === '36h'
+              ? '冷蔵庫で4時間しっかり冷えました。36時間発酵は菌が強いため、最初は1日大さじ1〜2杯の少量からお試しください。'
+              : '冷蔵庫で4時間しっかり冷えました。自家製ヨーグルトをお楽しみください！';
+            startCoolFromBannerBtn.classList.add('hidden');
+            completeBanner.classList.add('active');
+            triggerCoolingNotification(coolStartMs);
+          } else {
+            const remTotalMin = Math.ceil(remainMs / 60000);
+            const remH = Math.floor(remTotalMin / 60);
+            const remM = remTotalMin % 60;
+            htRemain.textContent = `${remH}時間${pad2(remM)}分`;
+            headerTimerStrip.classList.remove('finished');
+            headerTimerStrip.classList.add('cooling');
+            fermentProgressFill.classList.remove('done');
+            completeBanner.classList.remove('active');
+          }
+          return;
+        }
+
+        // 通常（発酵モード）
+        const cfg = getActiveConfig();
+        const durationMs = getFermentDurationMs();
+
+        headerTimerStrip.classList.remove('cooling');
+        htStartLabel.textContent = 'スタート';
+        htEndLabel.textContent = `${cfg.hours}時間後（終了）`;
+        htRemainLabel.textContent = '残り時間';
+
+        if (!savedStart) {
+          const projectedEnd = new Date(now + durationMs);
+          const eatFrom = new Date(now + durationMs + HOURS_4_MS);
+          const eatTo = new Date(now + durationMs + HOURS_6_MS);
+          htStart.textContent = '未開始';
+          htEnd.textContent = formatShort(projectedEnd);
+          htRemain.textContent = `${cfg.hours}時間00分`;
+          eatReadyText.textContent = `${formatShort(eatFrom)} 〜 ${formatTimeOnly(eatTo)} 頃`;
+          headerTimerStrip.classList.remove('finished');
+          completeBanner.classList.remove('active');
+          fermentProgressWrap.classList.remove('active');
+          startTimerBtn.textContent = '▶ 発酵スタートを記録';
+          return;
+        }
+
+        const startMs = Number(savedStart);
+        const endMs = startMs + durationMs;
+        const eatFrom = new Date(endMs + HOURS_4_MS);
+        const eatTo = new Date(endMs + HOURS_6_MS);
+        const elapsedMs = Math.max(0, now - startMs);
+        const remainMs = endMs - now;
+        const pct = Math.min(100, Math.max(0, Math.round((elapsedMs / durationMs) * 100)));
+
+        htStart.textContent = formatShort(new Date(startMs));
+        htEnd.textContent = formatShort(new Date(endMs));
+        eatReadyText.textContent = `${formatShort(eatFrom)} 〜 ${formatTimeOnly(eatTo)} 頃`;
+        startTimerBtn.textContent = '🔄 開始をいまに更新';
+
+        fermentProgressWrap.classList.add('active');
+        fermentProgressLabel.textContent = `発酵の進み具合：${pct}%`;
+        const elH = Math.floor(elapsedMs / 3600000);
+        const elM = Math.floor((elapsedMs % 3600000) / 60000);
+        fermentElapsedLabel.textContent = `経過 ${elH}時間${elM}分`;
+        fermentProgressFill.style.width = `${pct}%`;
+
+        if (remainMs <= 0) {
+          htRemain.textContent = '🎉 発酵完了！';
+          headerTimerStrip.classList.add('finished');
+          fermentProgressFill.classList.add('done');
+          completeTitle.textContent = `🎉 ${cfg.hours}時間の発酵が完了しました！`;
+          completeDesc.textContent = '異臭・変色がないか確認し、粗熱（約30分）を取ってから冷蔵庫で最低4時間（理想は6時間〜一晩）冷やしましょう。';
+          startCoolFromBannerBtn.classList.remove('hidden');
+          completeBanner.classList.add('active');
+          triggerCompletionNotification(startMs);
+        } else {
+          const remTotalMin = Math.ceil(remainMs / 60000);
+          const remH = Math.floor(remTotalMin / 60);
+          const remM = remTotalMin % 60;
+          htRemain.textContent = `${remH}時間${pad2(remM)}分`;
+          headerTimerStrip.classList.remove('finished');
+          fermentProgressFill.classList.remove('done');
+          completeBanner.classList.remove('active');
+        }
+      }
+
+      // Eat Guide Subtabs
+      const eatTabBtns = document.querySelectorAll('.eat-subtab-btn');
+      const eatPanels = document.querySelectorAll('.eat-panel');
+      eatTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.eatTab;
+          eatTabBtns.forEach(b => b.classList.toggle('active', b === btn));
+          eatPanels.forEach(p => p.classList.toggle('hidden', p.dataset.eatPanel !== target));
+        });
+      });
+
+      // Init
+      const existingStart = localStorage.getItem(STORAGE_KEY_START);
+      if (existingStart) {
+        manualStartInput.value = toDatetimeLocalValue(Number(existingStart));
+      }
+
+      applyStarter(currentStarter);
+      applyNormal(currentNormal);
+      applyCourse(currentCourse);
+      applyMode(currentMode);
+      updateNotifyButtonUI();
+      updateTimerUI();
+      renderHistory();
+      setInterval(updateTimerUI, 10000);
+    })();
+  </script>
+</body>
+</html>
