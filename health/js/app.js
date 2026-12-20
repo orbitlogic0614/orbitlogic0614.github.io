@@ -1,0 +1,766 @@
+// ============================================================
+// app.js — 全体描画統合・イベントリスナー登録・アプリ初期化
+// ============================================================
+"use strict";
+
+// --- Render Functions ---
+function renderAll() {
+  renderDateHeader();
+  renderCalendar();
+  renderBarometerAndScore();
+  renderHabits();
+  if (getAppMode() === "schedule") {
+    renderTimeline();
+  }
+  renderCheckin();
+  renderBalanceAndAdvice();
+  renderNowBanner();
+  renderTemplateModalLists();
+  renderFodmapPanel();
+  renderIbsGuidePanel();
+}
+
+// --- Event Listeners ---
+function bindEvents() {
+  // Date navigation
+  els.prevDayBtn.addEventListener("click", () => {
+    const d = parseDateKey(currentDateKey);
+    d.setDate(d.getDate() - 1);
+    currentDateKey = formatDateKey(d);
+    syncCalendarToDate(currentDateKey);
+    renderAll();
+  });
+
+  els.nextDayBtn.addEventListener("click", () => {
+    const d = parseDateKey(currentDateKey);
+    d.setDate(d.getDate() + 1);
+    currentDateKey = formatDateKey(d);
+    syncCalendarToDate(currentDateKey);
+    renderAll();
+  });
+
+  els.todayBtn.addEventListener("click", () => {
+    currentDateKey = formatDateKey(new Date());
+    syncCalendarToDate(currentDateKey);
+    renderAll();
+    scrollToNow(true);
+  });
+
+  els.datePicker.addEventListener("change", (e) => {
+    if (e.target.value) {
+      currentDateKey = e.target.value;
+      syncCalendarToDate(currentDateKey);
+      renderAll();
+    }
+  });
+
+  // Monthly calendar navigation
+  els.calPrevMonthBtn.addEventListener("click", () => {
+    calendarMonth -= 1;
+    if (calendarMonth < 0) {
+      calendarMonth = 11;
+      calendarYear -= 1;
+    }
+    renderCalendar();
+  });
+
+  els.calNextMonthBtn.addEventListener("click", () => {
+    calendarMonth += 1;
+    if (calendarMonth > 11) {
+      calendarMonth = 0;
+      calendarYear += 1;
+    }
+    renderCalendar();
+  });
+
+  els.calThisMonthBtn.addEventListener("click", () => {
+    const now = new Date();
+    currentDateKey = formatDateKey(now);
+    calendarYear = now.getFullYear();
+    calendarMonth = now.getMonth();
+    renderAll();
+    scrollToNow(true);
+  });
+
+  els.copyPrevDayBtn.addEventListener("click", copyFromPreviousDay);
+
+  // App Mode switcher (Header segmented toggle & Settings modal select)
+  document.querySelectorAll("[data-appmode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.appmode;
+      if (next === getAppMode()) return;
+      applyAppMode(next, true);
+      showToast(next === "simple"
+        ? "🌿 シンプルモードに切り替えました（習慣・体調チェック中心）"
+        : "🗓️ スケジュールモードに切り替えました（24時間タイムライン表示）"
+      );
+    });
+  });
+
+  if (els.appModeSelect) {
+    els.appModeSelect.addEventListener("change", (e) => {
+      const next = e.target.value;
+      applyAppMode(next, true);
+      showToast(next === "simple"
+        ? "🌿 シンプルモードに切り替えました"
+        : "🗓️ スケジュールモードに切り替えました"
+      );
+    });
+  }
+
+  // Header actions
+  els.addEventBtn.addEventListener("click", () => openEventModal());
+  els.templateBtn.addEventListener("click", () => {
+    els.templateModal.hidden = false;
+  });
+  if (els.toolsBtn) {
+    els.toolsBtn.addEventListener("click", () => openToolsTab("breathe"));
+  }
+  if (els.settingsBtn) {
+    els.settingsBtn.addEventListener("click", () => {
+      els.settingsModal.hidden = false;
+    });
+  }
+  if (els.habitIbsPill) {
+    els.habitIbsPill.addEventListener("click", () => {
+      els.settingsModal.hidden = false;
+    });
+  }
+  els.guideBtn.addEventListener("click", () => {
+    renderIbsGuidePanel();
+    els.guideModal.hidden = false;
+  });
+  if (els.sosBtn) {
+    els.sosBtn.addEventListener("click", openSosModal);
+  }
+  if (els.checkinSosBtn) {
+    els.checkinSosBtn.addEventListener("click", openSosModal);
+  }
+  if (els.closeSosModal) {
+    els.closeSosModal.addEventListener("click", () => {
+      els.sosModal.hidden = true;
+    });
+  }
+  if (els.sosModal) {
+    els.sosModal.addEventListener("click", (e) => {
+      if (e.target === els.sosModal) els.sosModal.hidden = true;
+    });
+  }
+  document.querySelectorAll("[data-sosmode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeSosMode = btn.dataset.sosmode;
+      renderSosPanel();
+    });
+  });
+  if (els.sosOpenBreatheBtn) {
+    els.sosOpenBreatheBtn.addEventListener("click", () => {
+      els.sosModal.hidden = true;
+      openToolsTab("breathe");
+    });
+  }
+  if (els.sosApplyGentlePlanBtn) {
+    els.sosApplyGentlePlanBtn.addEventListener("click", () => {
+      els.sosModal.hidden = true;
+      applyScheduleItems(TEMPLATES.sos_gentle, "お腹がつらい日の省エネ腸ケアプラン");
+    });
+  }
+  els.notifyToggleBtn.addEventListener("click", toggleNotifications);
+  els.themeToggleBtn.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    applyTheme(cur === "dark" ? "light" : "dark");
+  });
+
+  // Timeline controls
+  els.categoryFilter.addEventListener("change", (e) => {
+    currentFilter = e.target.value;
+    renderTimeline();
+  });
+  els.scrollNowBtn.addEventListener("click", () => scrollToNow(true));
+  els.saveDayAsTplBtn.addEventListener("click", () => openTemplateEditor("fromDay"));
+
+  // Check-in controls
+  els.moodSelector.querySelectorAll(".mood-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const val = Number(btn.dataset.value);
+      const day = getDayData();
+      day.checkin.mood = day.checkin.mood === val ? null : val;
+      saveStore();
+      renderCheckin();
+      renderCalendar();
+      renderBarometerAndScore();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+    });
+  });
+
+  els.bloatingLevel.addEventListener("change", (e) => {
+    const day = getDayData();
+    day.checkin.bloating = e.target.value;
+    saveStore();
+    renderBarometerAndScore();
+    renderCalendar();
+    renderBalanceAndAdvice();
+    renderNowBanner();
+  });
+
+  if (els.painLevel) {
+    els.painLevel.addEventListener("change", (e) => {
+      const day = getDayData();
+      day.checkin.pain = e.target.value;
+      saveStore();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+    });
+  }
+
+  els.bowelStatus.addEventListener("change", (e) => {
+    const day = getDayData();
+    day.checkin.bowel = e.target.value;
+    saveStore();
+    renderBarometerAndScore();
+    renderCalendar();
+    renderBalanceAndAdvice();
+    renderNowBanner();
+  });
+
+  if (els.stressLevel) {
+    els.stressLevel.addEventListener("change", (e) => {
+      const day = getDayData();
+      day.checkin.stress = e.target.value;
+      saveStore();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+    });
+  }
+
+  if (els.postureLevel) {
+    els.postureLevel.addEventListener("change", (e) => {
+      const day = getDayData();
+      day.checkin.posture = e.target.value;
+      saveStore();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+    });
+  }
+
+  if (els.sleepyLevel) {
+    els.sleepyLevel.addEventListener("change", (e) => {
+      const day = getDayData();
+      day.checkin.sleepy = e.target.value;
+      saveStore();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+    });
+  }
+
+  els.habitReuteri.addEventListener("change", (e) => {
+    const day = getDayData();
+    day.reuteri = e.target.checked;
+    saveStore();
+  });
+
+  if (els.ibsTypeSelect) {
+    els.ibsTypeSelect.addEventListener("change", (e) => {
+      applyIbsType(e.target.value);
+    });
+  }
+  if (els.openIbsGuideBtn) {
+    els.openIbsGuideBtn.addEventListener("click", () => {
+      if (els.settingsModal) els.settingsModal.hidden = true;
+      openGuideTab("ibstype");
+    });
+  }
+  document.querySelectorAll("[data-ibsdetail]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeIbsDetailTab = btn.dataset.ibsdetail;
+      renderIbsDetailTab();
+    });
+  });
+
+  els.waterMinus.addEventListener("click", () => {
+    const day = getDayData();
+    day.checkin.water = Math.max(0, (day.checkin.water || 0) - 1);
+    saveStore();
+    renderCheckin();
+    renderBarometerAndScore();
+    renderBalanceAndAdvice();
+    renderNowBanner();
+  });
+
+  els.waterPlus.addEventListener("click", () => {
+    const day = getDayData();
+    day.checkin.water = Math.min(20, (day.checkin.water || 0) + 1);
+    saveStore();
+    renderCheckin();
+    renderBarometerAndScore();
+    renderBalanceAndAdvice();
+    renderNowBanner();
+  });
+
+  els.sleepQuality.addEventListener("change", (e) => {
+    const day = getDayData();
+    day.checkin.sleepQuality = e.target.value;
+    saveStore();
+    renderBarometerAndScore();
+    renderCalendar();
+    renderBalanceAndAdvice();
+    renderNowBanner();
+  });
+
+  els.dailyMemo.addEventListener("input", (e) => {
+    const day = getDayData();
+    day.checkin.memo = e.target.value;
+    saveStore();
+  });
+
+  // Event Modal
+  els.closeEventModal.addEventListener("click", closeEventModal);
+  els.cancelEventBtn.addEventListener("click", closeEventModal);
+  els.deleteEventBtn.addEventListener("click", handleDeleteEvent);
+  els.eventForm.addEventListener("submit", handleSaveEvent);
+
+  els.eventModal.addEventListener("click", (e) => {
+    if (e.target === els.eventModal) closeEventModal();
+  });
+
+  document.querySelectorAll(".quick-durations .chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const mins = Number(chip.dataset.mins);
+      const startM = timeToMins(els.eventStart.value || "09:00");
+      const endM = Math.min(1435, startM + mins);
+      els.eventEnd.value = minsToTime(endM);
+    });
+  });
+
+  // Sidebar tabs
+  document.querySelectorAll("[data-stab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setSidebarTab(btn.dataset.stab);
+    });
+  });
+
+  // Template Manager & Editor Modals
+  els.closeTemplateModal.addEventListener("click", () => {
+    els.templateModal.hidden = true;
+  });
+  els.templateModal.addEventListener("click", (e) => {
+    if (e.target === els.templateModal) els.templateModal.hidden = true;
+  });
+  els.createTplFromDayBtn.addEventListener("click", () => openTemplateEditor("fromDay"));
+  els.createTplNewBtn.addEventListener("click", () => openTemplateEditor("new"));
+
+  els.closeTplEditorModal.addEventListener("click", closeTemplateEditor);
+  els.cancelTplEditorBtn.addEventListener("click", closeTemplateEditor);
+  els.templateEditorModal.addEventListener("click", (e) => {
+    if (e.target === els.templateEditorModal) closeTemplateEditor();
+  });
+  els.tplAddRowBtn.addEventListener("click", () => {
+    const last = editorItems[editorItems.length - 1];
+    const nextStart = last ? Math.min(1380, timeToMins(last.end)) : 540;
+    const nextEnd = Math.min(1435, nextStart + 60);
+    editorItems.push({
+      start: minsToTime(nextStart),
+      end: minsToTime(nextEnd),
+      category: "focus",
+      title: "",
+      note: ""
+    });
+    renderTplEditorRows();
+    els.tplItemsList.scrollTop = els.tplItemsList.scrollHeight;
+  });
+  els.tplSortRowsBtn.addEventListener("click", () => {
+    editorItems.sort((a, b) => timeToMins(a.start) - timeToMins(b.start));
+    renderTplEditorRows();
+    showToast("予定を時刻順に並べ替えました");
+  });
+  els.templateEditorForm.addEventListener("submit", handleSaveTemplateEditor);
+
+  // Tools & Settings Modals
+  if (els.closeToolsModal) {
+    els.closeToolsModal.addEventListener("click", () => {
+      stopAllToolTimers();
+      els.toolsModal.hidden = true;
+    });
+  }
+  if (els.toolsModal) {
+    els.toolsModal.addEventListener("click", (e) => {
+      if (e.target === els.toolsModal) {
+        stopAllToolTimers();
+        els.toolsModal.hidden = true;
+      }
+    });
+  }
+  document.querySelectorAll("[data-ttab]").forEach((tab) => {
+    tab.addEventListener("click", () => openToolsTab(tab.dataset.ttab));
+  });
+  if (els.closeSettingsModal) {
+    els.closeSettingsModal.addEventListener("click", () => {
+      els.settingsModal.hidden = true;
+    });
+  }
+  if (els.settingsModal) {
+    els.settingsModal.addEventListener("click", (e) => {
+      if (e.target === els.settingsModal) els.settingsModal.hidden = true;
+    });
+  }
+  document.querySelectorAll("[data-bmode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      breatheMode = btn.dataset.bmode;
+      document.querySelectorAll("[data-bmode]").forEach((b) => b.classList.toggle("active", b === btn));
+      stopBreathing(true);
+    });
+  });
+  els.breatheStartBtn.addEventListener("click", startBreathing);
+  els.breatheStopBtn.addEventListener("click", () => stopBreathing(true));
+
+  // Guide Modal
+  els.closeGuideModal.addEventListener("click", () => {
+    els.guideModal.hidden = true;
+  });
+  els.guideModal.addEventListener("click", (e) => {
+    if (e.target === els.guideModal) els.guideModal.hidden = true;
+  });
+  document.querySelectorAll("[data-gtab]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.gtab;
+      document.querySelectorAll("[data-gtab]").forEach((t) => t.classList.toggle("active", t === tab));
+      document.querySelectorAll("[data-gpanel]").forEach((p) => {
+        p.hidden = p.dataset.gpanel !== target;
+      });
+    });
+  });
+
+  // Autonomic Guide sub-tabs
+  document.querySelectorAll("[data-asub]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.asub;
+      document.querySelectorAll("[data-asub]").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-asubpanel]").forEach((p) => {
+        p.hidden = p.dataset.asubpanel !== target;
+      });
+    });
+  });
+
+  // Interactive FODMAP Guide events
+  if (els.fodmapSearchInput) {
+    els.fodmapSearchInput.addEventListener("input", (e) => {
+      fodmapQuery = e.target.value;
+      renderFodmapPanel();
+    });
+  }
+  document.querySelectorAll("[data-ffilter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      fodmapFilter = btn.dataset.ffilter;
+      document.querySelectorAll("[data-ffilter]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderFodmapPanel();
+    });
+  });
+  if (els.fodmapAddForm) {
+    els.fodmapAddForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = els.customFoodName.value.trim();
+      const rating = els.customFoodRating.value;
+      const note = els.customFoodNote.value.trim();
+      if (!name) return;
+      getCustomFoods().unshift({ id: uid(), name, rating, note });
+      saveStore();
+      els.customFoodName.value = "";
+      els.customFoodNote.value = "";
+      renderFodmapPanel();
+      showToast(`マイ食材「${name}」を追加しました🥗`);
+    });
+  }
+
+  // Report Modal
+  els.reportBtn.addEventListener("click", () => openReportModal(currentReportDays));
+  els.closeReportModal.addEventListener("click", () => {
+    els.reportModal.hidden = true;
+  });
+  els.reportModal.addEventListener("click", (e) => {
+    if (e.target === els.reportModal) els.reportModal.hidden = true;
+  });
+  document.querySelectorAll("[data-rrange]").forEach((btn) => {
+    btn.addEventListener("click", () => openReportModal(Number(btn.dataset.rrange)));
+  });
+  els.copyReportBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(els.reportTextarea.value);
+      showToast("振り返りメモをコピーしました");
+    } catch {
+      els.reportTextarea.select();
+      document.execCommand("copy");
+      showToast("振り返りメモをコピーしました");
+    }
+  });
+  els.downloadReportBtn.addEventListener("click", () => {
+    const blob = new Blob([els.reportTextarea.value], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `totonou-report-${currentDateKey}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("振り返りメモをテキスト保存しました");
+  });
+
+  // Data tools
+  els.exportBtn.addEventListener("click", exportData);
+  els.importInput.addEventListener("change", (e) => {
+    importData(e.target.files[0]);
+    e.target.value = "";
+  });
+  els.clearDayBtn.addEventListener("click", () => {
+    if (!confirm(`${formatDateJapanese(currentDateKey)} の予定をすべて削除しますか？`)) return;
+    const day = getDayData();
+    day.events = [];
+    saveStore();
+    renderAll();
+    showToast("この日の予定をクリアしました");
+  });
+
+  // Posture Reset Exercises, Timer & Cross-links between Guide and Tools
+  if (els.postureTimerStartBtn) {
+    els.postureTimerStartBtn.addEventListener("click", togglePostureTimer);
+  }
+  if (els.postureTimerNextBtn) {
+    els.postureTimerNextBtn.addEventListener("click", nextPostureStep);
+  }
+  if (els.postureTimerResetBtn) {
+    els.postureTimerResetBtn.addEventListener("click", resetPostureTimer);
+  }
+  if (els.postureSecsInput) {
+    els.postureSecsInput.addEventListener("change", (e) => updatePostureCfg({ secs: e.target.value }));
+  }
+  if (els.postureSetsInput) {
+    els.postureSetsInput.addEventListener("change", (e) => updatePostureCfg({ sets: e.target.value }));
+  }
+  if (els.postureRestInput) {
+    els.postureRestInput.addEventListener("change", (e) => updatePostureCfg({ rest: e.target.value }));
+  }
+  if (els.postureResetBtn) {
+    els.postureResetBtn.addEventListener("click", () => {
+      postureDone.clear();
+      resetPostureTimer();
+    });
+  }
+  if (els.postureMarkHabitBtn) {
+    els.postureMarkHabitBtn.addEventListener("click", () => {
+      const day = getDayData();
+      day.habits.neck_posture = true;
+      saveStore();
+      renderHabits();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+      showToast("今日の習慣「猫背・ストレートネックリセット」を完了にしました🧍");
+    });
+  }
+  if (els.openAutonomicGuideFromToolBtn) {
+    els.openAutonomicGuideFromToolBtn.addEventListener("click", () => {
+      stopAllToolTimers();
+      if (els.toolsModal) els.toolsModal.hidden = true;
+      openGuideTab("autonomic");
+    });
+  }
+  if (els.openPostureToolFromGuideBtn) {
+    els.openPostureToolFromGuideBtn.addEventListener("click", () => {
+      if (els.guideModal) els.guideModal.hidden = true;
+      openToolsTab("posture");
+    });
+  }
+  if (els.openWorkoutToolFromGuideBtn) {
+    els.openWorkoutToolFromGuideBtn.addEventListener("click", () => {
+      if (els.guideModal) els.guideModal.hidden = true;
+      openToolsTab("workout");
+    });
+  }
+  if (els.openBreatheToolFromGuideBtn) {
+    els.openBreatheToolFromGuideBtn.addEventListener("click", () => {
+      if (els.guideModal) els.guideModal.hidden = true;
+      openToolsTab("breathe");
+    });
+  }
+
+  // Autonomic Strength Workout Timer & Controls
+  if (els.workoutTimerStartBtn) {
+    els.workoutTimerStartBtn.addEventListener("click", toggleWorkoutTimer);
+  }
+  if (els.workoutTimerNextBtn) {
+    els.workoutTimerNextBtn.addEventListener("click", nextWorkoutStep);
+  }
+  if (els.workoutTimerResetBtn) {
+    els.workoutTimerResetBtn.addEventListener("click", resetWorkoutTimer);
+  }
+  if (els.workoutSecsInput) {
+    els.workoutSecsInput.addEventListener("change", (e) => updateWorkoutCfg({ secs: e.target.value }));
+  }
+  if (els.workoutSetsInput) {
+    els.workoutSetsInput.addEventListener("change", (e) => updateWorkoutCfg({ sets: e.target.value }));
+  }
+  if (els.workoutRestInput) {
+    els.workoutRestInput.addEventListener("change", (e) => updateWorkoutCfg({ rest: e.target.value }));
+  }
+  if (els.workoutResetBtn) {
+    els.workoutResetBtn.addEventListener("click", () => {
+      workoutDone.clear();
+      resetWorkoutTimer();
+    });
+  }
+  if (els.workoutMarkHabitBtn) {
+    els.workoutMarkHabitBtn.addEventListener("click", () => {
+      const day = getDayData();
+      day.habits.workout = true;
+      saveStore();
+      renderHabits();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+      showToast("今日の習慣「自律神経に効く筋トレ」を完了にしました💪");
+    });
+  }
+
+  // Tibetan Rites Counter, Rhythm Timer & Toilet Timer
+  if (els.tibetTimerStartBtn) {
+    els.tibetTimerStartBtn.addEventListener("click", toggleTibetTimer);
+  }
+  if (els.tibetTimerSkipBtn) {
+    els.tibetTimerSkipBtn.addEventListener("click", skipTibetRite);
+  }
+  if (els.tibetTimerResetBtn) {
+    els.tibetTimerResetBtn.addEventListener("click", resetTibetTimer);
+  }
+  if (els.tibetTargetInput) {
+    els.tibetTargetInput.addEventListener("change", (e) => {
+      stopTibetTimer();
+      updateTibetCfg({ target: e.target.value });
+    });
+  }
+  if (els.tibetPaceInput) {
+    els.tibetPaceInput.addEventListener("change", (e) => updateTibetCfg({ pace: e.target.value }));
+  }
+  if (els.tibetSpinInput) {
+    els.tibetSpinInput.addEventListener("change", (e) => updateTibetCfg({ spin: e.target.value }));
+  }
+  if (els.tibetRestInput) {
+    els.tibetRestInput.addEventListener("change", (e) => updateTibetCfg({ rest: e.target.value }));
+  }
+  document.querySelectorAll("[data-ttarget]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      stopTibetTimer();
+      updateTibetCfg({ target: Number(btn.dataset.ttarget) });
+    });
+  });
+  els.tibetResetBtn.addEventListener("click", () => {
+    tibetCounts = [0, 0, 0, 0, 0];
+    resetTibetTimer();
+  });
+  els.tibetMarkHabitBtn.addEventListener("click", () => {
+    const day = getDayData();
+    day.habits.tibet = true;
+    saveStore();
+    renderHabits();
+    renderBarometerAndScore();
+    renderCalendar();
+    renderBalanceAndAdvice();
+    renderNowBanner();
+    showToast("今日の習慣「チベット体操」を完了にしました🧘");
+  });
+
+  els.toiletStartBtn.addEventListener("click", toggleToiletTimer);
+  els.toiletResetBtn.addEventListener("click", resetToiletTimer);
+  els.toiletMarkHabitBtn.addEventListener("click", () => {
+    const day = getDayData();
+    day.habits.toilet = true;
+    saveStore();
+    renderHabits();
+    renderBarometerAndScore();
+    renderCalendar();
+    renderBalanceAndAdvice();
+    renderNowBanner();
+    showToast("今日の習慣「朝のトイレタイム」を完了にしました🚽");
+  });
+
+  // Keyboard shortcuts & ESC closes modals
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeEventModal();
+      closeTemplateEditor();
+      els.templateModal.hidden = true;
+      els.guideModal.hidden = true;
+      els.reportModal.hidden = true;
+      if (els.sosModal) els.sosModal.hidden = true;
+      if (els.settingsModal) els.settingsModal.hidden = true;
+      if (els.toolsModal && !els.toolsModal.hidden) {
+        stopAllToolTimers();
+        els.toolsModal.hidden = true;
+      }
+      return;
+    }
+
+    const tag = document.activeElement?.tagName;
+    const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    const anyModalOpen = !els.eventModal.hidden || !els.templateModal.hidden || !els.templateEditorModal.hidden ||
+      (els.toolsModal && !els.toolsModal.hidden) || (els.settingsModal && !els.settingsModal.hidden) ||
+      !els.guideModal.hidden || !els.reportModal.hidden || (els.sosModal && !els.sosModal.hidden);
+    if (isTyping || anyModalOpen || e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if ((e.key === "n" || e.key === "N") && getAppMode() === "schedule") {
+      e.preventDefault();
+      openEventModal();
+    } else if (e.key === "t" || e.key === "T") {
+      e.preventDefault();
+      currentDateKey = formatDateKey(new Date());
+      syncCalendarToDate(currentDateKey);
+      renderAll();
+      scrollToNow(true);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      const d = parseDateKey(currentDateKey);
+      d.setDate(d.getDate() - 1);
+      currentDateKey = formatDateKey(d);
+      syncCalendarToDate(currentDateKey);
+      renderAll();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      const d = parseDateKey(currentDateKey);
+      d.setDate(d.getDate() + 1);
+      currentDateKey = formatDateKey(d);
+      syncCalendarToDate(currentDateKey);
+      renderAll();
+    }
+  });
+}
+
+// --- Init ---
+initTheme();
+initAppMode();
+updateNotifyUI();
+syncPostureCfgInputs();
+syncWorkoutCfgInputs();
+syncTibetCfgInputs();
+renderPostureSteps();
+renderPostureTimer();
+renderWorkoutSteps();
+renderWorkoutTimer();
+renderTibetCounters();
+renderTibetTimer();
+renderToiletTimer();
+bindEvents();
+renderAll();
+scrollToNow(false);
+
+// Update clock, current-time line & gentle reminders every 30s
+setInterval(() => {
+  renderNowBanner();
+  checkReminders();
+}, 30000);

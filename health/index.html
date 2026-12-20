@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light" data-mode="simple">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>体調管理アプリ — まいにちのお腹とリズムをやさしくサポート</title>
+  <meta name="description" content="日々の習慣・体調・便通・お腹の張り・自律神経・姿勢・血糖値をやさしく記録・分析できる無料セルフケアアプリ。シンプルモードと24時間スケジュールモードに対応。" />
+  <meta name="theme-color" content="#3f7a57" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="体調管理アプリ — まいにちのお腹とリズムをやさしくサポート" />
+  <meta property="og:description" content="習慣・体調チェック中心のシンプルモードと、24時間タイムライン管理のスケジュールモードで毎日の腸と自律神経をサポート。" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e6f2ea'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🌿</div>
+        <div>
+          <h1 class="brand-title">体調管理アプリ</h1>
+          <p class="brand-sub">まいにちのお腹とリズムをやさしくサポート</p>
+        </div>
+      </div>
+
+      <div class="date-nav" aria-label="日付の切り替え">
+        <button type="button" class="icon-btn" id="prevDayBtn" title="前の日">‹</button>
+        <div class="date-display-wrap">
+          <input type="date" id="datePicker" class="date-input" aria-label="日付を選択" />
+          <span id="dateLabel" class="date-label"></span>
+        </div>
+        <button type="button" class="icon-btn" id="nextDayBtn" title="次の日">›</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="todayBtn">今日</button>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-switcher" role="group" aria-label="表示モード切替">
+          <button type="button" class="mode-btn active" data-appmode="simple" aria-pressed="true" title="習慣・体調チェック中心のシンプルモード">
+            <span>🌿</span><span>シンプル</span>
+          </button>
+          <button type="button" class="mode-btn" data-appmode="schedule" aria-pressed="false" title="24時間タイムライン付きのスケジュールモード">
+            <span>🗓️</span><span>スケジュール</span>
+          </button>
+        </div>
+        <button type="button" class="btn btn-sos" id="sosBtn" title="いまお腹がつらい時の即効セルフケアを開く">
+          <span>🆘</span><span class="hide-sm">お腹SOS</span>
+        </button>
+        <button type="button" class="btn btn-soft" id="toolsBtn" title="深呼吸・姿勢リセット体操・自律神経筋トレ・チベット体操・トイレ5分タイマーを開く">
+          <span>🧰</span><span class="hide-sm">ケアツール</span>
+        </button>
+        <button type="button" class="btn btn-soft" id="guideBtn" title="IBSタイプ診断・自律神経・姿勢・血糖値・FODMAP食材・レシピ＆MMCガイドを開く">
+          <span>📖</span><span class="hide-sm">整えガイド</span>
+        </button>
+        <button type="button" class="btn btn-soft schedule-only" id="templateBtn" title="体調を整えるテンプレートを適用">
+          <span>✨</span><span class="hide-sm">テンプレ</span>
+        </button>
+        <button type="button" class="btn btn-primary schedule-only" id="addEventBtn">
+          <span>＋</span><span>予定追加</span>
+        </button>
+        <button type="button" class="icon-btn" id="settingsBtn" title="設定・表示モード・IBSタイプ・通知・テーマ・バックアップ" aria-label="設定を開く">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Now / Next Banner -->
+    <section class="now-banner" id="nowBanner" aria-live="polite">
+      <div class="now-clock">
+        <span class="live-dot"></span>
+        <span id="liveTime" class="live-time">--:--</span>
+      </div>
+      <div class="now-status" id="nowStatusText">読み込み中...</div>
+      <div class="mmc-live-pill" id="mmcLivePill" hidden>🧹 MMC計算中...</div>
+      <div class="now-progress-wrap">
+        <span class="now-progress-label" id="completionSummary">達成 0 / 0</span>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="completionBar" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Layout -->
+    <main class="main-grid">
+      <!-- Left (Simple Mode): Habits & Condition Check-in Slot -->
+      <section class="simple-main-slot" id="simpleMainSlot" aria-label="毎日の習慣と体調チェック"></section>
+
+      <!-- Left (Schedule Mode): Timeline Schedule -->
+      <section class="panel timeline-panel" id="timelinePanel" hidden>
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2>1日のタイムスケジュール</h2>
+            <span class="hint-text">空き時間クリックで追加 ／ 予定はドラッグで移動・下端で長さ調整</span>
+          </div>
+          <div class="timeline-controls">
+            <select id="categoryFilter" class="select-sm" aria-label="カテゴリで絞り込み">
+              <option value="all">すべてのカテゴリ</option>
+              <option value="sleep">🌙 睡眠・休息</option>
+              <option value="meal">🍽️ 食事・水分</option>
+              <option value="exercise">🏃 運動・ストレッチ</option>
+              <option value="focus">💼 仕事・集中</option>
+              <option value="relax">🌿 リラックス・ケア</option>
+              <option value="other">📌 その他</option>
+            </select>
+            <button type="button" class="btn btn-soft btn-sm" id="saveDayAsTplBtn" title="表示中の1日のスケジュールをマイテンプレートとして保存">⭐ この日をテンプレ化</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="scrollNowBtn">現在時刻へ</button>
+          </div>
+        </div>
+
+        <div class="timeline-viewport" id="timelineViewport">
+          <div class="timeline-grid" id="timelineGrid">
+            <!-- Hours & blocks injected by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Wellness Dashboard -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Sidebar Tab Switcher -->
+        <nav class="sidebar-tabs" role="tablist" aria-label="ダッシュボード切替">
+          <button type="button" class="stab-btn active" data-stab="overview" role="tab" aria-selected="true">📅 概要・採点</button>
+          <button type="button" class="stab-btn schedule-only" data-stab="record" role="tab" aria-selected="false">✅ 習慣・体調</button>
+          <button type="button" class="stab-btn" data-stab="analysis" role="tab" aria-selected="false">📊 分析・助言</button>
+        </nav>
+
+        <!-- Tab Panel 1: Overview (Calendar + Barometer/Score) -->
+        <div class="sidebar-pane" data-spanel="overview">
+        <!-- Monthly Calendar Card -->
+        <section class="panel card calendar-card" aria-label="月間カレンダー">
+          <div class="calendar-header">
+            <h2 id="calendarTitle" class="calendar-title">2026年12月</h2>
+            <div class="calendar-nav">
+              <button type="button" class="icon-btn icon-btn-sm" id="calPrevMonthBtn" title="前の月" aria-label="前の月">‹</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="calThisMonthBtn">今月</button>
+              <button type="button" class="icon-btn icon-btn-sm" id="calNextMonthBtn" title="次の月" aria-label="次の月">›</button>
+            </div>
+          </div>
+
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span class="sun">日</span>
+            <span>月</span>
+            <span>火</span>
+            <span>水</span>
+            <span>木</span>
+            <span>金</span>
+            <span class="sat">土</span>
+          </div>
+
+          <div class="calendar-grid" id="calendarGrid">
+            <!-- Days injected by JS -->
+          </div>
+
+          <div class="month-stats-strip" id="monthStatsStrip">
+            <div class="mstat"><span class="mstat-label">🔥 連続記録</span><strong id="streakDaysVal">0日</strong></div>
+            <div class="mstat"><span class="mstat-label">🩺 月間平均体調</span><strong id="monthAvgBaroVal">--%</strong></div>
+            <div class="mstat"><span class="mstat-label">🏆 月間平均採点</span><strong id="monthAvgScoreVal">--点</strong></div>
+          </div>
+
+          <div class="calendar-footer">
+            <div class="calendar-legend">
+              <span><i class="legend-dot"></i><span id="calendarLegendDotLabel">習慣記録</span></span>
+              <span>😊 体調記録</span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-xs schedule-only" id="copyPrevDayBtn" title="選択中の日の前日から予定をコピー">前日からコピー</button>
+          </div>
+        </section>
+
+        <!-- Barometer & Score Card -->
+        <section class="panel card barometer-card" aria-label="体調バロメーターと採点">
+          <div class="card-header">
+            <h2>体調バロメーター ＆ 採点</h2>
+            <span class="badge" id="scoreRankBadge">採点中</span>
+          </div>
+
+          <div class="meter-grid">
+            <!-- Body Condition Barometer -->
+            <div class="meter-box">
+              <div class="meter-label-row">
+                <span class="meter-title">🩺 体調バロメーター</span>
+                <strong id="barometerValue" class="meter-num">--%</strong>
+              </div>
+              <div class="barometer-track">
+                <div class="barometer-fill" id="barometerFill" style="width: 0%"></div>
+              </div>
+              <div class="meter-sub" id="barometerStatus">体調を記録すると表示されます</div>
+            </div>
+
+            <!-- Action Score -->
+            <div class="meter-box">
+              <div class="meter-label-row">
+                <span class="meter-title">🏆 ととのいスコア</span>
+                <strong id="scoreValue" class="meter-num">0<small>点</small></strong>
+              </div>
+              <div class="barometer-track">
+                <div class="barometer-fill score-fill" id="scoreFill" style="width: 0%"></div>
+              </div>
+              <div class="meter-sub" id="scoreBreakdown">習慣 0/70・リズム 0/30</div>
+            </div>
+          </div>
+
+          <p class="score-message" id="scoreMessage">まずは白湯1杯や深呼吸から、無理なく始めましょう。</p>
+
+          <!-- 7-day Trend Chart -->
+          <div class="trend-section">
+            <div class="trend-header">
+              <span class="trend-title">📈 直近7日間の推移</span>
+              <div class="trend-legend">
+                <span><i class="trend-swatch swatch-body"></i>体調</span>
+                <span><i class="trend-swatch swatch-score"></i>採点</span>
+              </div>
+            </div>
+            <div class="trend-chart" id="trendChart">
+              <!-- 7-day bars injected by JS -->
+            </div>
+          </div>
+        </section>
+        </div>
+
+        <!-- Tab Panel 2: Record (Habits + Condition Check-in) -->
+        <div class="sidebar-pane" data-spanel="record" hidden>
+        <!-- Daily Habit Checklist Card -->
+        <section class="panel card habit-card" aria-label="今日の整え習慣チェック">
+          <div class="card-header">
+            <h2>今日の整え習慣チェック</h2>
+            <div class="card-header-right">
+              <button type="button" class="ibs-pill-btn" id="habitIbsPill" title="クリックしてIBSタイプを変更">🩺 便秘型</button>
+              <span class="badge" id="habitProgressBadge">0 / 14</span>
+            </div>
+          </div>
+
+          <!-- Morning Active Routine Relay Strip -->
+          <div class="morning-relay-box" id="morningRelayBox" aria-label="朝の攻めルーティン進捗">
+            <!-- 4-step morning relay injected by JS -->
+          </div>
+
+          <div class="habit-list" id="habitList">
+            <!-- Checkboxes injected by JS -->
+          </div>
+          <label class="habit-optional">
+            <input type="checkbox" id="habitReuteri" />
+            <span>
+              🥄 ロイテリ36時間ヨーグルト（常温・小さじ1〜2を食後に様子見）
+              <small>効能：人由来の乳酸菌で腸内フローラ・バリア機能をサポート（相性に個人差あり・任意）</small>
+            </span>
+          </label>
+        </section>
+
+        <!-- Condition Check-in Card -->
+        <section class="panel card">
+          <div class="card-header">
+            <h2>今日の体調チェック</h2>
+            <div class="card-header-right">
+              <button type="button" class="btn btn-sos btn-xs" id="checkinSosBtn">🆘 つらい時ケア</button>
+              <span class="badge" id="conditionBadge">未記録</span>
+            </div>
+          </div>
+
+          <p class="checkin-benefit-note">💡 <strong>記録の効能</strong>：便通・張り・ストレス・姿勢（猫背/首肩）・食後の眠気（血糖値サイン）・タグを続けることで、自分の「不調の引き金」と「効く習慣」がデータで見える化され、医師への相談もスムーズになります。</p>
+
+          <div class="checkin-group">
+            <label class="checkin-label">今のコンディション</label>
+            <div class="mood-selector" id="moodSelector" role="radiogroup" aria-label="今のコンディション">
+              <button type="button" class="mood-btn" data-value="1" title="つらい">😣<span>つらい</span></button>
+              <button type="button" class="mood-btn" data-value="2" title="やや不調">😕<span>やや不調</span></button>
+              <button type="button" class="mood-btn" data-value="3" title="ふつう">🙂<span>ふつう</span></button>
+              <button type="button" class="mood-btn" data-value="4" title="良好">😊<span>良好</span></button>
+              <button type="button" class="mood-btn" data-value="5" title="絶好調">✨<span>絶好調</span></button>
+            </div>
+          </div>
+
+          <div class="checkin-row">
+            <div class="metric-box">
+              <label for="bloatingLevel">🫧 お腹の張り・ガス</label>
+              <select id="bloatingLevel" class="select-sm full-width">
+                <option value="">未選択</option>
+                <option value="none">なし（ラク）</option>
+                <option value="mild">少し張る</option>
+                <option value="strong">強い・つらい</option>
+              </select>
+            </div>
+            <div class="metric-box">
+              <label for="painLevel">🩹 腹痛・違和感</label>
+              <select id="painLevel" class="select-sm full-width">
+                <option value="">未選択</option>
+                <option value="none">なし</option>
+                <option value="mild">少し痛い・違和感</option>
+                <option value="moderate">つらい・シクシク痛む</option>
+                <option value="strong">強い痛み</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="metric-box">
+            <label for="bowelStatus">🚽 便通（ブリストル便性状スケール目安）</label>
+            <select id="bowelStatus" class="select-sm full-width">
+              <option value="">未選択</option>
+              <option value="none">出ていない（0回）</option>
+              <option value="b1">タイプ1：コロコロ硬い（ウサギのフン状）</option>
+              <option value="b2">タイプ2：硬くボコボコ（ソーセージ状）</option>
+              <option value="b3">タイプ3：表面にひび割れ（やや硬め）</option>
+              <option value="b4">タイプ4：なめらかバナナ状（理想◎）</option>
+              <option value="b5">タイプ5：やわらかい半固形（やや軟便）</option>
+              <option value="b6">タイプ6：泥状・形が崩れる（軟便）</option>
+              <option value="b7">タイプ7：水様（完全な下痢）</option>
+            </select>
+          </div>
+
+          <div class="checkin-row">
+            <div class="metric-box">
+              <label for="stressLevel">🧠 ストレス・緊張度</label>
+              <select id="stressLevel" class="select-sm full-width">
+                <option value="">未選択</option>
+                <option value="low">穏やか・リラックス</option>
+                <option value="mid">ふつう</option>
+                <option value="high">緊張・ストレス高め</option>
+              </select>
+            </div>
+            <div class="metric-box">
+              <label for="sleepQuality">😴 睡眠の満足度</label>
+              <select id="sleepQuality" class="select-sm full-width">
+                <option value="">未選択</option>
+                <option value="5">ぐっすり眠れた</option>
+                <option value="4">まあまあ眠れた</option>
+                <option value="3">ふつう</option>
+                <option value="2">少し浅かった</option>
+                <option value="1">寝不足・つらい</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="checkin-row">
+            <div class="metric-box">
+              <label for="postureLevel">🧍 姿勢・首肩のこり（猫背・スマホ首）</label>
+              <select id="postureLevel" class="select-sm full-width">
+                <option value="">未選択</option>
+                <option value="good">ラク（姿勢よし）</option>
+                <option value="mild">少しこる・猫背気味</option>
+                <option value="strong">つらい（首肩ガチガチ）</option>
+              </select>
+            </div>
+            <div class="metric-box">
+              <label for="sleepyLevel">🌫️ 食後の眠気・ブレインフォグ</label>
+              <select id="sleepyLevel" class="select-sm full-width">
+                <option value="">未選択</option>
+                <option value="none">なし（頭スッキリ）</option>
+                <option value="mild">少し眠い・ぼんやりする</option>
+                <option value="strong">強い眠気・ブレインフォグ</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="metric-box water-metric-box">
+            <div class="water-metric-top">
+              <label for="waterCount">💧 日中の水分補給（コップ・目安6〜8杯）</label>
+              <div class="stepper stepper-compact">
+                <button type="button" class="step-btn" id="waterMinus" aria-label="水分を減らす">−</button>
+                <span id="waterCount" class="step-val">0</span>
+                <button type="button" class="step-btn" id="waterPlus" aria-label="水分を増やす">＋</button>
+              </div>
+            </div>
+            <span class="metric-hint">効能：朝は手軽な常温水・冷水・白湯、日中は温かいほうじ茶・麦茶・ルイボス・ミント・無糖生姜湯で便の水分とMMC・自律神経を保ちます</span>
+          </div>
+
+          <div class="checkin-group">
+            <label class="checkin-label">🏷️ 症状・きっかけタグ（ワンタップ）</label>
+            <div class="tag-selector" id="symptomTagSelector">
+              <!-- Quick tags injected by JS -->
+            </div>
+          </div>
+
+          <div class="checkin-group">
+            <label class="checkin-label" for="dailyMemo">体調・食事メモ（気づき）</label>
+            <textarea id="dailyMemo" class="textarea" rows="2" placeholder="例：朝の電解質ウォーターと味噌汁で調子が良い、食後に少し張った..."></textarea>
+          </div>
+        </section>
+        </div>
+
+        <!-- Tab Panel 3: Analysis (Balance + MMC + Top Habits + Advice) -->
+        <div class="sidebar-pane" data-spanel="analysis" hidden>
+        <!-- Top Effective Habits Insight Card -->
+        <section class="panel card insight-card" aria-label="自分に効く習慣分析">
+          <div class="card-header">
+            <h2>✨ 自分に効く習慣トップ3</h2>
+            <span class="badge" id="insightDaysBadge">直近30日</span>
+          </div>
+          <p class="insight-desc" id="insightDesc">体調バロメーターが高い日に共通して実践していた習慣を自動集計します。</p>
+          <div class="insight-list" id="topHabitsList">
+            <!-- Top habits injected by JS -->
+          </div>
+        </section>
+
+        <!-- Trigger & Bloating Analysis Card -->
+        <section class="panel card insight-card trigger-insight-card" aria-label="不調・張りのトリガー分析">
+          <div class="card-header">
+            <h2>⚠️ 不調・張りのトリガー分析</h2>
+            <span class="badge badge-warn" id="triggerDaysBadge">直近30日</span>
+          </div>
+          <p class="insight-desc" id="triggerDesc">お腹が張った日・体調が低めの日に重なりやすいきっかけタグを自動集計します。</p>
+          <div class="insight-list" id="topTriggersList">
+            <!-- Top triggers injected by JS -->
+          </div>
+        </section>
+
+        <!-- Wellness Balance & Advice Card -->
+        <section class="panel card">
+          <div class="card-header">
+            <h2 id="balanceCardTitle">🌿 今日の整えアドバイス</h2>
+            <span class="subtle-text schedule-only" id="totalPlannedTime">合計 0時間</span>
+          </div>
+
+          <div class="balance-bars schedule-only" id="balanceBars">
+            <!-- Category duration bars injected by JS -->
+          </div>
+
+          <div class="mmc-summary-box schedule-only" id="mmcSummaryBox">
+            <h3 class="mmc-heading">🧹 MMC（食事間隔・腸のお掃除）</h3>
+            <div class="mmc-gaps" id="mmcGaps">
+              <!-- Meal intervals injected by JS -->
+            </div>
+          </div>
+
+          <div class="advice-section">
+            <h3 class="advice-heading schedule-only">🌿 整えアドバイス</h3>
+            <ul class="advice-list" id="adviceList">
+              <!-- Smart wellness advice injected by JS -->
+            </ul>
+          </div>
+        </section>
+
+        <!-- Report Action Card -->
+        <section class="panel card compact-card">
+          <button type="button" class="btn btn-primary btn-sm full-width" id="reportBtn">📋 振り返り・受診用メモを作成</button>
+        </section>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Site Footer: Privacy & Medical Disclaimer -->
+    <footer class="app-footer" aria-label="プライバシーと免責事項">
+      <p>🔒 <strong>プライバシー</strong>：入力された体調・習慣・メモ等の記録はお使いのブラウザ内（localStorage）にのみ保存され、外部サーバーへ送信されることはありません。</p>
+      <p>🩺 <strong>免責事項</strong>：本アプリの内容は日々の生活習慣・セルフケアの参考情報であり、医師の診断・治療に代わるものではありません。強い腹痛・血便・発熱・しびれ・症状の長期化がある場合は医療機関へご相談ください。</p>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Schedule Modal -->
+  <div class="modal-backdrop" id="eventModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+      <div class="modal-header">
+        <h2 id="eventModalTitle">予定を追加</h2>
+        <button type="button" class="icon-btn" id="closeEventModal" aria-label="閉じる">✕</button>
+      </div>
+      <form id="eventForm" class="modal-body">
+        <input type="hidden" id="eventId" />
+
+        <div class="form-group">
+          <label for="eventTitle">タイトル</label>
+          <input type="text" id="eventTitle" class="input" required placeholder="例：朝のストレッチ、ランチ、集中作業..." />
+        </div>
+
+        <div class="form-group">
+          <label for="eventCategory">カテゴリ</label>
+          <select id="eventCategory" class="input">
+            <option value="sleep">🌙 睡眠・休息</option>
+            <option value="meal">🍽️ 食事・水分</option>
+            <option value="exercise">🏃 運動・ストレッチ</option>
+            <option value="focus">💼 仕事・集中</option>
+            <option value="relax">🌿 リラックス・ケア</option>
+            <option value="other">📌 その他</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="eventStart">開始時刻</label>
+            <input type="time" id="eventStart" class="input" required step="300" />
+          </div>
+          <div class="form-group">
+            <label for="eventEnd">終了時刻</label>
+            <input type="time" id="eventEnd" class="input" required step="300" />
+          </div>
+        </div>
+
+        <div class="quick-durations">
+          <span class="quick-label">長さショートカット:</span>
+          <button type="button" class="chip" data-mins="15">15分</button>
+          <button type="button" class="chip" data-mins="30">30分</button>
+          <button type="button" class="chip" data-mins="60">1時間</button>
+          <button type="button" class="chip" data-mins="90">1.5時間</button>
+          <button type="button" class="chip" data-mins="120">2時間</button>
+        </div>
+
+        <div class="form-group">
+          <label for="eventNote">メモ・意識すること（任意）</label>
+          <textarea id="eventNote" class="textarea" rows="2" placeholder="例：スマホを見ずにゆっくり食べる、深呼吸を3回する"></textarea>
+        </div>
+
+        <div class="form-check">
+          <label class="checkbox-label">
+            <input type="checkbox" id="eventDone" />
+            <span>完了済みにする</span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-ghost" id="deleteEventBtn" hidden>削除</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-ghost" id="cancelEventBtn">キャンセル</button>
+          <button type="submit" class="btn btn-primary">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Template Manager Modal -->
+  <div class="modal-backdrop" id="templateModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="templateModalTitle">
+      <div class="modal-header">
+        <h2 id="templateModalTitle">✨ スケジュール・テンプレート管理</h2>
+        <button type="button" class="icon-btn" id="closeTemplateModal" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tpl-create-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="createTplFromDayBtn">💾 今の1日からテンプレート作成</button>
+          <button type="button" class="btn btn-soft btn-sm" id="createTplNewBtn">＋ ゼロから新規作成</button>
+        </div>
+
+        <div class="tpl-section">
+          <div class="tpl-section-header">
+            <h3>⭐ マイテンプレート</h3>
+            <span class="subtle-text" id="customTplCount">0件</span>
+          </div>
+          <div class="template-list" id="customTemplateList">
+            <!-- Custom templates injected by JS -->
+          </div>
+        </div>
+
+        <div class="tpl-section">
+          <div class="tpl-section-header">
+            <h3>✨ 公式プリセット</h3>
+            <span class="subtle-text">複製して自由にアレンジできます</span>
+          </div>
+          <div class="template-list" id="presetTemplateList">
+            <!-- Preset templates injected by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Template Editor Modal -->
+  <div class="modal-backdrop" id="templateEditorModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="templateEditorTitle">
+      <div class="modal-header">
+        <h2 id="templateEditorTitle">📝 テンプレートを作成</h2>
+        <button type="button" class="icon-btn" id="closeTplEditorModal" aria-label="閉じる">✕</button>
+      </div>
+      <form id="templateEditorForm" class="modal-body">
+        <input type="hidden" id="tplEditId" />
+
+        <div class="form-group">
+          <label for="tplEditName">テンプレート名</label>
+          <input type="text" id="tplEditName" class="input" required placeholder="例：在宅ワーク＋腸ケア、体調が重い日の省エネプラン..." />
+        </div>
+
+        <div class="form-group">
+          <label>アイコン</label>
+          <div class="icon-picker" id="tplIconPicker">
+            <!-- Icon buttons injected by JS -->
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tplEditDesc">ひとこと説明（任意）</label>
+          <input type="text" id="tplEditDesc" class="input" placeholder="例：朝イチ電解質ウォーター＋4時間おきのMMC重視" />
+        </div>
+
+        <div class="mmc-summary-box">
+          <h3 class="mmc-heading">🧹 MMC食事間隔プレビュー</h3>
+          <div class="mmc-gaps" id="tplMmcPreview">
+            <span class="subtle-text">食事カテゴリの予定を2件以上入れると自動で間隔を表示します</span>
+          </div>
+        </div>
+
+        <div class="tpl-editor-rows-header">
+          <label class="checkin-label">スケジュール内容（<span id="tplRowCount">0</span>件）</label>
+          <div class="tpl-editor-row-tools">
+            <button type="button" class="btn btn-ghost btn-xs" id="tplSortRowsBtn">⏰ 時刻順に整列</button>
+            <button type="button" class="btn btn-soft btn-xs" id="tplAddRowBtn">＋ 予定行を追加</button>
+          </div>
+        </div>
+
+        <div class="tpl-items-list" id="tplItemsList">
+          <!-- Editable schedule rows injected by JS -->
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelTplEditorBtn">キャンセル</button>
+          <div class="spacer"></div>
+          <button type="submit" class="btn btn-primary">テンプレートを保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Care Tools Modal (Breathing + Tibetan Rites + Morning Toilet Timer) -->
+  <div class="modal-backdrop" id="toolsModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="toolsModalTitle">
+      <div class="modal-header">
+        <h2 id="toolsModalTitle">🧰 毎日のケアツール</h2>
+        <button type="button" class="icon-btn" id="closeToolsModal" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body guide-body">
+        <div class="guide-tabs" role="tablist">
+          <button type="button" class="chip active" data-ttab="breathe">🫧 深呼吸タイマー</button>
+          <button type="button" class="chip" data-ttab="posture">🧍 姿勢リセット体操</button>
+          <button type="button" class="chip" data-ttab="workout">💪 自律神経筋トレ</button>
+          <button type="button" class="chip" data-ttab="tibet">🧘 チベット体操</button>
+          <button type="button" class="chip" data-ttab="toilet">🚽 朝のトイレ5分</button>
+        </div>
+
+        <!-- Tool Tab 1: Breathing Timer -->
+        <div class="guide-panel breathe-body" data-tpanel="breathe">
+          <div class="breathe-mode-tabs">
+            <button type="button" class="chip active" data-bmode="478">リラックス (4-7-8)</button>
+            <button type="button" class="chip" data-bmode="444">整える (4-4-4)</button>
+          </div>
+          <div class="breathe-visual">
+            <div class="breathe-circle" id="breatheCircle">
+              <span id="breathePhase">準備</span>
+              <strong id="breatheCount">−</strong>
+            </div>
+          </div>
+          <p class="breathe-tip" id="breatheTip">肩の力を抜いて、スタートを押してください。</p>
+          <div class="breathe-actions">
+            <button type="button" class="btn btn-primary" id="breatheStartBtn">スタート</button>
+            <button type="button" class="btn btn-ghost" id="breatheStopBtn" hidden>ストップ</button>
+          </div>
+        </div>
+
+        <!-- Tool Tab 1b: Posture & Autonomic Reset Exercises -->
+        <div class="guide-panel" data-tpanel="posture" hidden>
+          <p class="guide-note"><strong>ねらい</strong>：猫背でつぶれた胸・横隔膜・首・お腹を1〜2分でリセットし、深い呼吸と副交感神経（リラックス）を取り戻します。できた項目をタップしてチェックしましょう。</p>
+
+          <div class="tibet-toolbar">
+            <span class="quick-label" id="postureProgressText">姿勢リセット進捗：0 / 5</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-soft btn-xs" id="openAutonomicGuideFromToolBtn">📖 仕組み・食べ物ガイド</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="postureResetBtn">リセット</button>
+            </div>
+          </div>
+
+          <div class="tool-include-box">
+            <span class="tool-include-label">実施する体操（チェックを外すとタイマーから省けます）</span>
+            <div class="tool-include-checks" id="postureIncludeChecks">
+              <!-- Include checkboxes injected by JS -->
+            </div>
+            <div class="tool-config-row">
+              <label class="tool-cfg-item">
+                <span>1種目</span>
+                <input type="number" id="postureSecsInput" class="tool-num-input" min="10" max="180" step="5" value="30" />
+                <span>秒</span>
+              </label>
+              <label class="tool-cfg-item">
+                <span>セット数</span>
+                <input type="number" id="postureSetsInput" class="tool-num-input" min="1" max="5" step="1" value="1" />
+                <span>回</span>
+              </label>
+              <label class="tool-cfg-item">
+                <span>休憩</span>
+                <input type="number" id="postureRestInput" class="tool-num-input" min="0" max="30" step="1" value="3" />
+                <span>秒</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="toilet-timer-box tool-guide-timer" id="postureTimerBox">
+            <div class="toilet-timer-top">
+              <div>
+                <h3 class="toilet-timer-title" id="postureTimerTitle">⏱️ 姿勢リセット自動ガイド（全5種・約2分40秒）</h3>
+                <p class="toilet-timer-sub" id="postureTimerMsg">スタートを押すと、①胸開きから⑤首の付け根ほぐしまで順番にチャイムで案内します。</p>
+              </div>
+              <div class="toilet-timer-display" id="postureTimerDisplay">00:30</div>
+            </div>
+            <div class="barometer-track">
+              <div class="barometer-fill" id="postureTimerBar" style="width: 100%"></div>
+            </div>
+            <div class="toilet-timer-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="postureTimerStartBtn">▶ スタート</button>
+              <button type="button" class="btn btn-soft btn-sm" id="postureTimerNextBtn">次の体操へ ⏭</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="postureTimerResetBtn">リセット</button>
+            </div>
+          </div>
+
+          <div class="posture-step-list" id="postureStepList">
+            <!-- Interactive 4-step posture exercises injected by JS -->
+          </div>
+
+          <div class="tibet-done-bar">
+            <button type="button" class="btn btn-soft btn-sm full-width" id="postureMarkHabitBtn">✅ 今日の習慣「猫背・ストレートネックリセット」を完了にする</button>
+          </div>
+        </div>
+
+        <!-- Tool Tab 1c: Autonomic Nervous System Strength & Mobility Workout -->
+        <div class="guide-panel" data-tpanel="workout" hidden>
+          <p class="guide-note"><strong>ねらい</strong>：息を止めずに大きな筋肉・体幹・ふくらはぎ・肩甲骨を動かすことで、血流・セロトニン活性・血糖値安定・自律神経の切り替えを促します（食直後や就寝直前は避け、無理のない範囲で）。</p>
+
+          <div class="tibet-toolbar">
+            <span class="quick-label" id="workoutProgressText">自律神経筋トレ進捗：0 / 10</span>
+            <button type="button" class="btn btn-ghost btn-xs" id="workoutResetBtn">リセット</button>
+          </div>
+
+          <div class="tool-include-box">
+            <span class="tool-include-label">実施する種目（チェックを外すとタイマーから省けます）</span>
+            <div class="tool-include-checks" id="workoutIncludeChecks">
+              <!-- Include checkboxes injected by JS -->
+            </div>
+            <div class="tool-config-row">
+              <label class="tool-cfg-item">
+                <span>1種目</span>
+                <input type="number" id="workoutSecsInput" class="tool-num-input" min="10" max="180" step="5" value="30" />
+                <span>秒</span>
+              </label>
+              <label class="tool-cfg-item">
+                <span>セット数</span>
+                <input type="number" id="workoutSetsInput" class="tool-num-input" min="1" max="5" step="1" value="1" />
+                <span>回</span>
+              </label>
+              <label class="tool-cfg-item">
+                <span>休憩</span>
+                <input type="number" id="workoutRestInput" class="tool-num-input" min="0" max="30" step="1" value="10" />
+                <span>秒</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="toilet-timer-box tool-guide-timer" id="workoutTimerBox">
+            <div class="toilet-timer-top">
+              <div>
+                <h3 class="toilet-timer-title" id="workoutTimerTitle">⏱️ 自律神経筋トレ 自動ガイド（全10種）</h3>
+                <p class="toilet-timer-sub" id="workoutTimerMsg">スタートを押すと、選択した種目を呼吸のコツ付きで順番に案内します。</p>
+              </div>
+              <div class="toilet-timer-display" id="workoutTimerDisplay">00:30</div>
+            </div>
+            <div class="barometer-track">
+              <div class="barometer-fill" id="workoutTimerBar" style="width: 100%"></div>
+            </div>
+            <div class="toilet-timer-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="workoutTimerStartBtn">▶ スタート</button>
+              <button type="button" class="btn btn-soft btn-sm" id="workoutTimerNextBtn">次の種目へ ⏭</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="workoutTimerResetBtn">リセット</button>
+            </div>
+          </div>
+
+          <div class="posture-step-list" id="workoutStepList">
+            <!-- Interactive 7-step workout exercises injected by JS -->
+          </div>
+
+          <div class="tibet-done-bar">
+            <button type="button" class="btn btn-soft btn-sm full-width" id="workoutMarkHabitBtn">✅ 今日の習慣「自律神経に効く筋トレ」を完了にする</button>
+          </div>
+        </div>
+
+        <!-- Tool Tab 2: Tibetan Rites Counter -->
+        <div class="guide-panel" data-tpanel="tibet" hidden>
+          <p class="guide-note"><strong>タイミング</strong>：朝イチの電解質ウォーターの後、朝食前（空腹時）がおすすめ。最初は<strong>各3〜5回</strong>から無理なく始めましょう。</p>
+
+          <div class="tibet-toolbar">
+            <div class="tibet-target-group">
+              <span class="quick-label">目標回数:</span>
+              <button type="button" class="chip active" data-ttarget="3">3回</button>
+              <button type="button" class="chip" data-ttarget="5">5回</button>
+              <button type="button" class="chip" data-ttarget="7">7回</button>
+              <button type="button" class="chip" data-ttarget="10">10回</button>
+              <button type="button" class="chip" data-ttarget="21">21回</button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-xs" id="tibetResetBtn">リセット</button>
+          </div>
+
+          <div class="tool-include-box">
+            <span class="tool-include-label">実施する儀式（チェックを外すと省けます・めまい時は第1を外せます）</span>
+            <div class="tool-include-checks" id="tibetIncludeChecks">
+              <!-- Include checkboxes injected by JS -->
+            </div>
+            <div class="tool-config-row">
+              <label class="tool-cfg-item">
+                <span>回数</span>
+                <input type="number" id="tibetTargetInput" class="tool-num-input" min="1" max="21" step="1" value="3" />
+                <span>回</span>
+              </label>
+              <label class="tool-cfg-item">
+                <span>吸う/吐く各</span>
+                <input type="number" id="tibetPaceInput" class="tool-num-input" min="2" max="10" step="1" value="4" />
+                <span>秒</span>
+              </label>
+              <label class="tool-cfg-item">
+                <span>回転</span>
+                <input type="number" id="tibetSpinInput" class="tool-num-input" min="2" max="8" step="1" value="3" />
+                <span>秒</span>
+              </label>
+              <label class="tool-cfg-item">
+                <span>儀式間休憩</span>
+                <input type="number" id="tibetRestInput" class="tool-num-input" min="0" max="30" step="1" value="5" />
+                <span>秒</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="toilet-timer-box tool-guide-timer" id="tibetTimerBox">
+            <div class="toilet-timer-top">
+              <div>
+                <h3 class="toilet-timer-title" id="tibetTimerTitle">⏱️ チベット体操リズムタイマー（第1〜第5の儀式）</h3>
+                <p class="toilet-timer-sub" id="tibetTimerMsg">選んだ目標回数に合わせて「吸う・吐く」のペースを自動カウントします（第1はスキップ可）。</p>
+              </div>
+              <div class="toilet-timer-display" id="tibetTimerDisplay">00:03</div>
+            </div>
+            <div class="barometer-track">
+              <div class="barometer-fill" id="tibetTimerBar" style="width: 100%"></div>
+            </div>
+            <div class="toilet-timer-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="tibetTimerStartBtn">▶ スタート</button>
+              <button type="button" class="btn btn-soft btn-sm" id="tibetTimerSkipBtn">この儀式をスキップ ⏭</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="tibetTimerResetBtn">タイマーリセット</button>
+            </div>
+          </div>
+
+          <div class="tibet-counter-grid" id="tibetCounterGrid">
+            <!-- Interactive 5-rite counters injected by JS -->
+          </div>
+
+          <div class="tibet-done-bar">
+            <button type="button" class="btn btn-soft btn-sm full-width" id="tibetMarkHabitBtn">✅ 今日の習慣「チベット体操」を完了にする</button>
+          </div>
+
+          <div class="guide-card">
+            <h3>第1の儀式（右回りの回転）</h3>
+            <p>肩幅に立ち両腕を真横に広げて、時計回りにゆっくり回転。目の前の1点を見つめるとめまい防止に。フラつく日は省略してOKです。</p>
+          </div>
+          <div class="guide-card">
+            <h3>第2の儀式（仰向けで頭と脚を上げる）</h3>
+            <p>仰向けで息を吸いながら頭と両脚を90度まで上げ、吐きながらゆっくり下ろす。腰がつらい場合は両膝を軽く曲げて行ってください。</p>
+          </div>
+          <div class="guide-card">
+            <h3>第3の儀式（膝立ちで上体を反らす）</h3>
+            <p>膝立ちで足先を立て、両手を太もも裏に添えて息を吸いながら胸を斜め上に開く。吐きながら戻してあごを引く。膝が痛い場合はタオルを敷きます。</p>
+          </div>
+          <div class="guide-card">
+            <h3>第4の儀式（テーブルのポーズ）</h3>
+            <p>足を伸ばして座り両手を腰の横に。息を吸いながらお尻を持ち上げて体が床と水平になるようにし、吐きながら元の座位へ戻します。</p>
+          </div>
+          <div class="guide-card">
+            <h3>第5の儀式（上向き犬 ⇔ 下向き犬）</h3>
+            <p>うつ伏せから腕で上体を起こすポーズと、お尻を高く上げて逆V字になるポーズを呼吸に合わせてゆっくり往復します。お腹の伸びを感じながら無理なく行います。</p>
+          </div>
+        </div>
+
+        <!-- Tool Tab 3: Morning Toilet 5-min Timer -->
+        <div class="guide-panel" data-tpanel="toilet" hidden>
+          <div class="toilet-timer-box">
+            <div class="toilet-timer-top">
+              <div>
+                <h3 class="toilet-timer-title">⏱️ 朝のトイレ5分タイマー</h3>
+                <p class="toilet-timer-sub" id="toiletTimerMsg">便座は5分以内を目安に、リラックスして深く息を吐きましょう。</p>
+              </div>
+              <div class="toilet-timer-display" id="toiletTimerDisplay">05:00</div>
+            </div>
+            <div class="barometer-track">
+              <div class="barometer-fill" id="toiletTimerBar" style="width: 100%"></div>
+            </div>
+            <div class="toilet-timer-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="toiletStartBtn">スタート</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="toiletResetBtn">リセット</button>
+              <div class="spacer"></div>
+              <button type="button" class="btn btn-soft btn-sm" id="toiletMarkHabitBtn">✅ 今日の習慣を完了</button>
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <h3>🚽 朝の排便リズムを整える4つのコツ</h3>
+            <ul>
+              <li><strong>食後15〜30分以内に座る</strong>：朝食で起きる「胃結腸反射」を活かし、出なくてもまず座る習慣を。</li>
+              <li><strong>便座は5分以内にとどめる</strong>：強くいきみ続けると骨盤底が緊張します。出なければ切り上げてOK。</li>
+              <li><strong>前かがみ＋足台（考える人ポーズ）</strong>：膝がおへそより少し高くなるよう足台に足を乗せ、肘を太ももに置くと直腸がまっすぐになります。</li>
+              <li><strong>スマホを見ずに長く息を吐く</strong>：「ふーっ」と息を吐いてお腹の力を抜くと、肛門周りの筋肉がゆるみやすくなります。</li>
+            </ul>
+          </div>
+          <p class="guide-disclaimer">※ 本ガイドはセルフケアの参考情報です。強い腹痛・血便・体重減少・夜間の痛みなどが続く場合は、消化器内科へご相談ください。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Data Management Modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">⚙️ 設定・データ管理</h2>
+        <button type="button" class="icon-btn" id="closeSettingsModal" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="settings-section">
+          <div class="settings-row">
+            <div>
+              <h3>🎛️ 表示モード</h3>
+              <p class="settings-desc" id="appModeHint">現在：シンプルモード（習慣・体調チェックを中心に、毎日ラクに続けられる構成です）</p>
+            </div>
+            <select id="appModeSelect" class="select-sm" aria-label="表示モードを選択">
+              <option value="simple">🌿 シンプルモード（おすすめ）</option>
+              <option value="schedule">🗓️ スケジュールモード（詳細）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-row">
+            <div>
+              <h3>🩺 ケアの方向性（IBSタイプ）</h3>
+              <p class="settings-desc" id="ibsTypeHint">タイプに合わせて、おすすめ習慣・アドバイス・受診メモを最適化します。</p>
+            </div>
+            <select id="ibsTypeSelect" class="select-sm" aria-label="IBSタイプを選択">
+              <option value="ibs_c">便秘型（IBS-C）</option>
+              <option value="ibs_d">下痢型（IBS-D）</option>
+              <option value="ibs_m">混合型（IBS-M）</option>
+              <option value="gas">ガス・張り重視</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-soft btn-xs" id="openIbsGuideBtn">🔍 4タイプの特徴・SIBO/LIBOとの関係を見る</button>
+        </div>
+
+        <div class="settings-section schedule-only">
+          <div class="settings-row">
+            <div>
+              <h3>🔔 やさしいリマインダー通知</h3>
+              <p class="settings-desc">予定の開始時刻・食後90分のMMCお掃除開始をチャイムと通知でお知らせ</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="notifyToggleBtn">🔕 OFF</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-row">
+            <div>
+              <h3>🎨 表示テーマ</h3>
+              <p class="settings-desc">目にやさしいライトモード／ダークモードを切り替え</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="themeToggleBtn">🌙 ダーク</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>💾 データ管理</h3>
+          <p class="settings-desc">記録はすべてお使いのブラウザ内に保存されます。定期的なバックアップがおすすめです。</p>
+          <div class="data-tools">
+            <button type="button" class="btn btn-soft btn-sm" id="exportBtn">📥 バックアップ保存</button>
+            <label class="btn btn-ghost btn-sm file-label">
+              📤 バックアップ復元
+              <input type="file" id="importInput" accept="application/json" hidden />
+            </label>
+            <button type="button" class="btn btn-danger-ghost btn-sm schedule-only" id="clearDayBtn">🗑️ 表示中の日の予定をクリア</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guide Modal (Knowledge & Reference) -->
+  <div class="modal-backdrop" id="guideModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+      <div class="modal-header">
+        <h2 id="guideModalTitle">📖 腸・自律神経・姿勢ケアガイド</h2>
+        <button type="button" class="icon-btn" id="closeGuideModal" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body guide-body">
+        <div class="guide-tabs" role="tablist">
+          <button type="button" class="chip active" data-gtab="ibstype">🩺 IBSタイプ・SIBO/LIBO</button>
+          <button type="button" class="chip" data-gtab="autonomic">🧠 自律神経・姿勢・血糖値</button>
+          <button type="button" class="chip" data-gtab="schoolgas">🏫 学校・ガス漏れ対策</button>
+          <button type="button" class="chip" data-gtab="fodmap">🥗 FODMAP食材検索</button>
+          <button type="button" class="chip" data-gtab="recipes">🥣 レシピ・飲み物</button>
+          <button type="button" class="chip" data-gtab="mmc">🧹 MMC（腸のお掃除）</button>
+        </div>
+
+        <!-- Tab 0: IBS Types, Self-Check & SIBO/LIBO/IMO -->
+        <div class="guide-panel" data-gpanel="ibstype">
+          <div class="ibs-record-trend-box" id="ibsRecordTrendBox">
+            <!-- Auto-analyzed trend from 30-day log injected by JS -->
+          </div>
+
+          <div class="guide-card">
+            <h3>🪞 かんたんセルフチェック（当てはまるサインをタップ）</h3>
+            <p class="ibs-sub-note">自分の傾向を自覚するための目安です。複数選んでみてください。</p>
+            <div class="ibs-check-grid" id="ibsSelfCheckList">
+              <!-- Self-check chips injected by JS -->
+            </div>
+            <div class="ibs-check-result" id="ibsSelfCheckResult" hidden>
+              <!-- Diagnosis result & quick apply button injected by JS -->
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <h3>📚 4タイプの特徴と対策（詳しく見比べる）</h3>
+            <div class="ibs-detail-tabs" id="ibsDetailTabs" role="tablist">
+              <button type="button" class="chip active" data-ibsdetail="ibs_c">便秘型（IBS-C）</button>
+              <button type="button" class="chip" data-ibsdetail="ibs_d">下痢型（IBS-D）</button>
+              <button type="button" class="chip" data-ibsdetail="ibs_m">混合型（IBS-M）</button>
+              <button type="button" class="chip" data-ibsdetail="gas">ガス・張り重視</button>
+            </div>
+            <div class="ibs-detail-content" id="ibsDetailContent">
+              <!-- Selected IBS type detail injected by JS -->
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <h3>🔬 小腸（SIBO）と大腸（LIBO／IMO）の関係性・最新知見</h3>
+            <p class="ibs-sub-note">IBSは「単なるストレス・気のせい」ではなく、腸内マイクロバイオーム（細菌・古細菌）や脳腸相関の乱れが関わる医学的な病態（Rome Ⅳ基準で分類）です。</p>
+            <div class="sibo-compare-grid">
+              <div class="sibo-box sibo-small">
+                <h4>小腸側：SIBO（小腸内細菌異常増殖症）</h4>
+                <ul>
+                  <li><strong>特徴</strong>：本来は胃酸とMMCで菌が少なく保たれる小腸に細菌が増え、食べ物を早く発酵させてしまう状態（主に水素・硫化水素ガス優位で、<strong>下痢型・食後の強い張り</strong>と関連しやすい）。</li>
+                  <li><strong>自覚サイン</strong>：<strong>食後すぐ〜2時間以内</strong>にパンパンに張る・ガスが出る。ヨーグルトや食物繊維・オリゴ糖で<strong>逆に悪化しやすい</strong>。</li>
+                  <li><strong>ケアの軸</strong>：<strong>MMC（食間4〜5時間・夜間12時間空腹）</strong>で小腸を掃除 ＋ <strong>低FODMAP</strong>で菌のエサを一時的に減らす。</li>
+                </ul>
+              </div>
+              <div class="sibo-box sibo-large">
+                <h4>大腸側：LIBO（大腸内細菌異常増殖）／ディスバイオーシス</h4>
+                <ul>
+                  <li><strong>特徴</strong>：菌が多く棲む大腸で、ガス産生菌や悪玉菌の偏り・腸内フローラの乱れ（ディスバイオーシス）や、大腸の蠕動異常・知覚過敏が起きている状態。</li>
+                  <li><strong>自覚サイン</strong>：食後すぐより<strong>半日〜翌日</strong>の便通異常（硬い・ゆるい・残便感）、<strong>ストレス・緊張・冷え</strong>に連動した腹痛や便意。</li>
+                  <li><strong>ケアの軸</strong>：<strong>朝の排便リズム（前かがみ＋足台）</strong>、温かい水分と良質な油、<strong>自律神経ケア（深呼吸・入浴・睡眠）</strong>。</li>
+                </ul>
+              </div>
+              <div class="sibo-box sibo-imo">
+                <h4>小腸〜大腸にまたがる：IMO（腸内メタン産生菌過剰増殖）</h4>
+                <ul>
+                  <li><strong>特徴</strong>：以前は「メタン優位SIBO」と呼ばれましたが、原因は細菌ではなく<strong>古細菌（アーキア）</strong>であり、<strong>小腸だけでなく大腸でも増える</strong>ため現在はIMOとして区別されます。</li>
+                  <li><strong>自覚サイン</strong>：古細菌が作る<strong>メタンガスが腸の蠕動運動にブレーキをかける</strong>ため、<strong>頑固な便秘（IBS-C）＋重度のお腹の張り</strong>を併発しやすいのが特徴です。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="sibo-loop-box">
+              <strong>🔄 なぜ「小腸ケア」と「大腸ケア」の両方が必要？</strong>
+              <p>大腸で便秘が続く（出口が詰まる） → 腸全体の流れが滞り小腸のMMCも低下 → 小腸でSIBO/IMOが悪化してガスが増える → メタンガスがさらに大腸の動きを止める…という<strong>悪循環ループ</strong>が起きやすいためです。このアプリでは、<strong>MMC・低FODMAP（小腸）</strong>と<strong>電解質ウォーター・味噌汁＋オリーブオイル・トイレ習慣・チベット体操・深呼吸（大腸・自律神経）</strong>を1日のリズムでセットにしています。</p>
+            </div>
+          </div>
+
+          <p class="guide-disclaimer">※ セルフチェックは生活改善のための目安であり、医療診断ではありません。IBSの診断には大腸炎などの器質的疾患を除外することが大前提です。血便・発熱・意図しない体重減少・夜間に痛みで目が覚める・症状が続く場合は、早めに消化器内科（必要に応じて呼気試験等の相談）を受診してください。</p>
+        </div>
+
+        <!-- Tab 1a: Autonomic Nervous System, Foods, Blood Sugar, Snacks & Posture -->
+        <div class="guide-panel" data-gpanel="autonomic" hidden>
+          <div class="ibs-record-trend-box">
+            <strong>🧠 自律神経は「食べ物・血糖値・行動・姿勢」の4つで整います</strong><br>
+            胃腸の動きやMMC（腸のお掃除）は<strong>副交感神経（回復モード）</strong>が優位なときに活発になります。気になるテーマを選んで確認しましょう。
+          </div>
+
+          <!-- Sub-tabs inside Autonomic Guide for zero-scroll scannability -->
+          <div class="autonomic-subtabs" role="tablist" aria-label="自律神経・姿勢・血糖値カテゴリ">
+            <button type="button" class="chip active" data-asub="food">🍽️ 食べ物・行動</button>
+            <button type="button" class="chip" data-asub="glucose">📈 血糖値・おやつ・ブレインフォグ</button>
+            <button type="button" class="chip" data-asub="posture">🧍 姿勢・猫背・スマホ首</button>
+            <button type="button" class="chip" data-asub="exercise">🤸 改善体操・実践</button>
+          </div>
+
+          <!-- Sub-panel 1: Autonomic Foods & Daily Actions -->
+          <div class="autonomic-subpanel" data-asubpanel="food">
+            <div class="fodmap-grid">
+              <div class="guide-card fodmap-good">
+                <h3>🍽️ 自律神経を整える食べ物（低FODMAP中心）</h3>
+                <ul>
+                  <li><strong>トリプトファン（心の安定＆睡眠の材料）</strong>：卵、鶏むね肉、鮭・サバ、木綿豆腐、青めバナナ。<strong>朝に「タンパク質＋白米」</strong>でとると夜のメラトニン生成につながります。</li>
+                  <li><strong>マグネシウム（神経の興奮を鎮める）</strong>：わかめ・あおさ、ほうれん草、にがり1〜2滴（下痢型除く）、素焼きアーモンド・くるみ（10粒まで）。</li>
+                  <li><strong>EPA/DHA・ビタミンB群・GABA</strong>：青魚（鮭・サバ・イワシ）、豚ヒレ・赤身肉、味噌などの発酵調味料、トマト・かぼちゃ。</li>
+                  <li><strong>温かいリラックス飲料</strong>：白湯、ほうじ茶、麦茶、ペパーミントティー、ルイボスティー、カモミールティー（薄め・少量）。</li>
+                </ul>
+              </div>
+              <div class="guide-card fodmap-avoid">
+                <h3>⚠️ 自律神経を乱しやすい食品・飲み方</h3>
+                <ul>
+                  <li><strong>空腹時の強いカフェイン</strong>：コーヒー・エナジードリンク・濃い緑茶は交感神経を刺激し、動悸・不安・腸のけいれんを招きやすいです。</li>
+                  <li><strong>冷たい飲み物・過度な刺激物</strong>：内臓を冷やして血管を収縮させ、交感神経優位と腸の過敏さを強めます。</li>
+                  <li><strong>糖質だけの単品食い・朝食抜き</strong>：血糖値の乱高下（スパイク）が交感神経を揺さぶり、だるさ・イライラにつながります。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>🌿 1日の自律神経リズム行動（朝・昼・夜）</h3>
+              <div class="sibo-compare-grid">
+                <div class="sibo-box sibo-small">
+                  <h4>🌅 朝：やさしく活動スイッチ</h4>
+                  <ul>
+                    <li>起床15分以内に<strong>朝日を浴びる</strong>（体内時計リセット）</li>
+                    <li>温かい白湯で内臓を起こす</li>
+                    <li>朝食を<strong>よく噛んで食べる</strong>（セロトニン活性）</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-large">
+                  <h4>☀️ 昼：緊張をため込まない</h4>
+                  <ul>
+                    <li>1時間に1回立ち上がり、胸を開く</li>
+                    <li><strong>上下の歯を離し</strong>、肩をストンと落とす</li>
+                    <li>吸うより<strong>吐く息を長く</strong>（4秒吸う→7〜8秒吐く）</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-imo">
+                  <h4>🌙 夜：副交感神経へ切り替え</h4>
+                  <ul>
+                    <li>就寝90分前に<strong>ぬるめ入浴（38〜40℃・10〜15分）</strong></li>
+                    <li>寝る1時間前からスマホの強い光を控えめに</li>
+                    <li>首の付け根・お腹を温めて深く眠る</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="sibo-loop-box" style="margin-top:8px;">
+                <strong>🕊️ 質の高い「プライベートタイム」のコツ（1日15〜30分から）</strong>
+                <p>SNSの比較や通知チェックは休んだつもりでも交感神経がONのままになりがちです。<strong>好きな音楽・読書・趣味・温かいお茶でぼーっとする</strong>など、「誰にも評価されない自分だけの時間」を罪悪感なく持つことが、脳と腸（腸脳相関）の緊張をほどく一番のリセットになります。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 2: Blood Sugar & Holistic Snacking -->
+          <div class="autonomic-subpanel" data-asubpanel="glucose" hidden>
+            <div class="guide-card">
+              <h3>📈 血糖値スパイク対策（食後の眠気・だるさ・イライラ予防）</h3>
+              <p class="ibs-sub-note">空腹時に糖質を一気にとると血糖値が急上昇→急降下し、交感神経が過剰に反応して<strong>食後の強い眠気・だるさ・不安感・動悸</strong>が起きます。低FODMAP・MMCの習慣はそのまま血糖値の安定にも直結します。</p>
+              <div class="fodmap-grid" style="margin-top:8px;">
+                <div class="guide-card fodmap-good">
+                  <h4>◎ お腹にやさしい血糖値安定5ルール</h4>
+                  <ul>
+                    <li><strong>① 食べる順番（汁・タンパク質→白米）</strong>：温かい味噌汁（海藻・野菜）や卵・魚・肉を数口食べてから主食へ。</li>
+                    <li><strong>② 糖質の単品食いを避ける</strong>：おにぎり・麺だけにせず、卵・味噌汁・オリーブオイル等のタンパク質と良質な脂を添える。</li>
+                    <li><strong>③ 食後10〜15分以内に5〜10分歩く</strong>：筋肉が血中の糖を消費し、眠気予防とガス抜きの<strong>一石二鳥</strong>に。</li>
+                    <li><strong>④ 朝食を抜かない（セカンドミール効果）</strong>：朝を抜くと昼食後の血糖値が跳ね上がりやすくなります。</li>
+                    <li><strong>⑤ よく噛む＋お酢・海藻をちょい足し</strong>：ゆっくり噛むだけで食後血糖の急上昇と呑気症を同時に防げます。</li>
+                  </ul>
+                </div>
+                <div class="guide-card fodmap-avoid">
+                  <h4>⚠️ 血糖値が乱高下しやすいNG習慣</h4>
+                  <ul>
+                    <li><strong>空腹時の甘い飲み物・菓子パン</strong>：清涼飲料水・甘いラテの単品は血糖値スパイク＋MMC停止の原因に。</li>
+                    <li><strong>早食い・ドカ食い</strong>：インスリンが追いつかず、空気の飲み込み（張り）も同時に悪化します。</li>
+                    <li><strong>ダラダラ間食</strong>：血糖値が下がりきらず、自律神経も小腸のお掃除（MMC）も休めません。</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>🍪 すべてを考慮した「おやつ・間食」の上手な食べ方</h3>
+              <p class="ibs-sub-note"><strong>MMC（腸掃除）・低FODMAP・血糖値・自律神経・姿勢</strong>のすべてを崩さずに楽しむためのシーン別ガイドです。</p>
+
+              <div class="snack-scene-grid">
+                <div class="snack-scene-card">
+                  <span class="snack-scene-badge is-best">ベスト</span>
+                  <h4>🍽️ 昼食・朝食の「直後」に少量</h4>
+                  <p>食間（空腹時）ではなく食後のデザートにすれば、<strong>MMCを止めず血糖値の急上昇も防げます</strong>。</p>
+                  <div class="snack-examples">例：ダークチョコ(70%以上)1〜2かけ、青めバナナ半分、キウイ・みかん少量、小さなお煎餅・和菓子</div>
+                </div>
+                <div class="snack-scene-card">
+                  <span class="snack-scene-badge is-sub">補食</span>
+                  <h4>⏰ 6時間以上あく・運動前の空腹時</h4>
+                  <p>我慢がつらい時は甘い菓子ではなく、<strong>低FODMAPなタンパク質・良質な脂を少量</strong>選び、次の食事まで間隔を空けます。</p>
+                  <div class="snack-examples">例：ゆで卵、素焼きアーモンド・くるみ(5〜10粒)、硬質チーズ少量、運動前なら塩おにぎり小</div>
+                </div>
+                <div class="snack-scene-card">
+                  <span class="snack-scene-badge is-avoid">避けたい</span>
+                  <h4>🌙 就寝3時間前以降・人工甘味料菓子</h4>
+                  <p>夜食は夜間MMCと睡眠の質を下げ、ガム・のど飴・ゼロカロリー菓子は人工甘味料＋空気飲み込みで<strong>強い張り・ガス</strong>を招きます。</p>
+                  <div class="snack-examples">NG例：ガム・のど飴、空腹時の菓子パン・スナック、冷たい甘い飲料</div>
+                </div>
+              </div>
+
+              <div class="sibo-loop-box" style="margin-top:8px;">
+                <strong>🍵 おやつタイムの2つのコツ</strong>
+                <p>① 飲み物は<strong>温かいノンカフェイン（ほうじ茶・麦茶・白湯・ルイボス）</strong>をセットにする。② スマホを見ながら猫背で食べず、<strong>骨盤を立ててよく噛んで味わう</strong>と少量でも脳と自律神経が満たされます。</p>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>🌫️ ブレインフォグ（頭に霧がかかったようなぼんやり感）の原因と対策</h3>
+              <p class="ibs-sub-note">「頭が回らない・集中できない・言葉が出にくい・食後に急にぼんやりする」といった状態は、気合いの問題ではなく<strong>血糖値・腸・首の血流・脳疲労</strong>のサインであることが多いです。</p>
+              <div class="sibo-compare-grid" style="margin-top:8px;">
+                <div class="sibo-box sibo-small">
+                  <h4>① 血糖値スパイク＆腸脳相関（SIBO）</h4>
+                  <ul>
+                    <li>食後の血糖急降下や、小腸での過剰発酵（張り・高FODMAP）が迷走神経を通じて脳のぼんやり感を招きます。</li>
+                    <li><strong>対策</strong>：汁・タンパク質→主食の順＋食後5〜10分歩行＋MMC（間食なし）。</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-large">
+                  <h4>② 猫背・スマホ首による血流＆呼吸低下</h4>
+                  <ul>
+                    <li>ストレートネックで首の血流が滞り、猫背で呼吸が浅くなると脳への酸素供給と自律神経の巡りが落ちます。</li>
+                    <li><strong>対策</strong>：チンタック（あご引き）・胸開き・4-7-8深呼吸で首と呼吸をリセット。</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-imo">
+                  <h4>③ 脳の過負荷・睡眠不足・栄養不足</h4>
+                  <ul>
+                    <li>SNSや通知の見続け、睡眠不足、水分・タンパク質・鉄分/マグネシウム不足でも霧がかかりやすくなります。</li>
+                    <li><strong>対策</strong>：15分の画面オフ（プライベートタイム）・こまめな水分・朝の卵/魚/味噌汁。</li>
+                  </ul>
+                </div>
+              </div>
+              <p class="ibs-sub-note" style="margin-top:8px;">🏥 <strong>受診の目安</strong>：生活リズムを整えてもブレインフォグや強い倦怠感が長く続く場合は、貧血・甲状腺・睡眠障害・感染後遺症などの確認のため内科・消化器内科へご相談ください。</p>
+            </div>
+          </div>
+
+          <!-- Sub-panel 3: Posture, Slouching & Straight Neck -->
+          <div class="autonomic-subpanel" data-asubpanel="posture" hidden>
+            <div class="guide-card">
+              <h3>🧍 姿勢・猫背が自律神経とお腹に与える3つの影響</h3>
+              <div class="sibo-compare-grid">
+                <div class="sibo-box sibo-small">
+                  <h4>① 胸郭・横隔膜の圧迫 → 浅い呼吸</h4>
+                  <ul>
+                    <li>猫背で胸が閉じると肺が膨らみにくく<strong>浅く速い胸式呼吸</strong>に。</li>
+                    <li>脳が「緊張・緊急状態」と誤認し、<strong>交感神経が優位（動悸・不安・疲れやすさ）</strong>になりやすくなります。</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-large">
+                  <h4>② 首・肩の緊張 → 迷走神経の低下</h4>
+                  <ul>
+                    <li>頭が前に出る姿勢は首の付け根を常に緊張させます。</li>
+                    <li>首を通る<strong>副交感神経（迷走神経）や血流</strong>が妨げられ、頭痛・めまい・寝つきの悪さにつながります。</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-imo">
+                  <h4>③ お腹の折れ曲がり → 腸の圧迫＆張り</h4>
+                  <ul>
+                    <li>前かがみ姿勢は胃腸を物理的に圧迫し、<strong>蠕動運動やMMCが低下</strong>。</li>
+                    <li>腹圧が高まり、食後の張り・便秘・座っている時のガス不安も悪化します。</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="sibo-loop-box" style="margin-top:8px;">
+                <strong>✨ 良い姿勢で起きる好循環</strong>
+                <p>お尻の坐骨で座って骨盤を立て、胸を軽く開いてあごを少し引くだけで、横隔膜が上下しやすくなり<strong>深い腹式呼吸 → 副交感神経優位 → 胃腸と心が落ち着く</strong>流れが生まれます。</p>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>📱 ストレートネック（スマホ首）の負担と対策</h3>
+              <p class="ibs-sub-note">本来カーブしている首の骨（頸椎）がまっすぐになり、約4〜6kgの頭が前に突き出た状態です。首が前に傾くほど負担は急増します。</p>
+
+              <!-- Visual Neck Angle Load Strip -->
+              <div class="neck-load-strip" aria-label="首の傾きと負担の目安">
+                <div class="neck-load-item is-ok"><span>0°（理想）</span><strong>約5kg</strong></div>
+                <div class="neck-load-item is-mid"><span>15°（軽度）</span><strong>約12kg</strong></div>
+                <div class="neck-load-item is-warn"><span>30°（スマホ）</span><strong>約18kg</strong></div>
+                <div class="neck-load-item is-high"><span>45°（うつむき）</span><strong>約22kg</strong></div>
+              </div>
+
+              <div class="fodmap-grid" style="margin-top:8px;">
+                <div class="guide-card fodmap-avoid">
+                  <h4>⚠️ 起こりやすい不調</h4>
+                  <ul>
+                    <li><strong>首肩こり・緊張型頭痛・眼精疲労</strong>：後頭下筋（首の付け根）が常に引っ張られ血流が低下。</li>
+                    <li><strong>自律神経の乱れ</strong>：迷走神経周りの緊張により、めまい・ふらつき・息苦しさ・不眠・抜けないだるさ。</li>
+                    <li><strong>噛みしめ＆ガス腹</strong>：頭が前に出ると奥歯を噛みしめやすくなり、呑気症（空気の飲み込み）や胃腸低下を招きます。</li>
+                  </ul>
+                </div>
+                <div class="guide-card fodmap-good">
+                  <h4>🛠️ 環境＆日常の対策</h4>
+                  <ul>
+                    <li><strong>画面の高さを上げる</strong>：スマホは胸〜目線の高さへ、PCは画面上端が目線と水平になるようスタンド等で調整。</li>
+                    <li><strong>枕の高さを見直す</strong>：高すぎる枕はNG。首のすき間を自然に支える低め枕（または丸めたバスタオル）が目安。</li>
+                    <li><strong>首の付け根を温める</strong>：蒸しタオルや入浴で後頭部〜首の付け根を温めると副交感神経がゆるみやすくなります。</li>
+                    <li><strong>1時間ごとに30秒リセット</strong>：次の「🤸 改善体操・実践」のチンタック＆胸開きをこまめに。</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 4: Reset Exercises & Action Links -->
+          <div class="autonomic-subpanel" data-asubpanel="exercise" hidden>
+            <div class="guide-card">
+              <h3>🤸 猫背・ストレートネック改善＆自律神経リセット体操（1日1〜2分）</h3>
+              <p class="ibs-sub-note">全部まとめてやる必要はありません。デスクワークや勉強の合間に「いま硬い場所」を1つだけでも効果的です。</p>
+              <ul>
+                <li><strong>① 胸開き＆肩甲骨寄せ（W字ストレッチ）</strong>【猫背・呼吸】：肘を曲げてW字を作り、吸いながら胸を斜め上へ開いて肩甲骨を寄せる（5秒キープ→吐いて脱力×5回）。</li>
+                <li><strong>② あご引き＆首の後ろ伸ばし（チンタック）</strong>【スマホ首】：目線を水平にしたまま、あごを軽く後ろへ水平に引いて首の後ろを伸ばす（5秒×5回）。</li>
+                <li><strong>③ 坐骨で骨盤立て＋横隔膜ほぐし</strong>【お腹の張り】：椅子に深く座り坐骨で座面を押して骨盤を立て、みぞおち周りをやさしくさすりながら長く3回息を吐く。</li>
+                <li><strong>④ キャット＆カウ（背骨ゆらし体操）</strong>【背骨・自律神経】：四つん這い（または椅子で膝に手を置く）で、吐きながら背中を丸め、吸いながら胸を開く動きを5〜8往復。</li>
+                <li><strong>⑤ 首の付け根ほぐし＆バスタオル首枕</strong>【首の緊張】：後頭部と首の境目のくぼみに指の腹を当て、頭を軽く預けて10秒ずつゆるめる（強く揉まない）。就寝前に丸めたバスタオルを首の下に3分置くのも◎。</li>
+              </ul>
+              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="openPostureToolFromGuideBtn">🧍 ケアツール「姿勢リセット体操」を実践</button>
+                <button type="button" class="btn btn-primary btn-sm" id="openWorkoutToolFromGuideBtn">💪 ケアツール「自律神経筋トレ」を実践</button>
+                <button type="button" class="btn btn-soft btn-sm" id="openBreatheToolFromGuideBtn">🫧 4-7-8 深呼吸タイマーを開く</button>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>💪 自律神経に効く筋トレ＆仕上げ10種（呼吸を止めず無理なく）</h3>
+              <ul>
+                <li><strong>① 腕立て伏せ（ひざつきOK）</strong>：胸と腕の血流を促し、猫背改善とセロトニン活性をサポート。</li>
+                <li><strong>② プランク</strong>：体幹を安定させて骨盤と内臓の位置を整え、深い呼吸と腸の動きを支える。</li>
+                <li><strong>③ 背筋</strong>：丸まりやすい背中を起こし、背骨沿いの自律神経の巡りと胸郭の広がりを整える。</li>
+                <li><strong>④ アキレス腱伸ばし</strong>：第二の心臓・ふくらはぎを伸ばして下半身の血流を流し、副交感神経を優位に。</li>
+                <li><strong>⑤ 体幹片足立ち（壁支えOK）</strong>：バランス感覚と体幹を刺激し、姿勢安定・自律神経調整・ブレインフォグ解消に◎。</li>
+                <li><strong>⑥ スクワット</strong>：太もも・お尻の大きな筋肉を使い、血流促進・血糖値安定・深い睡眠に直結。</li>
+                <li><strong>⑦ 肩回し</strong>：肩甲骨から大きく回し、スマホ首・猫背による首肩と迷走神経周りのこわばりを解消。</li>
+                <li><strong>⑧ 首回し（ゆっくり）</strong>：肩の力を抜いてゆっくり回し、首の血流と迷走神経周りの緊張をほぐす。</li>
+                <li><strong>⑨ 手を上げて背伸び（全身伸ばし）</strong>：全身を縦にぐーっと伸ばして吐いて脱力。横隔膜と胸郭を開き副交感神経を優位に。</li>
+                <li><strong>⑩ 首のトレーニング＆ストレッチ（お尻に手・あご突き出し上向き）</strong>：両手をお尻につけて肩を下に引き下げたまま、あごを突き出して上を向き、さらに肩を後ろ＆下へ引いて気持ちよく維持→戻すを繰り返す。首の前側・胸元・肩が伸びてスマホ首と緊張がスッキリほぐれる（※痛みのない範囲で）。</li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="guide-disclaimer">※ 強い首・腰の痛みやしびれがある場合は無理に反らさず、痛みの出ない範囲で呼吸と軽い脱力だけ行ってください（しびれが続く場合は整形外科へ）。</p>
+        </div>
+
+        <!-- Tab 1b: School / Sitting Involuntary Gas Care -->
+        <div class="guide-panel" data-gpanel="schoolgas" hidden>
+          <div class="ibs-record-trend-box">
+            <strong>🌿 「家では起きないのに、学校でだけ起きる」のは大切な安心サイン</strong><br>
+            腸や筋肉の重い病気であれば、家でも同じように起きます。学校や静かな教室でだけ食後に無意識のガスや張りが起きるのは、<strong>脳と腸が自律神経で連動する「腸脳相関（IBSガス型）」＋「緊張性の呑気症」</strong>の典型的な反応です。意志の弱さや性格のせいではありません。
+          </div>
+
+          <div class="guide-card">
+            <h3>🔎 食後に椅子へ座ると起きやすい4つの仕組み</h3>
+            <ul>
+              <li><strong>胃結腸反射（いけつちょうはんしゃ）</strong>：食後に胃へ食べ物が入ると大腸が一気に動き出し、溜まっていたガスが直腸へ押し出されます。</li>
+              <li><strong>座る姿勢（特に猫背）による腹圧</strong>：硬い椅子に前かがみで座るとお腹が折れて腹圧が高まり、ガスが出口へ押し出されやすくなります。</li>
+              <li><strong>緊張性の呑気症（空気の飲み込み）</strong>：授業中の無意識な<strong>歯の噛みしめ</strong>・つばの飲み込み・限られた時間での早食いで、家より大量の空気を飲み込みます。</li>
+              <li><strong>予期不安と「我慢し続ける疲労」</strong>：「音が出たらどうしよう」という緊張が腸をさらに過敏にし、力を入れ続けることで骨盤底筋が疲れてふっと抜けた瞬間に漏れやすくなります（また緊張時は「出た気がする」という感覚の誤作動も起きやすくなります）。</li>
+            </ul>
+          </div>
+
+          <div class="guide-card">
+            <h3>🪑 授業中・座ったままできる即効テクニック</h3>
+            <ul>
+              <li><strong>上下の歯を離す（噛みしめ解除）</strong>：気づいた瞬間に奥歯の力を抜き、あごをゆるめると空気の飲み込み（呑気症）が止まります。</li>
+              <li><strong>骨盤を立てて背筋を軽く伸ばす</strong>：猫背でお腹をつぶさず、椅子に深く座り直してお腹への圧迫をフッと抜きます。</li>
+              <li><strong>こっそり長い息を吐く</strong>：鼻から軽く4秒吸い、口から細く7〜8秒かけて吐きます。吐く息で副交感神経が働き、腸のけいれんが落ち着きます。</li>
+              <li><strong>感覚の誤作動を実況リセット</strong>：「出たかも…」と不安になったら「今は緊張で感覚が過敏なだけ」と心の中でつぶやき、黒板やノートの文字へ意識を戻します。</li>
+            </ul>
+          </div>
+
+          <div class="fodmap-grid">
+            <div class="guide-card fodmap-good">
+              <h3>⏰ 昼休み・食後の5分ルール</h3>
+              <ul>
+                <li><strong>食後すぐのトイレリセット</strong>：午後の授業前に必ず一度トイレへ行き、座ってガスを抜いておく。</li>
+                <li><strong>食後は5〜10分立つ・歩く</strong>：すぐ席に座り込まず、廊下を少し歩くとガスが安全に抜けます。</li>
+                <li><strong>昼食の食べ方</strong>：汁物をすすらない・早食いを避ける・冷たい飲み物や炭酸を控える。</li>
+                <li><strong>ウエストをゆるめる</strong>：ベルトやホックを少し緩め、座った時の腹圧を下げます。</li>
+              </ul>
+            </div>
+            <div class="guide-card fodmap-good">
+              <h3>💪 骨盤底筋ケア（ガスコントロール）</h3>
+              <ul>
+                <li><strong>ケーゲル体操（1日1〜2回）</strong>：呼吸を止めずにお尻の穴をキュッと<strong>5秒締めて、10秒ふーっとゆるめる</strong>×5〜10回。</li>
+                <li><strong>トイレで強くいきまない</strong>：強いいきみは骨盤底筋を傷めます。前かがみ＋足台・5分以内を守りましょう。</li>
+                <li><strong>隠れ便秘の解消</strong>：奥に便が溜まっていると、隙間からガスだけが漏れやすくなります。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <h3>🤝 学校・医療機関の頼り方（一人で抱え込まない）</h3>
+            <ul>
+              <li><strong>学校での環境調整</strong>：保健室の先生・担任・スクールカウンセラーに「お腹の体質で静かな授業中に緊張しやすい」と伝え、<strong>後ろや端の席・つらい時の一時退出</strong>の許可をもらうだけで「逃げ道がある」安心感から症状が軽くなることが多いです。</li>
+              <li><strong>市販の消泡剤を「お守り」にする選択肢</strong>：胃腸内のガスの泡をつぶす消泡剤（ジメチコン配合など）をカバンに入れておくだけでも予期不安が和らぐことがあります（服用は薬剤師・医師に相談）。</li>
+              <li><strong>医療機関（消化器内科・小児科・大腸肛門科）</strong>：「家では起きないが学校で食後に無意識のガスが出て困っている」と伝えれば、消泡剤・腸の動きを整える薬・漢方・骨盤底筋指導など、学生さん向けの具体的なサポートが受けられます。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tab 1: Recipes & Drinks -->
+        <div class="guide-panel" data-gpanel="recipes" hidden>
+          <p class="guide-note"><strong>試すときの鉄則</strong>：一度にいろいろ始めると何が効いたか／合わなかったか分かりにくくなります。<strong>1つずつ・少量から</strong>試し、体調記録で自分のタイプとの相性を見極めましょう。</p>
+
+          <div class="guide-card">
+            <h3>💧 朝イチの水（常温・冷水・白湯）／自家製電解質ウォーター</h3>
+            <ul>
+              <li><strong>材料（200〜250ml）</strong>：<strong>手軽な常温水・冷たい水・人肌の白湯</strong>のいずれか ＋ 自然塩ほんのひとつまみ（約0.2g） ＋ 液体にがり <strong>1〜2滴</strong>（最初は必ず1滴から／水だけでもOK）</li>
+              <li><strong>仕組み</strong>：起床後の水分で「胃結腸反射（腸のスイッチ）」が入りやすくなります。お湯を沸かすのが大変な朝は<strong>常温水や冷たい水</strong>で気軽に続けてOK。便秘型では冷たい水の刺激が腸の動きを助けることもあります（にがりのマグネシウムで便を柔らかく）。</li>
+              <li><strong>注意点</strong>：<strong>下痢型（IBS-D）・お腹が冷えやすい日・腹痛がある日</strong>は、冷たい水やにがりを避けて<strong>「常温水〜人肌の白湯のみ」</strong>にすると安心です。腎臓に持病がある場合はにがりを控え医師に相談してください。</li>
+            </ul>
+          </div>
+          <div class="guide-card">
+            <h3>🥣 みそ汁 × オリーブオイル（具材は1〜2種類からでOK）</h3>
+            <p class="ibs-sub-note">毎日たくさん具を入れなくて大丈夫です。作る人の負担にならないよう、家にある低FODMAP具材を1〜2種類入れるだけでも十分に腸と自律神経のケアになります。</p>
+            <ul>
+              <li><strong>基本のコツ</strong>：塩分過多を防ぐため汁は<strong>150ml前後</strong>を目安に。仕上げに<strong>エキストラバージンオリーブオイル小さじ1</strong>を加えると便の滑りが良くなり、血糖値の上昇も穏やかになります（※脂質でゆるくなりやすい日は数滴〜抜きでOK）。</li>
+              <li><strong>味噌・昆布だし</strong>：<br>✨ <strong>効能</strong>：発酵で糖質（FODMAP）が分解されており適量なら安心。アミノ酸やGABAが腸内環境と自律神経のリラックスを助けます（昆布本体の大量摂取は控えめに）。</li>
+              <li><strong>わかめ・あおさ</strong>：<br>✨ <strong>効能</strong>：水溶性食物繊維が便を柔らかくし、マグネシウムが腸の動きと神経の落ち着きをサポートします。</li>
+              <li><strong>木綿豆腐（適量）</strong>：<br>✨ <strong>効能</strong>：低FODMAPで消化しやすい良質なタンパク質。トリプトファンが朝のセロトニン作りと食後血糖値の安定に役立ちます。</li>
+              <li><strong>卵（落とし卵・かき玉）</strong>：<br>✨ <strong>効能</strong>：手軽に加えられる優秀なタンパク源。トリプトファン・ビタミンB群が自律神経と心の安定、血糖値スパイク予防をサポートします。</li>
+              <li><strong>ほうれん草・小松菜</strong>：<br>✨ <strong>効能</strong>：マグネシウム・ビタミン類が自律神経の安定と疲労回復を助けます。柔らかく火を通すとお腹にやさしいです。</li>
+              <li><strong>大根・にんじん</strong>：<br>✨ <strong>効能</strong>：低FODMAPで胃腸に負担の少ない定番根菜。大根は消化を助け、にんじんのβカロテンが腸の粘膜をやさしく守ります。</li>
+              <li><strong>じゃがいも・里芋</strong>：<br>✨ <strong>効能</strong>：消化が良くお腹を温めるエネルギー源。里芋のぬめり成分は胃腸の粘膜保護に役立ちます。</li>
+              <li><strong>ねぎの青い部分</strong>：<br>✨ <strong>効能</strong>：白い部分と違い低FODMAPで安心。香り成分が体を温め、胃腸の巡りをサポートします（玉ねぎ・きのこ・ごぼうは張りやすいので控えめに）。</li>
+            </ul>
+          </div>
+          <div class="guide-card">
+            <h3>🍵 日中のおすすめ飲み物と効能（すべて無糖・ホット基本）</h3>
+            <p class="ibs-sub-note">※ 飲み物だけでSIBOの細菌を完全に除菌することはできませんが、穏やかな抗菌・抗ガス作用やMMC（小腸のお掃除）・自律神経リラックスの後押しに役立ちます。</p>
+            <ul>
+              <li><strong>白湯（人肌の温かさ）</strong>：<br>✨ <strong>効能</strong>：内臓をやさしく温めて胃腸の血流とぜん動運動を促し、カフェイン・刺激ゼロで小腸のお掃除（MMC）と便の水分を保ちます。</li>
+              <li><strong>温かいほうじ茶（無糖）</strong>：<br>✨ <strong>効能</strong>：焙煎によりカフェイン・タンニンが少なく胃腸にやさしい上、香ばしい香り成分<strong>ピラジン</strong>が血流促進と副交感神経リラックスを助けます（※抗菌力は緑茶より穏やか。就寝直前のカフェインが気になる方は白湯・麦茶・ルイボスへ）。</li>
+              <li><strong>温かい麦茶（無糖）</strong>：<br>✨ <strong>効能</strong>：ノンカフェイン・低FODMAPで胃腸を刺激せず、香ばしい香り成分（アルキルピラジン等）が血流とリラックスをサポート。日中の水分補給から夜まで安心して飲めます。</li>
+              <li><strong>ルイボスティー（無糖・ホット）</strong>：<br>✨ <strong>効能</strong>：ノンカフェインで胃腸にやさしく、抗酸化ポリフェノールとミネラルを含み、自律神経の落ち着きと夜の睡眠リズムづくりを助けます。</li>
+              <li><strong>ペパーミントティー（無糖・ホット）</strong>：<br>✨ <strong>効能</strong>：メントールの穏やかな抗菌・抗ガス作用と腸の平滑筋をゆるめる働きで、お腹の張り・ガス・けいれん痛を和らげます（※逆流性食道炎・胸やけがある人は控えめに）。</li>
+              <li><strong>ジンジャーティー（無糖の生姜湯・薄め）</strong>：<br>✨ <strong>効能</strong>：生姜成分（ジンゲロール／ショウガオール）がお腹を芯から温め、穏やかな抗菌作用と胃腸の動き・MMC（お掃除波）の後押しに役立ちます（※市販の甘い生姜湯はNG。胃が荒れやすい日・下痢が強い日は控えめに）。</li>
+              <li><strong>緑茶（食後に薄めを1杯）</strong>：<br>✨ <strong>効能</strong>：カテキンの抗菌作用とテアニンのリラックス作用で食後の腸ケアをサポートします（※空腹時の濃い緑茶はカフェイン・タンニンが胃腸と自律神経を刺激するため食後に薄めで）。</li>
+              <li><strong>タイムティー／オレガノティー（無糖・薄め）</strong>：<br>✨ <strong>効能</strong>：チモール・カルバクロール等の穏やかな抗菌成分を含み、SIBO時の食間サポートに向きます（※濃縮オイルやサプリは刺激が強いため自己判断は避け、薄めのお茶で少量から）。</li>
+              <li><strong>カモミールティー（無糖・薄め少量）</strong>：<br>✨ <strong>効能</strong>：やさしい香りと鎮静作用で交感神経の高ぶり・胃腸の緊張をゆるめます（※濃いめ・多量は高FODMAP寄りで張る人もいるため少量で相性確認を）。</li>
+              <li><strong>⚠️ 避けたい飲み物</strong>：甘い飲料・はちみつ入り・果汁・人工甘味料入り（ゼロカロリー）、炭酸・冷たい飲料（菌のエサ・血糖値スパイク・腸の冷えの原因に）。</li>
+              <li><strong>ロイテリ36時間ヨーグルト（プロバイオティクス）</strong>：<br>✨ <strong>効能</strong>：人由来の乳酸菌で腸内フローラ・バリア機能をサポート（相性に個人差あり。イヌリンやオリゴ糖は入れず、常温で<strong>小さじ1〜2杯を食後</strong>に試して様子見）。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tab 2: MMC (Gut Cleaning Wave) -->
+        <div class="guide-panel" data-gpanel="mmc" hidden>
+          <div class="guide-card">
+            <h3>🧹 MMC（伝播性複合運動）とは？</h3>
+            <p>食後<strong>約90〜120分</strong>たって胃が空になると動き出す、小腸の「お掃除用の強力な波状運動」です。約90〜120分サイクルで小腸に残った食べカスや余分な細菌を大腸へ押し流し、SIBOやガス腹を防ぎます（空腹時にお腹が「グーッ」と鳴るのもその一部）。</p>
+          </div>
+          <div class="guide-card">
+            <h3>⏰ MMCを目覚めさせる4つの柱（食事だけでなく自律神経も重要）</h3>
+            <ul>
+              <li><strong>① 食事と食事の間を「4〜5時間」あける</strong>：MMCは空腹時にしか起きません。途中で間食や甘い飲み物を口にすると、お掃除スイッチがその時点でリセットされます。</li>
+              <li><strong>② 夜間空腹（就寝3〜4時間前までに夕食・計12時間前後）</strong>：胃に食べ物が残ったまま寝ると消化が優先され、夜間のクリーニングが十分に働きません。</li>
+              <li><strong>③ ストレスケア（迷走神経・副交感神経）</strong>：強い緊張で交感神経が優位になるとMMCは止まりやすくなります。<strong>腹式呼吸・ぬるめの入浴・リラックス時間</strong>がMMCを後押しします。</li>
+              <li><strong>④ 質の高い睡眠＆体内時計</strong>：MMCは体内時計と連動しています。朝の太陽光を浴びて起床時刻を一定にすると、夜間の腸掃除が安定します。</li>
+            </ul>
+          </div>
+          <div class="fodmap-grid">
+            <div class="guide-card fodmap-good">
+              <h3>◎ 空腹中もOK（MMCを止めない・効能つき）</h3>
+              <ul>
+                <li><strong>白湯（人肌）</strong>：内臓を温め、刺激ゼロでMMCと便の水分を保つ</li>
+                <li><strong>温かいほうじ茶（無糖）</strong>：低刺激＋香り成分ピラジンで自律神経リラックス</li>
+                <li><strong>温かい麦茶・ルイボスティー（無糖）</strong>：ノンカフェインで日中〜夜まで安心の水分補給</li>
+                <li><strong>ペパーミントティー（無糖）</strong>：穏やかな抗菌・抗ガス＆腸のけいれん緩和</li>
+                <li><strong>無糖の薄め生姜湯（ジンジャーティー）</strong>：お腹を温め、MMCの動きをやさしく後押し</li>
+              </ul>
+            </div>
+            <div class="guide-card fodmap-avoid">
+              <h3>△ お掃除が止まるもの（食後へまとめる）</h3>
+              <ul>
+                <li>お菓子・ナッツ・フルーツなどの間食</li>
+                <li>砂糖やミルク入りの飲み物（ラテ・ジュース等）</li>
+                <li>カロリーのあるスープやヨーグルト（食後すぐならOK）</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Low FODMAP Foods & Personal Compatibility -->
+        <div class="guide-panel" data-gpanel="fodmap" hidden>
+          <div class="fodmap-phase-box">
+            <div class="fodmap-phase-title">📌 低FODMAP食は「一生制限」ではなく3段階で進めます</div>
+            <div class="fodmap-phases-grid">
+              <div class="fodmap-phase-step">
+                <strong>① 制限期（2〜4週間）</strong>
+                <span>高FODMAPを控え、張りや不調が軽くなるか確認（長期のやりすぎ注意）</span>
+              </div>
+              <div class="fodmap-phase-step">
+                <strong>② 再導入期（テスト期）</strong>
+                <span>1品ずつ少量から試し、下の「◎ OK / △ 少量 / ✕ NG」で許容量を記録</span>
+              </div>
+              <div class="fodmap-phase-step">
+                <strong>③ 維持期（自分専用）</strong>
+                <span>合わない食材だけを控え、食べられるものを広げて栄養バランスを保つ</span>
+              </div>
+            </div>
+            <div class="fodmap-hidden-tip">
+              <strong>🍜 日本食・外食の「隠れFODMAP」に注意：</strong>市販のめんつゆ・焼肉のタレ・カレールー・ドレッシングには玉ねぎ／にんにくエキスや果糖ブドウ糖液糖が多く含まれます。外食やコンビニは<strong>「焼き魚定食」「塩おにぎり＋ゆで卵」</strong>などシンプルな素材が安心です。
+            </div>
+          </div>
+
+          <div class="fodmap-toolbar">
+            <div class="fodmap-search-wrap">
+              <input type="search" id="fodmapSearchInput" class="input" placeholder="🔍 食材を検索（例：玉ねぎ、豆腐、パン、コーヒー...）" aria-label="食材を検索" />
+            </div>
+            <div class="fodmap-filter-chips" role="group" aria-label="食材フィルタ">
+              <button type="button" class="chip active" data-ffilter="all">すべて</button>
+              <button type="button" class="chip" data-ffilter="low">◎ 安心（低FODMAP）</button>
+              <button type="button" class="chip" data-ffilter="high">△ 控えめ（高FODMAP）</button>
+              <button type="button" class="chip" data-ffilter="mine">📝 自分の記録あり</button>
+            </div>
+          </div>
+
+          <div class="fodmap-my-summary" id="fodmapMySummary">
+            <!-- Summary counts injected by JS -->
+          </div>
+
+          <form class="fodmap-add-form" id="fodmapAddForm">
+            <input type="text" id="customFoodName" class="input" placeholder="自分の食材を追加（例：バナナ半分、カフェラテ）" required />
+            <select id="customFoodRating" class="select-sm" aria-label="自分の相性">
+              <option value="ok">◎ OK</option>
+              <option value="limit">△ 少量OK</option>
+              <option value="ng">✕ NG</option>
+            </select>
+            <input type="text" id="customFoodNote" class="input" placeholder="メモ（任意：食後2時間で張った等）" />
+            <button type="submit" class="btn btn-primary btn-sm">＋ 追加</button>
+          </form>
+
+          <div class="fodmap-food-list" id="fodmapFoodList">
+            <!-- Interactive food items injected by JS -->
+          </div>
+
+          <p class="guide-disclaimer">※ FODMAPの耐性には個人差があります。少しずつ試して「◎ OK / △ 少量OK / ✕ NG」を記録すると、自分専用の安全な食事リストが作れます。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report / Medical Memo Export Modal -->
+  <div class="modal-backdrop" id="reportModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+      <div class="modal-header">
+        <h2 id="reportModalTitle">📋 振り返り・受診用メモ出力</h2>
+        <button type="button" class="icon-btn" id="closeReportModal" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="report-controls">
+          <div class="report-range-tabs">
+            <button type="button" class="chip active" data-rrange="7">直近7日間</button>
+            <button type="button" class="chip" data-rrange="30">直近30日間</button>
+          </div>
+          <span class="subtle-text" id="reportSummaryMeta"></span>
+        </div>
+        <textarea id="reportTextarea" class="textarea report-textarea" rows="12" readonly></textarea>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="downloadReportBtn">📥 テキスト保存</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-primary" id="copyReportBtn">📋 クリップボードにコピー</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOS Abdominal Care Modal -->
+  <div class="modal-backdrop" id="sosModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="sosModalTitle">
+      <div class="modal-header">
+        <h2 id="sosModalTitle">🆘 いまお腹がつらい時のレスキューケア</h2>
+        <button type="button" class="icon-btn" id="closeSosModal" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body sos-body">
+        <p class="sos-reassure">つらい時は点数や予定を気にしなくて大丈夫です。まずは今の症状を選んで、できることを1つだけ試しましょう。</p>
+
+        <div class="sos-mode-tabs" role="tablist">
+          <button type="button" class="chip active" data-sosmode="bloat">🫧 張り・ガスが苦しい</button>
+          <button type="button" class="chip" data-sosmode="school">🏫 学校・静かな場所でガス不安</button>
+          <button type="button" class="chip" data-sosmode="pain">🩹 腹痛・キリキリ／下痢</button>
+          <button type="button" class="chip" data-sosmode="constip">🪨 出ない・重だるい</button>
+        </div>
+
+        <div class="sos-steps-wrap" id="sosStepsWrap">
+          <!-- Steps injected by JS -->
+        </div>
+
+        <div class="sos-quick-actions">
+          <button type="button" class="btn btn-soft btn-sm" id="sosOpenBreatheBtn">🫧 4-7-8 深呼吸タイマーを開く</button>
+          <button type="button" class="btn btn-primary btn-sm schedule-only" id="sosApplyGentlePlanBtn">🛌 今日は「省エネ腸ケア」プランにする</button>
+        </div>
+
+        <div class="sos-redflag-box">
+          <strong>🏥 受診の目安</strong>：耐えがたい強い腹痛、発熱、血便、嘔吐が続く、夜間に痛みで目が覚める場合は、セルフケアを中止して医療機関（消化器内科）へご相談ください。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
