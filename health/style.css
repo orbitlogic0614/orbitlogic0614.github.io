@@ -3118,8 +3118,24 @@ button, input, select, textarea {
 .sitting-actions-wrap {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  margin-top: 4px;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.sitting-actions-wrap .tag-chip {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+  padding: 6px 10px;
+  min-height: 32px;
+}
+
+.sitting-actions-wrap .tag-chip.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 /* Morning Active Routine 4-Step Relay */
