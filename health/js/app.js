@@ -158,6 +158,24 @@ function bindEvents() {
       openToolsTab("breathe");
     });
   }
+  if (els.sosOpenPelvicBtn) {
+    els.sosOpenPelvicBtn.addEventListener("click", () => {
+      els.sosModal.hidden = true;
+      openToolsTab("pelvic");
+    });
+  }
+  if (els.sosOpenPostureBtn) {
+    els.sosOpenPostureBtn.addEventListener("click", () => {
+      els.sosModal.hidden = true;
+      openToolsTab("posture");
+    });
+  }
+  if (els.sitLivePill) {
+    els.sitLivePill.addEventListener("click", () => openToolsTab("pelvic"));
+  }
+  document.querySelectorAll("[data-qtool]").forEach((btn) => {
+    btn.addEventListener("click", () => openToolsTab(btn.dataset.qtool));
+  });
   if (els.sosApplyGentlePlanBtn) {
     els.sosApplyGentlePlanBtn.addEventListener("click", () => {
       els.sosModal.hidden = true;
@@ -261,10 +279,23 @@ function bindEvents() {
     });
   }
 
+  if (els.sittingHours) {
+    els.sittingHours.addEventListener("change", (e) => {
+      const day = getDayData();
+      day.checkin.sitting = e.target.value;
+      saveStore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+    });
+  }
+
   els.habitReuteri.addEventListener("change", (e) => {
     const day = getDayData();
     day.reuteri = e.target.checked;
     saveStore();
+    renderBarometerAndScore();
+    renderNowBanner();
   });
 
   if (els.ibsTypeSelect) {
@@ -319,6 +350,8 @@ function bindEvents() {
     const day = getDayData();
     day.checkin.memo = e.target.value;
     saveStore();
+    renderBarometerAndScore();
+    renderNowBanner();
   });
 
   // Event Modal
@@ -435,6 +468,8 @@ function bindEvents() {
       document.querySelectorAll("[data-gpanel]").forEach((p) => {
         p.hidden = p.dataset.gpanel !== target;
       });
+      const body = els.guideModal?.querySelector(".modal-body");
+      if (body) body.scrollTop = 0;
     });
   });
 
@@ -446,6 +481,21 @@ function bindEvents() {
       document.querySelectorAll("[data-asubpanel]").forEach((p) => {
         p.hidden = p.dataset.asubpanel !== target;
       });
+      const body = els.guideModal?.querySelector(".modal-body");
+      if (body) body.scrollTop = 0;
+    });
+  });
+
+  // School / Gas Leakage Guide sub-tabs
+  document.querySelectorAll("[data-sgsub]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.sgsub;
+      document.querySelectorAll("[data-sgsub]").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-sgsubpanel]").forEach((p) => {
+        p.hidden = p.dataset.sgsubpanel !== target;
+      });
+      const body = els.guideModal?.querySelector(".modal-body");
+      if (body) body.scrollTop = 0;
     });
   });
 
@@ -589,6 +639,36 @@ function bindEvents() {
       openToolsTab("breathe");
     });
   }
+  if (els.sgOpenPelvicBtn) {
+    els.sgOpenPelvicBtn.addEventListener("click", () => {
+      if (els.guideModal) els.guideModal.hidden = true;
+      openToolsTab("pelvic");
+    });
+  }
+  if (els.sgChairOpenSitTimerBtn) {
+    els.sgChairOpenSitTimerBtn.addEventListener("click", () => {
+      if (els.guideModal) els.guideModal.hidden = true;
+      openToolsTab("pelvic");
+    });
+  }
+  if (els.sgOpenBreatheBtn) {
+    els.sgOpenBreatheBtn.addEventListener("click", () => {
+      if (els.guideModal) els.guideModal.hidden = true;
+      openToolsTab("breathe");
+    });
+  }
+  if (els.sgOpenPostureBtn) {
+    els.sgOpenPostureBtn.addEventListener("click", () => {
+      if (els.guideModal) els.guideModal.hidden = true;
+      openToolsTab("posture");
+    });
+  }
+  if (els.sgOpenToiletBtn) {
+    els.sgOpenToiletBtn.addEventListener("click", () => {
+      if (els.guideModal) els.guideModal.hidden = true;
+      openToolsTab("toilet");
+    });
+  }
 
   // Autonomic Strength Workout Timer & Controls
   if (els.workoutTimerStartBtn) {
@@ -627,6 +707,46 @@ function bindEvents() {
       renderNowBanner();
       showToast("今日の習慣「自律神経に効く筋トレ」を完了にしました💪");
     });
+  }
+
+  // Pelvic Floor Rhythm Timer & Home Sit-Break Timer
+  if (els.pelvicSetsInput) {
+    els.pelvicSetsInput.addEventListener("change", (e) => {
+      stopPelvicTimer();
+      updatePelvicCfg(e.target.value);
+    });
+  }
+  if (els.pelvicStartBtn) {
+    els.pelvicStartBtn.addEventListener("click", togglePelvicTimer);
+  }
+  if (els.pelvicResetBtn) {
+    els.pelvicResetBtn.addEventListener("click", resetPelvicTimer);
+  }
+  if (els.pelvicMarkHabitBtn) {
+    els.pelvicMarkHabitBtn.addEventListener("click", () => {
+      const day = getDayData();
+      day.habits.sit_break = true;
+      saveStore();
+      renderHabits();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+      showToast("今日の習慣「着席時間対策」を完了にしました🪑");
+    });
+  }
+  document.querySelectorAll("[data-sitmins]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mins = Number(btn.dataset.sitmins);
+      document.querySelectorAll("[data-sitmins]").forEach((b) => b.classList.toggle("active", b === btn));
+      resetSitTimer(mins);
+    });
+  });
+  if (els.sitStartBtn) {
+    els.sitStartBtn.addEventListener("click", toggleSitTimer);
+  }
+  if (els.sitResetBtn) {
+    els.sitResetBtn.addEventListener("click", () => resetSitTimer());
   }
 
   // Tibetan Rites Counter, Rhythm Timer & Toilet Timer
@@ -747,11 +867,14 @@ initAppMode();
 updateNotifyUI();
 syncPostureCfgInputs();
 syncWorkoutCfgInputs();
+syncPelvicCfgInputs();
 syncTibetCfgInputs();
 renderPostureSteps();
 renderPostureTimer();
 renderWorkoutSteps();
 renderWorkoutTimer();
+renderPelvicTimer();
+renderSitTimer();
 renderTibetCounters();
 renderTibetTimer();
 renderToiletTimer();

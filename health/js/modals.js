@@ -17,7 +17,10 @@ function openToolsTab(tabName = "breathe") {
   if (tabName !== "breathe") stopBreathing(true);
   if (tabName !== "posture") stopPostureTimer();
   if (tabName !== "workout") stopWorkoutTimer();
+  if (tabName !== "pelvic") stopPelvicTimer();
   if (tabName !== "tibet") stopTibetTimer();
+  const body = els.toolsModal?.querySelector(".modal-body");
+  if (body) body.scrollTop = 0;
   els.toolsModal.hidden = false;
 }
 
@@ -25,6 +28,7 @@ function stopAllToolTimers() {
   stopBreathing(true);
   stopPostureTimer();
   stopWorkoutTimer();
+  stopPelvicTimer();
   stopTibetTimer();
 }
 
@@ -39,6 +43,8 @@ function openGuideTab(tabName) {
     activeIbsDetailTab = getIbsType();
     renderIbsGuidePanel();
   }
+  const body = els.guideModal?.querySelector(".modal-body");
+  if (body) body.scrollTop = 0;
   els.guideModal.hidden = false;
 }
 
@@ -1996,6 +2002,178 @@ function renderTibetCounters() {
     });
     grid.appendChild(btn);
   });
+}
+
+// --- Pelvic Floor Coordination (Relax -> 5s Squeeze -> 10s Full Release) & Home Sit-Break Timer ---
+const PELVIC_PHASES = [
+  { key: "inhale",  secs: 4,  title: "① 吸う・ふわっとゆるめる（4秒）", cue: "鼻からやさしく吸いながら、お腹とお尻の底を広げて力を抜きます" },
+  { key: "squeeze", secs: 5,  title: "② 吐く・軽く締める（5秒）",       cue: "口から細く吐きながら、お尻の穴を軽く上へ引き上げます（全力で力まない）" },
+  { key: "release", secs: 10, title: "③ 完全に脱力する（10秒）",        cue: "ふーっと完全に力を抜いて休みます（過緊張リセットの一番大切な時間）" }
+];
+
+let pelvicCfg = loadTimerCfg(PELVIC_CFG_KEY, { sets: 5 });
+pelvicCfg.sets = clampInt(pelvicCfg.sets, 3, 15, 5);
+let pelvicRep = 0;
+let pelvicPhaseIdx = 0;
+let pelvicRemainSecs = PELVIC_PHASES[0].secs;
+let pelvicTimerId = null;
+
+function syncPelvicCfgInputs() {
+  if (els.pelvicSetsInput) els.pelvicSetsInput.value = String(pelvicCfg.sets);
+}
+
+function updatePelvicCfg(setsVal) {
+  pelvicCfg.sets = clampInt(setsVal, 3, 15, 5);
+  pelvicRep = Math.min(pelvicRep, pelvicCfg.sets);
+  safeSetStorage(PELVIC_CFG_KEY, JSON.stringify(pelvicCfg));
+  syncPelvicCfgInputs();
+  renderPelvicTimer();
+}
+
+function renderPelvicTimer() {
+  if (!els.pelvicTimerDisplay) return;
+  const phase = PELVIC_PHASES[pelvicPhaseIdx] || PELVIC_PHASES[0];
+  els.pelvicTimerDisplay.textContent = formatTimerClock(pelvicRemainSecs);
+  if (els.pelvicTimerBar) {
+    els.pelvicTimerBar.style.width = `${Math.round((pelvicRemainSecs / phase.secs) * 100)}%`;
+  }
+  if (els.pelvicRepProgress) {
+    els.pelvicRepProgress.textContent = `進捗：${pelvicRep} / ${pelvicCfg.sets}回`;
+  }
+  if (els.pelvicTimerTitle) {
+    els.pelvicTimerTitle.textContent = pelvicTimerId
+      ? `🪑 ${phase.title}（${Math.min(pelvicCfg.sets, pelvicRep + 1)}/${pelvicCfg.sets}回目）`
+      : `🪑 骨盤底筋リズム（吸ってゆるむ → 5秒締める → 10秒脱力）`;
+  }
+  if (els.pelvicTimerMsg) {
+    els.pelvicTimerMsg.textContent = pelvicTimerId
+      ? phase.cue
+      : "全力で力まず、最後の「10秒完全に脱力」でゆるむ感覚を覚えるのがポイントです。";
+  }
+  if (els.pelvicStartBtn) {
+    els.pelvicStartBtn.textContent = pelvicTimerId ? "⏸ 一時停止" : "▶ スタート";
+  }
+}
+
+function stopPelvicTimer() {
+  if (pelvicTimerId) {
+    clearInterval(pelvicTimerId);
+    pelvicTimerId = null;
+  }
+  renderPelvicTimer();
+}
+
+function resetPelvicTimer() {
+  stopPelvicTimer();
+  pelvicRep = 0;
+  pelvicPhaseIdx = 0;
+  pelvicRemainSecs = PELVIC_PHASES[0].secs;
+  renderPelvicTimer();
+}
+
+function togglePelvicTimer() {
+  if (pelvicTimerId) {
+    stopPelvicTimer();
+    return;
+  }
+  if (pelvicRep >= pelvicCfg.sets) {
+    pelvicRep = 0;
+    pelvicPhaseIdx = 0;
+    pelvicRemainSecs = PELVIC_PHASES[0].secs;
+  }
+  pelvicTimerId = setInterval(() => {
+    pelvicRemainSecs -= 1;
+    if (pelvicRemainSecs <= 0) {
+      if (pelvicPhaseIdx < PELVIC_PHASES.length - 1) {
+        pelvicPhaseIdx += 1;
+        pelvicRemainSecs = PELVIC_PHASES[pelvicPhaseIdx].secs;
+      } else {
+        pelvicRep += 1;
+        pelvicPhaseIdx = 0;
+        if (pelvicRep >= pelvicCfg.sets) {
+          playGentleChime();
+          stopPelvicTimer();
+          pelvicRemainSecs = 0;
+          if (els.pelvicTimerTitle) els.pelvicTimerTitle.textContent = `✨ 骨盤底筋ケア ${pelvicCfg.sets}回完了！`;
+          if (els.pelvicTimerMsg) els.pelvicTimerMsg.textContent = "お疲れさまでした！お尻の底がふわっとゆるんだ感覚を大切にしましょう。";
+          showToast(`骨盤底筋・過緊張リセット（${pelvicCfg.sets}回）完了しました🪑✨`);
+          return;
+        }
+        pelvicRemainSecs = PELVIC_PHASES[0].secs;
+      }
+    }
+    renderPelvicTimer();
+  }, 1000);
+  renderPelvicTimer();
+}
+
+// Home Sit-Break Timer (30 / 45 min, intentionally continues when modal closes)
+let sitTotalSecs = 30 * 60;
+let sitRemainSecs = sitTotalSecs;
+let sitTimerId = null;
+
+function renderSitTimer() {
+  if (!els.sitTimerDisplay) return;
+  const clockStr = formatTimerClock(sitRemainSecs);
+  els.sitTimerDisplay.textContent = clockStr;
+  if (els.sitTimerBar) {
+    els.sitTimerBar.style.width = `${Math.round((sitRemainSecs / Math.max(1, sitTotalSecs)) * 100)}%`;
+  }
+  if (els.sitStartBtn) {
+    els.sitStartBtn.textContent = sitTimerId ? "⏸ 一時停止" : "▶ スタート";
+  }
+  if (els.sitLivePill) {
+    els.sitLivePill.hidden = !sitTimerId;
+    if (sitTimerId) {
+      els.sitLivePill.textContent = `🪑 立ち上がりまで ${clockStr}`;
+    }
+  }
+}
+
+function stopSitTimer() {
+  if (sitTimerId) {
+    clearInterval(sitTimerId);
+    sitTimerId = null;
+  }
+  renderSitTimer();
+}
+
+function resetSitTimer(mins = null) {
+  stopSitTimer();
+  if (mins !== null) {
+    sitTotalSecs = mins * 60;
+  }
+  sitRemainSecs = sitTotalSecs;
+  if (els.sitTimerMsg) {
+    els.sitTimerMsg.textContent = "家の勉強や作業中に起動しておくと、時間になったらチャイムで「2分立ち上がり」をお知らせします（画面を閉じても継続）。";
+  }
+  renderSitTimer();
+}
+
+function toggleSitTimer() {
+  if (sitTimerId) {
+    stopSitTimer();
+    return;
+  }
+  if (sitRemainSecs <= 0) {
+    sitRemainSecs = sitTotalSecs;
+  }
+  if (els.sitTimerMsg) {
+    els.sitTimerMsg.textContent = "計測中（画面を閉じても動きます）。時間になったらチャイムでお知らせします🪑";
+  }
+  sitTimerId = setInterval(() => {
+    sitRemainSecs -= 1;
+    renderSitTimer();
+    if (sitRemainSecs <= 0) {
+      stopSitTimer();
+      playGentleChime();
+      if (els.sitTimerMsg) {
+        els.sitTimerMsg.textContent = "✨ 時間です！2分ほど立って歩き、歯の噛みしめ解除＆骨盤の血流をリセットしましょう。";
+      }
+      showToast("🪑 立ち上がりタイム！2分ほど立って歩き、骨盤の血流と噛みしめをリセットしましょう🌿");
+    }
+  }, 1000);
+  renderSitTimer();
 }
 
 // --- Morning Toilet 5-Minute Timer ---

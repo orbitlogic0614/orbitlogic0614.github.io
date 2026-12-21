@@ -13,6 +13,7 @@ const TIBET_ENABLED_KEY = "totonou_time_tibet_enabled";
 const TIBET_CFG_KEY = "totonou_time_tibet_cfg";
 const WORKOUT_ENABLED_KEY = "totonou_time_workout_enabled";
 const WORKOUT_CFG_KEY = "totonou_time_workout_cfg";
+const PELVIC_CFG_KEY = "totonou_time_pelvic_cfg";
 const HOUR_HEIGHT = 108; // px per hour (1.8px = 1min, 15min = 27px)
 
 const CATEGORIES = {
@@ -86,6 +87,23 @@ const SLEEPY_LABELS = {
   strong: "強い眠気・ブレインフォグ"
 };
 
+const SITTING_LABELS = {
+  short:     "少なめ（6時間未満）",
+  mid:       "ふつう（6〜8時間）",
+  long:      "長め（8〜10時間）",
+  very_long: "とても長い（10時間以上）"
+};
+
+const SITTING_ACTIONS = [
+  { id: "stand_break",     label: "⏰ 30〜45分ごとに立ち上がった" },
+  { id: "seated_move",     label: "🪑 座ったまま坐骨ゆらゆら・かかと上げ" },
+  { id: "stand_study",     label: "📖 立ち暗記・書見台を使った" },
+  { id: "cushion_foot",    label: "🛋️ 家のクッション・足台を使った" },
+  { id: "pelvic_relax",    label: "🧘 骨盤底筋・脱力リセット" },
+  { id: "warm_loose",      label: "🔥 仙骨・お腹温め／ゆるい服" },
+  { id: "hip_gas_release", label: "🦵 股関節ストレッチ／うつ伏せガス抜き" }
+];
+
 function normalizeBowel(val) {
   if (val === "good") return "b4";
   if (val === "hard") return "b2";
@@ -98,7 +116,7 @@ const SYMPTOM_TAGS = [
   { id: "gas",              label: "ガス多め", trigger: true },
   { id: "school_gas",       label: "学校・静かな場所でガス", trigger: true },
   { id: "clench",           label: "歯の噛みしめ・早食い", trigger: true },
-  { id: "bad_posture",      label: "猫背・長時間座り", trigger: true },
+  { id: "bad_posture",      label: "長時間座り・猫背（勉強等）", trigger: true },
   { id: "neck_stiff",       label: "首肩こり・スマホ首", trigger: true },
   { id: "eat_out",          label: "外食", trigger: true },
   { id: "wheat",            label: "小麦を食べた", trigger: true },
@@ -318,6 +336,7 @@ const EVENT_HABIT_MATCHERS = [
   { habitId: "toilet",       pattern: /トイレ/ },
   { habitId: "warmtea",      pattern: /麦茶|ほうじ茶|ペパーミント|温かい白湯|生姜|ジンジャー/ },
   { habitId: "posture_walk", pattern: /散歩|歩く|ガス抜き|骨盤/ },
+  { habitId: "sit_break",    pattern: /立ち上が|座り|着席|クッション|立ち暗記|骨盤底/ },
   { habitId: "neck_posture", pattern: /姿勢|猫背|首|胸開|チンタック/ },
   { habitId: "workout",      pattern: /筋トレ|腕立て|プランク|背筋|スクワット|肩回し|首回し|片足立ち|背伸び/ },
   { habitId: "private_time", pattern: /プライベート|自由時間|趣味|リフレッシュ|自分の時間/ },
@@ -393,7 +412,14 @@ const HABITS = [
     icon: "🚶",
     title: "食後10分以内に少し歩く・骨盤立て＆噛みしめ解除",
     sub: "食後5〜10分立つ／歩く・坐骨で骨盤を立てる・上下の歯を離す",
-    benefit: "食後高血糖の予防とガス抜きの一石二鳥になり、猫背による腹圧や無意識の噛みしめ呑気症も和らげます"
+    benefit: "食後高血糖の予防とガス抜きの一石二鳥になり、猫背による腹圧や無意識の噛みしめ呑気症を和らげます"
+  },
+  {
+    id: "sit_break",
+    icon: "🪑",
+    title: "着席時間対策（30〜45分ごとに立ち上がる・座り環境ケア）",
+    sub: "家勉強は30〜45分ごとに2分立つ／立ち暗記・授業中は座ったまま坐骨ゆらゆら＆かかと上げ・足を組まない坐骨座り",
+    benefit: "連続座位による陰部神経・骨盤底筋の圧迫疲労と血流低下を防ぎ、無意識のガス漏れ予防・下半身の巡り・集中力リセットにつながります"
   },
   {
     id: "neck_posture",

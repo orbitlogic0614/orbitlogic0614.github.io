@@ -121,10 +121,11 @@ function loadStore() {
           note: t.note,
           done: false
         })),
-        checkin: { mood: null, water: 0, sleepQuality: "", bloating: "", pain: "", bowel: "", stress: "", posture: "", sleepy: "", memo: "" },
+        checkin: { mood: null, water: 0, sleepQuality: "", bloating: "", pain: "", bowel: "", stress: "", posture: "", sleepy: "", sitting: "", memo: "" },
         habits: {},
         reuteri: false,
-        tags: []
+        tags: [],
+        sittingActions: []
       }
     }
   };
@@ -140,22 +141,24 @@ function getDayData(dateKey = currentDateKey) {
   if (!store.days[dateKey]) {
     store.days[dateKey] = {
       events: [],
-      checkin: { mood: null, water: 0, sleepQuality: "", bloating: "", pain: "", bowel: "", stress: "", posture: "", sleepy: "", memo: "" },
+      checkin: { mood: null, water: 0, sleepQuality: "", bloating: "", pain: "", bowel: "", stress: "", posture: "", sleepy: "", sitting: "", memo: "" },
       habits: {},
       reuteri: false
     };
   }
   const day = store.days[dateKey];
-  if (!day.checkin) day.checkin = { mood: null, water: 0, sleepQuality: "", bloating: "", pain: "", bowel: "", stress: "", posture: "", sleepy: "", memo: "" };
+  if (!day.checkin) day.checkin = { mood: null, water: 0, sleepQuality: "", bloating: "", pain: "", bowel: "", stress: "", posture: "", sleepy: "", sitting: "", memo: "" };
   if (day.checkin.bloating === undefined) day.checkin.bloating = "";
   if (day.checkin.pain === undefined) day.checkin.pain = "";
   if (day.checkin.bowel === undefined) day.checkin.bowel = "";
   if (day.checkin.stress === undefined) day.checkin.stress = "";
   if (day.checkin.posture === undefined) day.checkin.posture = "";
   if (day.checkin.sleepy === undefined) day.checkin.sleepy = "";
+  if (day.checkin.sitting === undefined) day.checkin.sitting = "";
   if (!day.habits) day.habits = {};
   if (day.reuteri === undefined) day.reuteri = false;
   if (!Array.isArray(day.tags)) day.tags = [];
+  if (!Array.isArray(day.sittingActions)) day.sittingActions = [];
   return day;
 }
 
@@ -177,6 +180,8 @@ const els = {
   closeSosModal: document.getElementById("closeSosModal"),
   sosStepsWrap: document.getElementById("sosStepsWrap"),
   sosOpenBreatheBtn: document.getElementById("sosOpenBreatheBtn"),
+  sosOpenPelvicBtn: document.getElementById("sosOpenPelvicBtn"),
+  sosOpenPostureBtn: document.getElementById("sosOpenPostureBtn"),
   sosApplyGentlePlanBtn: document.getElementById("sosApplyGentlePlanBtn"),
   notifyToggleBtn: document.getElementById("notifyToggleBtn"),
   themeToggleBtn: document.getElementById("themeToggleBtn"),
@@ -184,6 +189,7 @@ const els = {
   liveTime: document.getElementById("liveTime"),
   nowStatusText: document.getElementById("nowStatusText"),
   mmcLivePill: document.getElementById("mmcLivePill"),
+  sitLivePill: document.getElementById("sitLivePill"),
   completionSummary: document.getElementById("completionSummary"),
   completionBar: document.getElementById("completionBar"),
 
@@ -224,6 +230,8 @@ const els = {
   stressLevel: document.getElementById("stressLevel"),
   postureLevel: document.getElementById("postureLevel"),
   sleepyLevel: document.getElementById("sleepyLevel"),
+  sittingHours: document.getElementById("sittingHours"),
+  sittingActionSelector: document.getElementById("sittingActionSelector"),
   symptomTagSelector: document.getElementById("symptomTagSelector"),
   waterCount: document.getElementById("waterCount"),
   waterMinus: document.getElementById("waterMinus"),
@@ -348,10 +356,29 @@ const els = {
   workoutTimerStartBtn: document.getElementById("workoutTimerStartBtn"),
   workoutTimerNextBtn: document.getElementById("workoutTimerNextBtn"),
   workoutTimerResetBtn: document.getElementById("workoutTimerResetBtn"),
+  pelvicTimerTitle: document.getElementById("pelvicTimerTitle"),
+  pelvicTimerMsg: document.getElementById("pelvicTimerMsg"),
+  pelvicTimerDisplay: document.getElementById("pelvicTimerDisplay"),
+  pelvicTimerBar: document.getElementById("pelvicTimerBar"),
+  pelvicSetsInput: document.getElementById("pelvicSetsInput"),
+  pelvicRepProgress: document.getElementById("pelvicRepProgress"),
+  pelvicStartBtn: document.getElementById("pelvicStartBtn"),
+  pelvicResetBtn: document.getElementById("pelvicResetBtn"),
+  pelvicMarkHabitBtn: document.getElementById("pelvicMarkHabitBtn"),
+  sitTimerMsg: document.getElementById("sitTimerMsg"),
+  sitTimerDisplay: document.getElementById("sitTimerDisplay"),
+  sitTimerBar: document.getElementById("sitTimerBar"),
+  sitStartBtn: document.getElementById("sitStartBtn"),
+  sitResetBtn: document.getElementById("sitResetBtn"),
   openAutonomicGuideFromToolBtn: document.getElementById("openAutonomicGuideFromToolBtn"),
   openPostureToolFromGuideBtn: document.getElementById("openPostureToolFromGuideBtn"),
   openWorkoutToolFromGuideBtn: document.getElementById("openWorkoutToolFromGuideBtn"),
   openBreatheToolFromGuideBtn: document.getElementById("openBreatheToolFromGuideBtn"),
+  sgOpenPelvicBtn: document.getElementById("sgOpenPelvicBtn"),
+  sgChairOpenSitTimerBtn: document.getElementById("sgChairOpenSitTimerBtn"),
+  sgOpenBreatheBtn: document.getElementById("sgOpenBreatheBtn"),
+  sgOpenPostureBtn: document.getElementById("sgOpenPostureBtn"),
+  sgOpenToiletBtn: document.getElementById("sgOpenToiletBtn"),
   toiletTimerDisplay: document.getElementById("toiletTimerDisplay"),
   toiletTimerBar: document.getElementById("toiletTimerBar"),
   toiletTimerMsg: document.getElementById("toiletTimerMsg"),
@@ -513,23 +540,49 @@ function applyAppMode(mode, shouldRender = true) {
   }
 }
 
-// --- Scoring & Barometer Calculations ---
+// --- Scoring & Barometer Calculations (Max 120 pts / 120%) ---
+function calcBonusScore(day) {
+  let bonus = 0;
+  const habits = day.habits || {};
+  const morningDone = ["self_wake", "electrolyte", "misoshiru", "toilet"].every((id) => Boolean(habits[id]));
+  if (morningDone) bonus += 8;
+
+  const sitCount = Array.isArray(day.sittingActions) ? day.sittingActions.length : 0;
+  bonus += Math.min(6, sitCount * 2);
+
+  const water = day.checkin?.water || 0;
+  if (water >= 8) bonus += 3;
+
+  const hasExtraLog = Boolean(
+    (day.checkin?.memo && day.checkin.memo.trim()) ||
+    day.reuteri ||
+    (Array.isArray(day.tags) && day.tags.some((tid) => {
+      const def = SYMPTOM_TAGS.find((t) => t.id === tid);
+      return def && !def.trigger;
+    }))
+  );
+  if (hasExtraLog) bonus += 3;
+
+  return Math.min(20, bonus);
+}
+
 function calcDayScore(day, mode = getAppMode()) {
   if (!day) {
-    return { total: 0, habitPts: 0, schedulePts: 0, rhythmPts: 0, checkedCount: 0, mode };
+    return { total: 0, habitPts: 0, schedulePts: 0, rhythmPts: 0, bonusPts: 0, checkedCount: 0, mode };
   }
   const habits = day.habits || {};
   const checkedCount = HABITS.filter((h) => Boolean(habits[h.id])).length;
   const water = day.checkin?.water || 0;
   const sleepQ = Number(day.checkin?.sleepQuality || 0);
+  const bonusPts = calcBonusScore(day);
 
   if (mode === "simple") {
     const habitPts = Math.round((checkedCount / HABITS.length) * 70);
     const waterPts = Math.min(15, Math.round((water / 6) * 15));
     const sleepPts = sleepQ > 0 ? Math.round((sleepQ / 5) * 15) : 0;
     const rhythmPts = waterPts + sleepPts;
-    const total = Math.min(100, habitPts + rhythmPts);
-    return { total, habitPts, schedulePts: 0, rhythmPts, checkedCount, mode: "simple" };
+    const total = Math.min(120, habitPts + rhythmPts + bonusPts);
+    return { total, habitPts, schedulePts: 0, rhythmPts, bonusPts, checkedCount, mode: "simple" };
   }
 
   const habitPts = Math.round((checkedCount / HABITS.length) * 50);
@@ -552,8 +605,8 @@ function calcDayScore(day, mode = getAppMode()) {
   else if (sleepQ > 0) sleepPts = Math.round((sleepQ / 5) * 10);
 
   const rhythmPts = waterPts + sleepPts;
-  const total = Math.min(100, habitPts + schedulePts + rhythmPts);
-  return { total, habitPts, schedulePts, rhythmPts, checkedCount, mode: "schedule" };
+  const total = Math.min(120, habitPts + schedulePts + rhythmPts + bonusPts);
+  return { total, habitPts, schedulePts, rhythmPts, bonusPts, checkedCount, mode: "schedule" };
 }
 
 function calcBarometer(day) {
@@ -589,24 +642,37 @@ function calcBarometer(day) {
     if (val !== undefined) scores.push(val);
   }
   if (c.stress) {
-    const stressMap = { low: 95, mid: 65, high: 28 };
+    const stressMap = { low: 100, mid: 65, high: 28 };
     if (stressMap[c.stress] !== undefined) scores.push(stressMap[c.stress]);
   }
   if (c.posture) {
-    const postureMap = { good: 95, mild: 60, strong: 25 };
+    const postureMap = { good: 100, mild: 60, strong: 25 };
     if (postureMap[c.posture] !== undefined) scores.push(postureMap[c.posture]);
   }
   if (c.sleepy) {
-    const sleepyMap = { none: 95, mild: 60, strong: 25 };
+    const sleepyMap = { none: 100, mild: 60, strong: 25 };
     if (sleepyMap[c.sleepy] !== undefined) scores.push(sleepyMap[c.sleepy]);
   }
 
   if (scores.length === 0) return null;
-  const pct = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+  const basePct = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+  let boost = 0;
+  if (basePct >= 80) {
+    if (c.mood === 5) boost += 8;
+    const posTags = Array.isArray(day.tags)
+      ? day.tags.filter((tid) => {
+          const def = SYMPTOM_TAGS.find((t) => t.id === tid);
+          return def && !def.trigger;
+        }).length
+      : 0;
+    boost += Math.min(12, posTags * 3);
+  }
+  const pct = Math.min(120, basePct + boost);
 
   let label = "ふつう";
   let levelClass = "lvl-mid";
-  if (pct >= 80) { label = "絶好調"; levelClass = "lvl-great"; }
+  if (pct >= 105) { label = "超絶好調✨"; levelClass = "lvl-great"; }
+  else if (pct >= 80) { label = "絶好調"; levelClass = "lvl-great"; }
   else if (pct >= 65) { label = "良好"; levelClass = "lvl-good"; }
   else if (pct >= 45) { label = "ふつう"; levelClass = "lvl-mid"; }
   else if (pct >= 30) { label = "お疲れ気味"; levelClass = "lvl-low"; }
@@ -615,12 +681,19 @@ function calcBarometer(day) {
   return { pct, label, levelClass };
 }
 
-// --- Gentle Chime (Web Audio API) ---
+// --- Gentle Chime (Web Audio API with shared AudioContext) ---
+let sharedAudioCtx = null;
 function playGentleChime() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+    const ctx = sharedAudioCtx;
     const notes = [523.25, 659.25]; // C5 -> E5 soft chime
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();

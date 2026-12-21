@@ -17,6 +17,11 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <noscript>
+    <div style="padding:14px 18px; background:#fcecec; color:#8b2626; font-size:14px; text-align:center;">
+      この体調管理アプリを利用するには、ブラウザのJavaScriptを有効にしてください。
+    </div>
+  </noscript>
   <div class="app-shell">
     <!-- Top Header -->
     <header class="app-header">
@@ -50,7 +55,7 @@
         <button type="button" class="btn btn-sos" id="sosBtn" title="いまお腹がつらい時の即効セルフケアを開く">
           <span>🆘</span><span class="hide-sm">お腹SOS</span>
         </button>
-        <button type="button" class="btn btn-soft" id="toolsBtn" title="深呼吸・姿勢リセット体操・自律神経筋トレ・チベット体操・トイレ5分タイマーを開く">
+        <button type="button" class="btn btn-soft" id="toolsBtn" title="深呼吸・姿勢リセット・自律神経筋トレ・骨盤底筋/座位リセット・チベット体操・トイレ5分を開く">
           <span>🧰</span><span class="hide-sm">ケアツール</span>
         </button>
         <button type="button" class="btn btn-soft" id="guideBtn" title="IBSタイプ診断・自律神経・姿勢・血糖値・FODMAP食材・レシピ＆MMCガイドを開く">
@@ -74,6 +79,7 @@
       </div>
       <div class="now-status" id="nowStatusText">読み込み中...</div>
       <div class="mmc-live-pill" id="mmcLivePill" hidden>🧹 MMC計算中...</div>
+      <button type="button" class="sit-live-pill" id="sitLivePill" hidden title="クリックして座位リセットタイマーを開く">🪑 座位 --:--</button>
       <div class="now-progress-wrap">
         <span class="now-progress-label" id="completionSummary">達成 0 / 0</span>
         <div class="progress-bar-bg">
@@ -196,7 +202,7 @@
               <div class="barometer-track">
                 <div class="barometer-fill score-fill" id="scoreFill" style="width: 0%"></div>
               </div>
-              <div class="meter-sub" id="scoreBreakdown">習慣 0/70・リズム 0/30</div>
+              <div class="meter-sub" id="scoreBreakdown">習慣 0/70・リズム 0/30・ボーナス +0/20</div>
             </div>
           </div>
 
@@ -226,13 +232,24 @@
             <h2>今日の整え習慣チェック</h2>
             <div class="card-header-right">
               <button type="button" class="ibs-pill-btn" id="habitIbsPill" title="クリックしてIBSタイプを変更">🩺 便秘型</button>
-              <span class="badge" id="habitProgressBadge">0 / 14</span>
+              <span class="badge" id="habitProgressBadge">0 / 15</span>
             </div>
           </div>
 
           <!-- Morning Active Routine Relay Strip -->
           <div class="morning-relay-box" id="morningRelayBox" aria-label="朝の攻めルーティン進捗">
             <!-- 4-step morning relay injected by JS -->
+          </div>
+
+          <!-- Quick 1-Tap Care Tools Strip -->
+          <div class="quick-tools-strip" aria-label="ケアツールへすぐ移動">
+            <span class="quick-tools-label">🧰 すぐ使う：</span>
+            <button type="button" class="quick-tool-pill" data-qtool="breathe">🫧 深呼吸</button>
+            <button type="button" class="quick-tool-pill" data-qtool="posture">🧍 姿勢リセット</button>
+            <button type="button" class="quick-tool-pill" data-qtool="workout">💪 筋トレ10種</button>
+            <button type="button" class="quick-tool-pill" data-qtool="pelvic">🪑 骨盤/座位タイマー</button>
+            <button type="button" class="quick-tool-pill" data-qtool="tibet">🧘 チベット</button>
+            <button type="button" class="quick-tool-pill" data-qtool="toilet">🚽 トイレ5分</button>
           </div>
 
           <div class="habit-list" id="habitList">
@@ -351,6 +368,23 @@
             </div>
           </div>
 
+          <div class="metric-box">
+            <label for="sittingHours">🪑 1日の着席時間（学校＋家勉強などの目安）</label>
+            <select id="sittingHours" class="select-sm full-width">
+              <option value="">未選択</option>
+              <option value="short">少なめ（6時間未満・よく動いた）</option>
+              <option value="mid">ふつう（6〜8時間）</option>
+              <option value="long">長め（8〜10時間）</option>
+              <option value="very_long">とても長い（10時間以上・座りっぱなし）</option>
+            </select>
+            <div class="sitting-actions-wrap">
+              <span class="metric-hint">実施した着席対策（複数タップOK）</span>
+              <div class="tag-selector" id="sittingActionSelector">
+                <!-- Sitting countermeasures injected by JS -->
+              </div>
+            </div>
+          </div>
+
           <div class="metric-box water-metric-box">
             <div class="water-metric-top">
               <label for="waterCount">💧 日中の水分補給（コップ・目安6〜8杯）</label>
@@ -372,7 +406,7 @@
 
           <div class="checkin-group">
             <label class="checkin-label" for="dailyMemo">体調・食事メモ（気づき）</label>
-            <textarea id="dailyMemo" class="textarea" rows="2" placeholder="例：朝の電解質ウォーターと味噌汁で調子が良い、食後に少し張った..."></textarea>
+            <textarea id="dailyMemo" class="textarea" rows="2" placeholder="例：朝の水とみそ汁で調子が良い、食後に5分歩いた、30分ごとに立ち上がった..."></textarea>
           </div>
         </section>
         </div>
@@ -616,6 +650,7 @@
           <button type="button" class="chip active" data-ttab="breathe">🫧 深呼吸タイマー</button>
           <button type="button" class="chip" data-ttab="posture">🧍 姿勢リセット体操</button>
           <button type="button" class="chip" data-ttab="workout">💪 自律神経筋トレ</button>
+          <button type="button" class="chip" data-ttab="pelvic">🪑 骨盤底筋・座位リセット</button>
           <button type="button" class="chip" data-ttab="tibet">🧘 チベット体操</button>
           <button type="button" class="chip" data-ttab="toilet">🚽 朝のトイレ5分</button>
         </div>
@@ -759,6 +794,68 @@
 
           <div class="tibet-done-bar">
             <button type="button" class="btn btn-soft btn-sm full-width" id="workoutMarkHabitBtn">✅ 今日の習慣「自律神経に効く筋トレ」を完了にする</button>
+          </div>
+        </div>
+
+        <!-- Tool Tab 1d: Pelvic Floor Relaxation/Control + Home Sit-Break Timer -->
+        <div class="guide-panel" data-tpanel="pelvic" hidden>
+          <p class="guide-note"><strong>ねらい</strong>：椅子に座ると無意識にガスが漏れやすい方に向けて、①<strong>骨盤底筋の過緊張リセット（締める＋10秒完全脱力）</strong>と、②<strong>家の座りっぱなし防止（30/45分立ち上がりアラーム）</strong>の2つを実践できます。</p>
+
+          <!-- Pelvic Floor Rhythm Timer -->
+          <div class="toilet-timer-box tool-guide-timer">
+            <div class="toilet-timer-top">
+              <div>
+                <h3 class="toilet-timer-title" id="pelvicTimerTitle">🪑 骨盤底筋リズム（吸ってゆるむ → 5秒締める → 10秒脱力）</h3>
+                <p class="toilet-timer-sub" id="pelvicTimerMsg">全力で力まず、最後の「10秒完全に脱力」でゆるむ感覚を覚えるのがポイントです。</p>
+              </div>
+              <div class="toilet-timer-display" id="pelvicTimerDisplay">00:04</div>
+            </div>
+            <div class="barometer-track">
+              <div class="barometer-fill" id="pelvicTimerBar" style="width: 100%"></div>
+            </div>
+            <div class="tool-config-row" style="margin-top:4px; border-top:none; padding-top:0;">
+              <label class="tool-cfg-item">
+                <span>目標回数</span>
+                <input type="number" id="pelvicSetsInput" class="tool-num-input" min="3" max="15" step="1" value="5" />
+                <span>回</span>
+              </label>
+              <span class="subtle-text" id="pelvicRepProgress">進捗：0 / 5回</span>
+            </div>
+            <div class="toilet-timer-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="pelvicStartBtn">▶ スタート</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pelvicResetBtn">リセット</button>
+              <div class="spacer"></div>
+              <button type="button" class="btn btn-soft btn-sm" id="pelvicMarkHabitBtn">✅ 着席時間対策を完了</button>
+            </div>
+          </div>
+
+          <!-- Home Sit-Break Timer (keeps running even if modal is closed) -->
+          <div class="toilet-timer-box tool-guide-timer">
+            <div class="toilet-timer-top">
+              <div>
+                <h3 class="toilet-timer-title">🏠 家の座りっぱなし防止（立ち上がりリセット）</h3>
+                <p class="toilet-timer-sub" id="sitTimerMsg">家の勉強や作業中に起動しておくと、時間になったらチャイムで「2分立ち上がり」をお知らせします（画面を閉じても継続）。</p>
+              </div>
+              <div class="toilet-timer-display" id="sitTimerDisplay">30:00</div>
+            </div>
+            <div class="barometer-track">
+              <div class="barometer-fill" id="sitTimerBar" style="width: 100%"></div>
+            </div>
+            <div class="toilet-timer-actions">
+              <button type="button" class="chip active" data-sitmins="30">30分</button>
+              <button type="button" class="chip" data-sitmins="45">45分</button>
+              <button type="button" class="btn btn-primary btn-sm" id="sitStartBtn">▶ スタート</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="sitResetBtn">リセット</button>
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <h3>💡 立ち上がり（2分）＆ 座ったままできるリセット</h3>
+            <ul>
+              <li><strong>【立てる時（家・休み時間）】</strong>2分ほど立って歩く ＋ <strong>アキレス腱伸ばし</strong> ＋ 上下の歯を離して長い息を3回吐く。</li>
+              <li><strong>【座ったまま（授業中・テスト中）】</strong>①<strong>坐骨ゆらゆら体重移動</strong>（左右のお尻に5秒ずつ交互に重心）、②<strong>静かなかかと上げ下げ</strong>（10〜15回でふくらはぎポンプ）、③<strong>小さな骨盤ゆらし</strong>（立てる⇔戻す×3〜5回）で陰部神経と骨盤底の血流をこっそり回復。</li>
+              <li>戻ったら<strong>坐骨で座り、足を組まず両足裏を床（足台）へ</strong>着けて再開する。</li>
+            </ul>
           </div>
         </div>
 
@@ -1322,53 +1419,211 @@
             腸や筋肉の重い病気であれば、家でも同じように起きます。学校や静かな教室でだけ食後に無意識のガスや張りが起きるのは、<strong>脳と腸が自律神経で連動する「腸脳相関（IBSガス型）」＋「緊張性の呑気症」</strong>の典型的な反応です。意志の弱さや性格のせいではありません。
           </div>
 
-          <div class="guide-card">
-            <h3>🔎 食後に椅子へ座ると起きやすい4つの仕組み</h3>
-            <ul>
-              <li><strong>胃結腸反射（いけつちょうはんしゃ）</strong>：食後に胃へ食べ物が入ると大腸が一気に動き出し、溜まっていたガスが直腸へ押し出されます。</li>
-              <li><strong>座る姿勢（特に猫背）による腹圧</strong>：硬い椅子に前かがみで座るとお腹が折れて腹圧が高まり、ガスが出口へ押し出されやすくなります。</li>
-              <li><strong>緊張性の呑気症（空気の飲み込み）</strong>：授業中の無意識な<strong>歯の噛みしめ</strong>・つばの飲み込み・限られた時間での早食いで、家より大量の空気を飲み込みます。</li>
-              <li><strong>予期不安と「我慢し続ける疲労」</strong>：「音が出たらどうしよう」という緊張が腸をさらに過敏にし、力を入れ続けることで骨盤底筋が疲れてふっと抜けた瞬間に漏れやすくなります（また緊張時は「出た気がする」という感覚の誤作動も起きやすくなります）。</li>
-            </ul>
+          <!-- Sub-tabs inside School/Gas Guide for instant access -->
+          <div class="autonomic-subtabs" role="tablist" aria-label="学校・ガス漏れ対策カテゴリ">
+            <button type="button" class="chip active" data-sgsub="school">⚡ 授業中・学校対策</button>
+            <button type="button" class="chip" data-sgsub="overview">🔗 全体像・脳/腸/肛門</button>
+            <button type="button" class="chip" data-sgsub="chair">🏠 家の椅子・勉強環境</button>
+            <button type="button" class="chip" data-sgsub="pelvic">💪 骨盤底筋・相談先</button>
           </div>
 
-          <div class="guide-card">
-            <h3>🪑 授業中・座ったままできる即効テクニック</h3>
-            <ul>
-              <li><strong>上下の歯を離す（噛みしめ解除）</strong>：気づいた瞬間に奥歯の力を抜き、あごをゆるめると空気の飲み込み（呑気症）が止まります。</li>
-              <li><strong>骨盤を立てて背筋を軽く伸ばす</strong>：猫背でお腹をつぶさず、椅子に深く座り直してお腹への圧迫をフッと抜きます。</li>
-              <li><strong>こっそり長い息を吐く</strong>：鼻から軽く4秒吸い、口から細く7〜8秒かけて吐きます。吐く息で副交感神経が働き、腸のけいれんが落ち着きます。</li>
-              <li><strong>感覚の誤作動を実況リセット</strong>：「出たかも…」と不安になったら「今は緊張で感覚が過敏なだけ」と心の中でつぶやき、黒板やノートの文字へ意識を戻します。</li>
-            </ul>
-          </div>
+          <!-- Sub-panel 0: Holistic Chain (Sitting -> Posture -> Brain -> Gut -> Anus/Pelvic Floor) -->
+          <div class="autonomic-subpanel" data-sgsubpanel="overview" hidden>
+            <div class="guide-card">
+              <h3>🔗 なぜ「座る」だけで連鎖が起きるのか？（全体像）</h3>
+              <p class="ibs-sub-note">座り方・姿勢・脳・腸・肛門（骨盤底）は1本の鎖のようにつながっています。どこかに負担がかかると、次の流れで無意識のガス漏れが起きやすくなります。</p>
+              <div class="sibo-loop-box" style="margin-top:8px;">
+                <strong>📍 連鎖の流れ</strong>
+                <p><strong>長時間の座位・前かがみ勉強</strong> → <strong>【姿勢】</strong>猫背・スマホ首・骨盤後傾・股関節硬直 → <strong>【脳】</strong>浅い呼吸・交感神経ON・歯の噛みしめ（呑気症）・予期不安 → <strong>【腸】</strong>腹圧↑・胃結腸反射・MMC低下・隠れ便秘 → <strong>【肛門・骨盤底】</strong>陰部神経の圧迫（感覚鈍化）＋過緊張疲労 → <strong>無意識のガス漏れ</strong></p>
+              </div>
+            </div>
 
-          <div class="fodmap-grid">
-            <div class="guide-card fodmap-good">
-              <h3>⏰ 昼休み・食後の5分ルール</h3>
+            <div class="sibo-compare-grid">
+              <div class="sibo-box sibo-small">
+                <h4>🧠 脳への影響</h4>
+                <ul>
+                  <li><strong>交感神経の過緊張</strong>：静かな教室や連続勉強で脳が休めず、腸へ過敏・けいれんの信号を送る。</li>
+                  <li><strong>予期不安＆誤作動</strong>：「出たらどうしよう」が噛みしめと力みを強め、腸の振動を「漏れた」と誤認することも。</li>
+                  <li><strong>ブレインフォグ</strong>：浅い呼吸・首の血流低下・血糖乱高下で集中力が落ちる。</li>
+                </ul>
+              </div>
+              <div class="sibo-box sibo-large">
+                <h4>🫧 腸への影響</h4>
+                <ul>
+                  <li><strong>物理的な圧迫</strong>：猫背でお腹が折り畳まれ、腹圧が上がって直腸のガスが出口へ押される。</li>
+                  <li><strong>呑気症＋胃結腸反射</strong>：集中時の噛みしめ・早食いの空気と、食後すぐ座るリズムが重なる。</li>
+                  <li><strong>MMC低下＆隠れ便秘</strong>：運動不足でぜん動が落ち、奥に残った便の隙間からガスだけが漏れやすい。</li>
+                </ul>
+              </div>
+              <div class="sibo-box sibo-imo">
+                <h4>🪑 肛門・骨盤底・神経への影響</h4>
+                <ul>
+                  <li><strong>陰部神経の圧迫</strong>：硬い座面でお尻の底の血流が落ち、正座のしびれのように「ガスが来た」感覚と閉じる指令が一時的に鈍る。</li>
+                  <li><strong>弱り＋過緊張疲労</strong>：歩かず持久力が落ちる一方、力み続けることで筋肉が硬く疲労して反応できなくなる。</li>
+                  <li><strong>横隔膜との連動崩れ</strong>：浅い呼吸では骨盤底筋も連動して動きにくい。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>💡 大切な3つの気づき（安心ポイント）</h3>
               <ul>
-                <li><strong>食後すぐのトイレリセット</strong>：午後の授業前に必ず一度トイレへ行き、座ってガスを抜いておく。</li>
-                <li><strong>食後は5〜10分立つ・歩く</strong>：すぐ席に座り込まず、廊下を少し歩くとガスが安全に抜けます。</li>
-                <li><strong>昼食の食べ方</strong>：汁物をすすらない・早食いを避ける・冷たい飲み物や炭酸を控える。</li>
-                <li><strong>ウエストをゆるめる</strong>：ベルトやホックを少し緩め、座った時の腹圧を下げます。</li>
+                <li><strong>① 「学校だけ」ではなく「1日10時間超の累積座位」が土台</strong>：学校（6〜7時間）＋家の勉強（4〜6時間）で回復時間がゼロになり、神経と筋肉の疲労が翌日へ持ち越されているケースが多いです。</li>
+                <li><strong>② 「壊れた」のではなく「圧迫・血流低下・過緊張」</strong>：立っている時や休日に起きにくいなら、神経の損傷ではなく機能的な疲労の可能性が高く、<strong>圧迫を外す＋脱力＋血流回復</strong>で改善しやすいです。</li>
+                <li><strong>③ 勉強を減らさず、やり方を変えると勉強効率も上がる</strong>：立ち暗記・30〜45分ごとの2分立ち上がり・書見台・15分オフ時間は、お腹だけでなく脳の血流と記憶力も高めます。</li>
               </ul>
             </div>
-            <div class="guide-card fodmap-good">
-              <h3>💪 骨盤底筋ケア（ガスコントロール）</h3>
+          </div>
+
+          <!-- Sub-panel 1: Immediate School & Classroom Techniques -->
+          <div class="autonomic-subpanel" data-sgsubpanel="school">
+            <div class="fodmap-grid">
+              <div class="guide-card fodmap-good">
+                <h3>🪑 授業中・座ったまま即効テクニック</h3>
+                <ul>
+                  <li><strong>左右の「坐骨ゆらゆら体重移動」</strong>：右のお尻に5秒→左に5秒と静かに重心を移し、陰部神経への一点圧迫と血流低下をリセット。</li>
+                  <li><strong>静かな「かかと上げ下げ」＆小さな骨盤ゆらし</strong>：音を立てずかかとを10〜15回上げ下げ（ふくらはぎポンプ）＋骨盤を小さく立てる⇔戻すで骨盤内の血流を回復。</li>
+                  <li><strong>上下の歯とお尻の底を同時にゆるめる</strong>：奥歯の噛みしめ解除（呑気症ストップ）＋4秒吸って7〜8秒細く吐く息で骨盤底の過緊張をほどく。</li>
+                  <li><strong>足を組まず両足裏を床へ＋お腹を縦に伸ばす</strong>：坐骨で座り直し、みぞおちとおへその間を縦に広げて腹圧を逃がす。</li>
+                  <li><strong>感覚の誤作動を実況リセット</strong>：「出たかも…」と不安になったら「今は緊張で感覚が過敏なだけ」と心でつぶやき、黒板やノートへ意識を戻す。</li>
+                </ul>
+              </div>
+              <div class="guide-card fodmap-good">
+                <h3>⏰ 昼休み・食後の5分ルール</h3>
+                <ul>
+                  <li><strong>食後すぐのトイレリセット</strong>：午後の授業前に必ず一度トイレへ行き、座ってガスを抜いておく。</li>
+                  <li><strong>食後は5〜10分立つ・歩く</strong>：すぐ席に座り込まず廊下を少し歩くと、ガス抜き＋血糖値安定の一石二鳥。</li>
+                  <li><strong>昼食の食べ方</strong>：汁物をすすらない・早食いを避ける・冷たい飲み物や炭酸を控える。</li>
+                  <li><strong>ウエストをゆるめる</strong>：ベルトやホックを少し緩め、座った時の腹圧を下げます。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>🔎 なぜ椅子に座ると無意識に漏れやすいのか？（5つの仕組み）</h3>
               <ul>
-                <li><strong>ケーゲル体操（1日1〜2回）</strong>：呼吸を止めずにお尻の穴をキュッと<strong>5秒締めて、10秒ふーっとゆるめる</strong>×5〜10回。</li>
+                <li><strong>① 胃結腸反射</strong>：食後に胃へ食べ物が入ると大腸が一気に動き、溜まっていたガスが直腸へ押し出されます。</li>
+                <li><strong>② 猫背・仙骨座りによる腹圧</strong>：骨盤が後ろに倒れるとお腹と横隔膜が折り畳まれ、ガスが出口へ押し出されます。</li>
+                <li><strong>③ 硬い座面による骨盤底筋・陰部神経の圧迫</strong>：お尻の底の血流が落ち、締める力の低下や「ガスが来た」感覚の鈍化を招きます。</li>
+                <li><strong>④ 緊張性の呑気症</strong>：授業中の無意識な歯の噛みしめ・つばの飲み込み・早食いで、家より多くの空気を飲み込みます。</li>
+                <li><strong>⑤ 骨盤底筋の「過緊張（力みすぎ疲労）」</strong>：「絶対に出さない」と力を入れ続けると筋肉が疲労し、ふっと抜けた瞬間に漏れやすくなります。</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Sub-panel 2: Home Chair & Cushion Ergonomics -->
+          <div class="autonomic-subpanel" data-sgsubpanel="chair" hidden>
+            <div class="guide-card">
+              <h3>🏠 なぜ「家の椅子対策」が学校にも効くのか？</h3>
+              <p class="ibs-sub-note">学校で椅子を変えられなくても、家の勉強・スマホ・食事中に悪い椅子環境で座り続けると<strong>骨盤底筋と陰部神経の疲労・猫背グセが毎日蓄積</strong>します。家の椅子を整えて筋肉と神経を回復させ、正しい「坐骨座り」を体に覚え込ませることが一番の近道です。</p>
+
+              <!-- Visual 3-card Cushion Selector Guide -->
+              <div class="snack-scene-grid">
+                <div class="snack-scene-card">
+                  <span class="snack-scene-badge is-best">◎ いちばんおすすめ</span>
+                  <h4>U字カットアウト／前下がり傾斜</h4>
+                  <p>尾てい骨〜肛門・会陰部が座面に直接当たらず、<strong>骨盤底筋と陰部神経の圧迫を大幅に軽減</strong>。前傾傾斜で自然に骨盤も立ちます。</p>
+                  <div class="snack-examples">特徴：後ろが抜けたU字型・中央スリット型・ウェッジ型</div>
+                </div>
+                <div class="snack-scene-card">
+                  <span class="snack-scene-badge is-sub">○ サポート・お守り</span>
+                  <h4>立体骨盤サポート／消音・消臭</h4>
+                  <p>左右の坐骨をホールドして仙骨座りを防止。活性炭入り消音・消臭タイプは「予期不安」を下げ、結果的にガスが落ち着くことも。</p>
+                  <div class="snack-examples">用途：姿勢のクセ直し／自宅や持ち込める環境のお守り</div>
+                </div>
+                <div class="snack-scene-card">
+                  <span class="snack-scene-badge is-avoid">⚠️ 選び方の注意</span>
+                  <h4>普通の丸いドーナツ型（円座）</h4>
+                  <p>穴のフチがお尻の組織を内側に引っ張り、かえって<strong>圧迫やうっ血が強まる</strong>ことがあります。選ぶなら後ろが開いたU字型が安心です。</p>
+                  <div class="snack-examples">対策：丸穴タイプよりU字／スリット型を優先</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>📐 家の椅子・机の調整 ＋ 📚 勉強効率も上がる家勉強の工夫</h3>
+              <ul>
+                <li><strong>① 椅子の高さ（オープンヒップ）＆足台</strong>：お尻（坐骨）が膝より<strong>ほんの少し高くなる</strong>高さに調整し、足台で両足裏を全面着けるとお腹の折り畳みと骨盤のねじれを防げます。</li>
+                <li><strong>② 書見台（ブックスタンド）＆画面の高さ</strong>：参考書やノートを斜めに立てて目線を上げると、うつむき・猫背・腹圧上昇のクセが学校でも出にくくなります。</li>
+                <li><strong>③ 「暗記・音読・見直し」は立って行う</strong>：10〜15分だけでも立って（または歩きながら）勉強すると骨盤の圧迫がゼロになり、脳の血流も上がって記憶に残りやすくなります。</li>
+                <li><strong>④ 30〜45分勉強 → 2分立ち上がりリセット</strong>：連続座位で神経と血流を圧迫しないよう、タイマーで立ち上がりアキレス腱伸ばし・背伸び・噛みしめ解除を行いましょう。</li>
+                <li><strong>⑤ 夜は15分でも完全オフ（プライベートタイム）</strong>：寝る直前まで勉強モードだと交感神経が切れず夜間MMCと睡眠が落ちます。短くても頭をオフにする時間が翌日を守ります。</li>
+              </ul>
+              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="sgChairOpenSitTimerBtn">⏰ 家の座りっぱなし防止タイマー（30/45分）を開く</button>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>✨ さらに効果が出やすい＋αの対策（温め・服装・物理ガス抜き・空気予防）</h3>
+              <ul>
+                <li><strong>🔥 仙骨（お尻の上）とお腹を温める＋帰宅後は即ゆるい服</strong>：冷えによる腸のけいれんと腹圧を下げ、骨盤内の血流と副交感神経をゆるめます。</li>
+                <li><strong>👖 消臭機能付きインナー（消臭パンツ）をお守りに</strong>：市販の消臭インナーを履くだけで「匂いへの予期不安」が大きく減り、緊張によるガス自体が落ち着くことがあります。</li>
+                <li><strong>🌙 寝る前・朝の「うつ伏せゴロゴロ（10分）」</strong>：うつ伏せで左右にゆっくり転がると大腸のカーブに溜まったガスが移動し、登校・外出前に物理的に出し切りやすくなります。</li>
+                <li><strong>🦵 風呂上がりの「股関節の前側（腸腰筋）ストレッチ」</strong>：片膝立ちで前へ軽く体重をかけて20秒伸ばすと、座りっぱなしで縮んだ股関節がほぐれ、翌日の坐骨座りがラクになります。</li>
+                <li><strong>👃 ストロー／ラッパ飲み回避＆鼻呼吸（鼻づまりケア）</strong>：コップから静かに飲む・鼻炎があれば耳鼻科ケアを行うことで、無意識の空気の飲み込み（呑気症）をさらに減らせます。</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Sub-panel 3: Pelvic Floor Care & Support -->
+          <div class="autonomic-subpanel" data-sgsubpanel="pelvic" hidden>
+            <div class="guide-card">
+              <h3>💪 骨盤底筋ケア（力みすぎ疲労をほどく「締める＋完全脱力」）</h3>
+              <p class="ibs-sub-note">実は若い方や緊張しやすい方ほど、筋力不足より<strong>「力みすぎによる過緊張疲労」</strong>が多いです。呼吸に合わせて「完全にゆるめる」までを1セットで行います（1日1〜2回・5〜10往復）。</p>
+
+              <div class="sibo-compare-grid" style="margin-top:8px;">
+                <div class="sibo-box sibo-small">
+                  <h4>① 吸う（ふわっとゆるめる）</h4>
+                  <ul>
+                    <li>鼻からやさしく息を吸いながら、お腹とお尻の底をふわっと広げて力を抜く。</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-large">
+                  <h4>② 吐く（軽く5秒締める）</h4>
+                  <ul>
+                    <li>口から吐きながら、お尻の穴を軽く上へ引き上げるイメージで<strong>5秒だけ</strong>締める（全力で力まない）。</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-imo">
+                  <h4>③ 脱力（10秒完全に休む）</h4>
+                  <ul>
+                    <li>ふーっと力を抜いて<strong>10秒間完全に脱力</strong>。この「ゆるむ感覚」を覚えるのが過緊張リセットのカギです。</li>
+                  </ul>
+                </div>
+              </div>
+
+              <ul style="margin-top:8px;">
                 <li><strong>トイレで強くいきまない</strong>：強いいきみは骨盤底筋を傷めます。前かがみ＋足台・5分以内を守りましょう。</li>
-                <li><strong>隠れ便秘の解消</strong>：奥に便が溜まっていると、隙間からガスだけが漏れやすくなります。</li>
+                <li><strong>隠れ便秘の解消</strong>：奥に便が溜まっていると隙間からガスだけが漏れやすくなります。</li>
               </ul>
-            </div>
-          </div>
 
-          <div class="guide-card">
-            <h3>🤝 学校・医療機関の頼り方（一人で抱え込まない）</h3>
-            <ul>
-              <li><strong>学校での環境調整</strong>：保健室の先生・担任・スクールカウンセラーに「お腹の体質で静かな授業中に緊張しやすい」と伝え、<strong>後ろや端の席・つらい時の一時退出</strong>の許可をもらうだけで「逃げ道がある」安心感から症状が軽くなることが多いです。</li>
-              <li><strong>市販の消泡剤を「お守り」にする選択肢</strong>：胃腸内のガスの泡をつぶす消泡剤（ジメチコン配合など）をカバンに入れておくだけでも予期不安が和らぐことがあります（服用は薬剤師・医師に相談）。</li>
-              <li><strong>医療機関（消化器内科・小児科・大腸肛門科）</strong>：「家では起きないが学校で食後に無意識のガスが出て困っている」と伝えれば、消泡剤・腸の動きを整える薬・漢方・骨盤底筋指導など、学生さん向けの具体的なサポートが受けられます。</li>
-            </ul>
+              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="sgOpenPelvicBtn">🪑 骨盤底筋・座位リセットツールを開く</button>
+                <button type="button" class="btn btn-soft btn-sm" id="sgOpenBreatheBtn">🫧 4-7-8 深呼吸タイマー</button>
+                <button type="button" class="btn btn-soft btn-sm" id="sgOpenPostureBtn">🧍 姿勢リセット体操</button>
+                <button type="button" class="btn btn-soft btn-sm" id="sgOpenToiletBtn">🚽 朝のトイレ5分タイマー</button>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>🗺️ 改善の優先順位3ステップ（負担が少ないものから）</h3>
+              <ol style="margin:6px 0 0; padding-left:18px; font-size:0.8rem; color:var(--text-muted); line-height:1.6;">
+                <li><strong>物理と空気を止める（即効◎）</strong>：歯の噛みしめ解除・早食い＆すすり飲み防止・昼食後のトイレ＆5分歩行・ウエスト緩め・足を組まない坐骨座り。</li>
+                <li><strong>家の椅子と骨盤底で土台を回復（持続◎）</strong>：家の椅子にU字／前傾クッション＋足台を導入し、30〜45分ごとに立ち上がる＋呼吸連動「締める＆10秒完全脱力」。</li>
+                <li><strong>ガス量と安心感を整える（根本◎）</strong>：低FODMAP＆MMC（食間4〜5時間）でガス総量を減らし、つらい時は消化器内科・大腸肛門科で消泡剤や専門指導を味方につける。</li>
+              </ol>
+            </div>
+
+            <div class="guide-card">
+              <h3>🤝 学校・医療機関の頼り方（一人で抱え込まない）</h3>
+              <ul>
+                <li><strong>学校での環境調整</strong>：保健室の先生・担任・スクールカウンセラーに「お腹の体質で静かな授業中に緊張しやすい」と伝え、<strong>後ろや端の席・つらい時の一時退出</strong>の許可をもらうだけで「逃げ道がある」安心感から症状が軽くなることが多いです。</li>
+                <li><strong>市販の消泡剤を「お守り」にする選択肢</strong>：胃腸内のガスの泡をつぶす消泡剤（ジメチコン配合など）をカバンに入れておくだけでも予期不安が和らぐことがあります（服用は薬剤師・医師に相談）。</li>
+                <li><strong>医療機関（消化器内科・小児科・大腸肛門科）</strong>：「椅子に座ると無意識のガスが出て困っている」と伝えれば、消泡剤（ジメチコン）・消化管運動調整薬・体質に合う漢方薬（大建中湯／桂枝加芍薬湯等）・骨盤底筋の専門指導（バイオフィードバック等）といった具体的なサポートが受けられます。</li>
+              </ul>
+              <p class="ibs-sub-note" style="margin-top:6px;">🏥 <strong>早めの受診目安</strong>：立っていても常に漏れる、お尻や股のしびれが続く、強い腰痛・足のしびれ、血便・急な体重減少・強い腹痛・発熱・便漏れを伴う場合は、早めに消化器内科・大腸肛門科（しびれは整形外科）へご相談ください。</p>
+            </div>
           </div>
         </div>
 
@@ -1562,7 +1817,9 @@
         </div>
 
         <div class="sos-quick-actions">
-          <button type="button" class="btn btn-soft btn-sm" id="sosOpenBreatheBtn">🫧 4-7-8 深呼吸タイマーを開く</button>
+          <button type="button" class="btn btn-soft btn-sm" id="sosOpenBreatheBtn">🫧 4-7-8 深呼吸タイマー</button>
+          <button type="button" class="btn btn-soft btn-sm" id="sosOpenPelvicBtn">🪑 骨盤底筋・脱力タイマー</button>
+          <button type="button" class="btn btn-soft btn-sm" id="sosOpenPostureBtn">🧍 姿勢リセット体操</button>
           <button type="button" class="btn btn-primary btn-sm schedule-only" id="sosApplyGentlePlanBtn">🛌 今日は「省エネ腸ケア」プランにする</button>
         </div>
 

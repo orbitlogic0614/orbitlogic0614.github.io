@@ -8,40 +8,43 @@ function renderBarometerAndScore() {
   const score = calcDayScore(day);
   const baro = calcBarometer(day);
 
-  // Barometer UI
+  // Barometer UI (max 120%)
   if (baro) {
     els.barometerValue.textContent = `${baro.pct}%`;
-    els.barometerFill.style.width = `${baro.pct}%`;
+    els.barometerFill.style.width = `${Math.min(100, Math.round((baro.pct / 120) * 100))}%`;
     els.barometerFill.className = `barometer-fill ${baro.levelClass}`;
-    els.barometerStatus.textContent = `状態：${baro.label}`;
+    els.barometerStatus.textContent = `状態：${baro.label}（最大120%）`;
   } else {
     els.barometerValue.textContent = "--%";
     els.barometerFill.style.width = "0%";
     els.barometerFill.className = "barometer-fill";
-    els.barometerStatus.textContent = "体調・お腹を記録すると表示されます";
+    els.barometerStatus.textContent = "体調・お腹を記録すると表示されます（最大120%）";
   }
 
-  // Score UI
+  // Score UI (max 120 pts)
   els.scoreValue.innerHTML = `${score.total}<small>点</small>`;
-  els.scoreFill.style.width = `${score.total}%`;
+  els.scoreFill.style.width = `${Math.min(100, Math.round((score.total / 120) * 100))}%`;
   els.scoreBreakdown.textContent = score.mode === "simple"
-    ? `習慣 ${score.habitPts}/70・リズム ${score.rhythmPts}/30`
-    : `習慣 ${score.habitPts}/50・予定 ${score.schedulePts}/30・リズム ${score.rhythmPts}/20`;
+    ? `習慣 ${score.habitPts}/70・リズム ${score.rhythmPts}/30・ボーナス +${score.bonusPts}/20`
+    : `習慣 ${score.habitPts}/50・予定 ${score.schedulePts}/30・リズム ${score.rhythmPts}/20・ボーナス +${score.bonusPts}/20`;
 
   let rank = "マイペース";
-  let msg = "🫧 まずは白湯1杯や深呼吸から。できることから1つずつで大丈夫です。";
+  let msg = "🫧 まずは朝イチの水や深呼吸から。できることから1つずつで大丈夫です。";
   if (baro && baro.pct < 35) {
     rank = "休息優先";
     msg = "🌿 体調が少し重めのようです。今日は点数にこだわらず、お腹を温めて休むことを最優先にしましょう。";
+  } else if (score.total >= 105) {
+    rank = "S 超絶好調✨";
+    msg = "🌟 100点超えの絶好調ペース！朝のルーティンや着席対策までバッチリです！";
   } else if (score.total >= 80) {
     rank = "A ばっちり";
     msg = "🌿 とても良いリズムで整っています！この心地よいペースを大切にしましょう。";
   } else if (score.total >= 55) {
     rank = "B いい調子";
-    msg = "☀️ 良いペースです。無理のない範囲で温かい水分や休憩を続けましょう。";
+    msg = "☀️ 良いペースです。無理のない範囲で水分補給や立ち上がりリセットを続けましょう。";
   } else if (score.total >= 30) {
     rank = "C コツコツ";
-    msg = "🌱 マイペースでOKです。朝の白湯・味噌汁・深呼吸などできそうなものから試してみてください。";
+    msg = "🌱 マイペースでOKです。朝の水・みそ汁・深呼吸などできそうなものから試してみてください。";
   }
   els.scoreRankBadge.textContent = rank;
   els.scoreMessage.textContent = msg;
@@ -78,11 +81,11 @@ function renderTrendChart() {
 
     const bodyBar = document.createElement("div");
     bodyBar.className = `trend-bar bar-body${baro ? "" : " is-empty"}`;
-    bodyBar.style.height = baro ? `${Math.max(8, Math.round((baro.pct / 100) * 52))}px` : "3px";
+    bodyBar.style.height = baro ? `${Math.max(8, Math.round((Math.min(120, baro.pct) / 120) * 52))}px` : "3px";
 
     const scoreBar = document.createElement("div");
     scoreBar.className = `trend-bar bar-score${hasAnyAction && score.total > 0 ? "" : " is-empty"}`;
-    scoreBar.style.height = hasAnyAction && score.total > 0 ? `${Math.max(8, Math.round((score.total / 100) * 52))}px` : "3px";
+    scoreBar.style.height = hasAnyAction && score.total > 0 ? `${Math.max(8, Math.round((Math.min(120, score.total) / 120) * 52))}px` : "3px";
 
     barsWrap.appendChild(bodyBar);
     barsWrap.appendChild(scoreBar);
@@ -392,10 +395,47 @@ function renderCheckin() {
   if (els.stressLevel) els.stressLevel.value = checkin.stress || "";
   if (els.postureLevel) els.postureLevel.value = checkin.posture || "";
   if (els.sleepyLevel) els.sleepyLevel.value = checkin.sleepy || "";
+  if (els.sittingHours) els.sittingHours.value = checkin.sitting || "";
   els.waterCount.textContent = String(checkin.water || 0);
   els.sleepQuality.value = checkin.sleepQuality || "";
   els.dailyMemo.value = checkin.memo || "";
+  renderSittingActions();
   renderSymptomTags();
+}
+
+function renderSittingActions() {
+  const wrap = els.sittingActionSelector;
+  if (!wrap) return;
+  const day = getDayData();
+  wrap.innerHTML = "";
+
+  SITTING_ACTIONS.forEach((act) => {
+    const active = day.sittingActions.includes(act.id);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `tag-chip${active ? " active" : ""}`;
+    btn.textContent = act.label;
+    btn.addEventListener("click", () => {
+      const wasHabitOn = Boolean(day.habits.sit_break);
+      if (day.sittingActions.includes(act.id)) {
+        day.sittingActions = day.sittingActions.filter((id) => id !== act.id);
+      } else {
+        day.sittingActions.push(act.id);
+      }
+      day.habits.sit_break = day.sittingActions.length > 0;
+      saveStore();
+      renderSittingActions();
+      renderHabits();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+      if (!wasHabitOn && day.habits.sit_break) {
+        showToast("🪑 習慣「着席時間対策」も自動チェックしました（スコアに反映✨）");
+      }
+    });
+    wrap.appendChild(btn);
+  });
 }
 
 function renderSymptomTags() {
@@ -417,8 +457,10 @@ function renderSymptomTags() {
       }
       saveStore();
       renderSymptomTags();
+      renderBarometerAndScore();
       renderTriggerInsight();
       renderBalanceAndAdvice();
+      renderNowBanner();
     });
     wrap.appendChild(btn);
   });
@@ -680,6 +722,17 @@ function renderBalanceAndAdvice() {
     tips.unshift("<strong>血糖値スパイク対策</strong>：食後の眠気やぼんやりは血糖値の急変動サインかも。<strong>「温かい汁物・タンパク質→白米」の食べる順番</strong>と、<strong>食後10分以内の5〜10分歩行</strong>で自律神経と血糖を安定させましょう。");
   }
 
+  // Long sitting time specific advice
+  if (day.checkin.sitting === "long" || day.checkin.sitting === "very_long") {
+    const label = day.checkin.sitting === "very_long" ? "10時間以上" : "8〜10時間";
+    const doneActs = Array.isArray(day.sittingActions) ? day.sittingActions.length : 0;
+    if (doneActs > 0) {
+      tips.unshift(`<strong>着席時間が長め（${label}）</strong>でしたが、着席対策を <strong>${doneActs}つ実践</strong>できていて素晴らしいです！この調子で骨盤と神経の血流を守りましょう。`);
+    } else {
+      tips.unshift(`<strong>着席時間が長め（${label}）</strong>です。陰部神経・骨盤底筋の圧迫疲労を防ぐため、<strong>30〜45分ごとの2分立ち上がり・座ったまま坐骨ゆらゆら＆かかと上げ・アキレス腱伸ばし</strong>で血流をリセットしましょう。`);
+    }
+  }
+
   // Posture / Straight neck specific advice
   const hasPostureStrain = day.checkin.posture === "mild" || day.checkin.posture === "strong";
   if (hasPostureStrain || (Array.isArray(day.tags) && (day.tags.includes("bad_posture") || day.tags.includes("neck_stiff")))) {
@@ -773,6 +826,9 @@ function buildReportText(daysCount) {
   let strongBloatDays = 0;
   let painDays = 0;
   let highStressDays = 0;
+  let postureStrainDays = 0;
+  let brainFogDays = 0;
+  let longSitDays = 0;
   let bowelIdeal = 0;
   let bowelConstip = 0;
   let bowelLoose = 0;
@@ -799,6 +855,9 @@ function buildReportText(daysCount) {
     if (c.bloating === "strong") strongBloatDays += 1;
     if (c.pain && c.pain !== "none") painDays += 1;
     if (c.stress === "high") highStressDays += 1;
+    if (c.posture === "mild" || c.posture === "strong") postureStrainDays += 1;
+    if (c.sleepy === "mild" || c.sleepy === "strong") brainFogDays += 1;
+    if (c.sitting === "long" || c.sitting === "very_long") longSitDays += 1;
 
     const nb = normalizeBowel(c.bowel);
     if (nb === "b3" || nb === "b4" || nb === "b5") bowelIdeal += 1;
@@ -828,12 +887,19 @@ function buildReportText(daysCount) {
     if (c.stress) summaryParts.push(`ストレス:${STRESS_LABELS[c.stress] || c.stress}`);
     if (c.posture) summaryParts.push(`姿勢・首肩:${POSTURE_LABELS[c.posture] || c.posture}`);
     if (c.sleepy) summaryParts.push(`眠気・ブレインフォグ:${SLEEPY_LABELS[c.sleepy] || c.sleepy}`);
+    if (c.sitting) summaryParts.push(`着席:${SITTING_LABELS[c.sitting] || c.sitting}`);
     if (c.water) summaryParts.push(`水分:${c.water}杯`);
     summaryParts.push(`採点:${score.total}点(習慣${score.checkedCount}/${HABITS.length})`);
     if (saved.reuteri) summaryParts.push(`ロイテリ36h:済`);
 
     dailyLines.push(`■ ${formatDateJapanese(key)}`);
     dailyLines.push(`  ${summaryParts.join(" / ")}`);
+    if (Array.isArray(saved.sittingActions) && saved.sittingActions.length > 0) {
+      const actLabels = saved.sittingActions
+        .map((id) => SITTING_ACTIONS.find((a) => a.id === id)?.label)
+        .filter(Boolean);
+      if (actLabels.length > 0) dailyLines.push(`  着席対策: ${actLabels.join("・")}`);
+    }
     if (Array.isArray(saved.tags) && saved.tags.length > 0) {
       const tagLabels = saved.tags
         .map((id) => SYMPTOM_TAGS.find((t) => t.id === id)?.label)
@@ -859,6 +925,9 @@ function buildReportText(daysCount) {
     lines.push("【期間サマリー】");
     lines.push(`・平均体調バロメーター: ${avgBaro} ／ 平均ととのいスコア: ${avgScore}`);
     lines.push(`・お腹の症状: 張りあり ${bloatDays}日（うち強い張り ${strongBloatDays}日） ／ 腹痛あり ${painDays}日 ／ 緊張・ストレス高め ${highStressDays}日`);
+    if (postureStrainDays > 0 || brainFogDays > 0 || longSitDays > 0) {
+      lines.push(`・姿勢・座位・自律神経サイン: 首肩こり/猫背気味 ${postureStrainDays}日 ／ 食後の眠気・ブレインフォグ ${brainFogDays}日 ／ 長時間着席(8時間以上) ${longSitDays}日`);
+    }
     lines.push(`・便通傾向（ブリストル分類）: 理想(T3-5) ${bowelIdeal}日 ／ 便秘傾向(なし・T1-2) ${bowelConstip}日 ／ 軟便・下痢(T6-7) ${bowelLoose}日`);
 
     const topTriggers = Object.entries(triggerCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);

@@ -2217,6 +2217,9 @@ button, input, select, textarea {
 }
 
 @media (max-width: 560px) {
+  .toilet-timer-top {
+    flex-wrap: wrap;
+  }
   .tibet-counter-grid {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -3112,6 +3115,13 @@ button, input, select, textarea {
   line-height: 1.35;
 }
 
+.sitting-actions-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 4px;
+}
+
 /* Morning Active Routine 4-Step Relay */
 .morning-relay-box {
   background: var(--surface-soft);
@@ -3635,6 +3645,64 @@ button, input, select, textarea {
     padding: 5px 8px;
     font-size: 0.74rem;
   }
+}
+
+/* Quick Tools Strip & Live Sit-Break Banner Pill */
+.quick-tools-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.quick-tools-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
+.quick-tool-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.71rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+  white-space: nowrap;
+}
+
+.quick-tool-pill:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.sit-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sit-live-pill[hidden] {
+  display: none;
 }
 
 /* Site Footer */
