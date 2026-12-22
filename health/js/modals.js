@@ -22,6 +22,9 @@ function openToolsTab(tabName = "breathe") {
   const body = els.toolsModal?.querySelector(".modal-body");
   if (body) body.scrollTop = 0;
   els.toolsModal.hidden = false;
+  if (typeof ensureExerciseAnimLoop === "function") {
+    ensureExerciseAnimLoop();
+  }
 }
 
 function stopAllToolTimers() {
@@ -1116,6 +1119,14 @@ function renderPostureTimer() {
     if (els.postureTimerTitle) els.postureTimerTitle.textContent = "⏱️ 実施する体操が選択されていません";
     if (els.postureTimerMsg) els.postureTimerMsg.textContent = "上のチェックボックスから実施したい体操を1つ以上選んでください。";
     if (els.postureTimerStartBtn) els.postureTimerStartBtn.textContent = "▶ スタート";
+    if (typeof updateExerciseAnimStage === "function") {
+      updateExerciseAnimStage(els.postureAnimStage, {
+        animId: "rest_relax",
+        state: "rest",
+        badgeText: "未選択",
+        captionText: "実施したい体操をチェックすると動きが表示されます"
+      });
+    }
     return;
   }
   if (!postureEnabled[postureStepIdx]) {
@@ -1155,6 +1166,15 @@ function renderPostureTimer() {
   }
   if (els.postureTimerStartBtn) {
     els.postureTimerStartBtn.textContent = postureTimerId ? "⏸ 一時停止" : "▶ スタート";
+  }
+  if (typeof updateExerciseAnimStage === "function") {
+    const isCompleted = !postureTimerId && postureRemainSecs === 0;
+    updateExerciseAnimStage(els.postureAnimStage, {
+      animId: postureIsRest || isCompleted ? "rest_relax" : step.id,
+      state: postureIsRest ? "rest" : (postureTimerId ? "playing" : (isCompleted ? "done" : "preview")),
+      badgeText: postureIsRest ? "🌿 休憩中" : (postureTimerId ? "● 実行中" : (isCompleted ? "✨ 完了" : "▶ 動きプレビュー")),
+      captionText: postureIsRest ? "肩の力を抜いて次の体操へ準備しましょう" : step.cue
+    });
   }
 }
 
@@ -1302,6 +1322,7 @@ function renderPostureSteps() {
         <div class="posture-step-top">
           <strong>${escapeHtml(step.title)}</strong>
           <div class="posture-step-badges">
+            ${isEnabled ? `<span role="button" tabindex="0" class="posture-preview-btn${idx === postureStepIdx ? " is-active" : ""}" data-preview-posture="${idx}" title="この体操の動きをプレビュー">${idx === postureStepIdx ? "▶ 表示中" : "🎬 動き"}</span>` : ""}
             <span class="posture-step-tag">${isEnabled ? escapeHtml(step.tag) : "省略中"}</span>
             <span class="posture-step-meta">${postureCfg.secs}秒</span>
           </div>
@@ -1309,6 +1330,27 @@ function renderPostureSteps() {
         <p>${escapeHtml(step.desc)}</p>
       </div>
     `;
+    const prevBtn = card.querySelector("[data-preview-posture]");
+    if (prevBtn) {
+      const triggerPreview = (e) => {
+        e.stopPropagation();
+        if (!isEnabled) return;
+        stopPostureTimer();
+        postureStepIdx = idx;
+        postureIsRest = false;
+        postureRemainSecs = postureCfg.secs;
+        renderPostureTimer();
+        renderPostureSteps();
+        els.postureAnimStage?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+      prevBtn.addEventListener("click", triggerPreview);
+      prevBtn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          triggerPreview(e);
+        }
+      });
+    }
     card.addEventListener("click", () => {
       if (!isEnabled) return;
       if (postureDone.has(step.id)) {
@@ -1354,20 +1396,36 @@ const WORKOUT_STEPS = [
     desc: "丸まりやすい背中を起こし、背骨沿いの自律神経の巡りと胸郭の広がりを整えます。"
   },
   {
-    id: "achilles",
-    shortLabel: "④ アキレス腱",
+    id: "achilles_r",
+    shortLabel: "④右 アキレス腱(右)",
     tag: "血流・副交感",
-    title: "④ アキレス腱伸ばし（左右交互）",
-    cue: "かかとを床につけてふくらはぎを心地よく伸ばす（途中で左右交代）",
-    desc: "第二の心臓・ふくらはぎをじっくり伸ばして下半身の血流を流し、緊張をゆるめて副交感神経を優位にします。"
+    title: "④-右 アキレス腱伸ばし（右脚）",
+    cue: "右脚を後ろに引き、右かかとを床につけてふくらはぎを心地よく伸ばす",
+    desc: "第二の心臓・右ふくらはぎをじっくり伸ばして下半身の血流を流し、緊張をゆるめて副交感神経を優位にします。"
   },
   {
-    id: "single_leg",
-    shortLabel: "⑤ 片足立ち",
+    id: "achilles_l",
+    shortLabel: "④左 アキレス腱(左)",
+    tag: "血流・副交感",
+    title: "④-左 アキレス腱伸ばし（左脚）",
+    cue: "左脚を後ろに引き、左かかとを床につけてふくらはぎを心地よく伸ばす",
+    desc: "左ふくらはぎも同様にじっくり伸ばし、左右バランスよく血流とリラックスを促します。"
+  },
+  {
+    id: "single_leg_r",
+    shortLabel: "⑤右 片足立ち(右)",
     tag: "体幹・集中力",
-    title: "⑤ 体幹片足立ち（左右交互・壁支えOK）",
-    cue: "おへそを軽く引き上げてまっすぐ立つ（途中で左右交代・壁に手OK）",
-    desc: "片足バランスで体幹と小脳・自律神経の調整力を刺激し、姿勢安定とブレインフォグ解消に役立ちます。"
+    title: "⑤-右 体幹片足立ち（右足立ち・壁支えOK）",
+    cue: "おへそを軽く引き上げて右足でまっすぐ立つ（ふらつく時は壁に手OK）",
+    desc: "右足での片足バランスで体幹と小脳・自律神経の調整力を刺激し、姿勢安定とブレインフォグ解消に役立ちます。"
+  },
+  {
+    id: "single_leg_l",
+    shortLabel: "⑤左 片足立ち(左)",
+    tag: "体幹・集中力",
+    title: "⑤-左 体幹片足立ち（左足立ち・壁支えOK）",
+    cue: "おへそを軽く引き上げて左足でまっすぐ立つ（ふらつく時は壁に手OK）",
+    desc: "左足でも同様にバランスを取り、左右の体幹と姿勢の安定感を整えます。"
   },
   {
     id: "squat",
@@ -1411,7 +1469,41 @@ const WORKOUT_STEPS = [
   }
 ];
 
-let workoutEnabled = loadEnabledFlags(WORKOUT_ENABLED_KEY, WORKOUT_STEPS.length);
+function loadWorkoutEnabledFlags() {
+  try {
+    const raw = safeGetStorage(WORKOUT_ENABLED_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length === WORKOUT_STEPS.length) {
+        return arr.map(Boolean);
+      }
+      // Migrate legacy 10-step workout enabled flags -> 12-step (split achilles & single_leg into R/L)
+      if (Array.isArray(arr) && arr.length === 10) {
+        const migrated = [
+          Boolean(arr[0]),
+          Boolean(arr[1]),
+          Boolean(arr[2]),
+          Boolean(arr[3]),
+          Boolean(arr[3]),
+          Boolean(arr[4]),
+          Boolean(arr[4]),
+          Boolean(arr[5]),
+          Boolean(arr[6]),
+          Boolean(arr[7]),
+          Boolean(arr[8]),
+          Boolean(arr[9])
+        ];
+        safeSetStorage(WORKOUT_ENABLED_KEY, JSON.stringify(migrated));
+        return migrated;
+      }
+    }
+  } catch {
+    // Fallback to all enabled
+  }
+  return Array(WORKOUT_STEPS.length).fill(true);
+}
+
+let workoutEnabled = loadWorkoutEnabledFlags();
 let workoutCfg = loadTimerCfg(WORKOUT_CFG_KEY, { secs: 30, sets: 1, rest: 10 });
 workoutCfg.secs = clampInt(workoutCfg.secs, 10, 180, 30);
 workoutCfg.sets = clampInt(workoutCfg.sets, 1, 5, 1);
@@ -1497,6 +1589,14 @@ function renderWorkoutTimer() {
     if (els.workoutTimerTitle) els.workoutTimerTitle.textContent = "⏱️ 実施する種目が選択されていません";
     if (els.workoutTimerMsg) els.workoutTimerMsg.textContent = "上のチェックボックスから実施したい種目を1つ以上選んでください。";
     if (els.workoutTimerStartBtn) els.workoutTimerStartBtn.textContent = "▶ スタート";
+    if (typeof updateExerciseAnimStage === "function") {
+      updateExerciseAnimStage(els.workoutAnimStage, {
+        animId: "rest_relax",
+        state: "rest",
+        badgeText: "未選択",
+        captionText: "実施したい種目をチェックすると動きが表示されます"
+      });
+    }
     return;
   }
   if (!workoutEnabled[workoutStepIdx]) {
@@ -1536,6 +1636,15 @@ function renderWorkoutTimer() {
   }
   if (els.workoutTimerStartBtn) {
     els.workoutTimerStartBtn.textContent = workoutTimerId ? "⏸ 一時停止" : "▶ スタート";
+  }
+  if (typeof updateExerciseAnimStage === "function") {
+    const isCompleted = !workoutTimerId && workoutRemainSecs === 0;
+    updateExerciseAnimStage(els.workoutAnimStage, {
+      animId: workoutIsRest || isCompleted ? "rest_relax" : step.id,
+      state: workoutIsRest ? "rest" : (workoutTimerId ? "playing" : (isCompleted ? "done" : "preview")),
+      badgeText: workoutIsRest ? "🌿 休憩中" : (workoutTimerId ? "● 実行中" : (isCompleted ? "✨ 完了" : "▶ 動きプレビュー")),
+      captionText: workoutIsRest ? "呼吸を整えて次の種目へ準備しましょう" : step.cue
+    });
   }
 }
 
@@ -1683,6 +1792,7 @@ function renderWorkoutSteps() {
         <div class="posture-step-top">
           <strong>${escapeHtml(step.title)}</strong>
           <div class="posture-step-badges">
+            ${isEnabled ? `<span role="button" tabindex="0" class="posture-preview-btn${idx === workoutStepIdx ? " is-active" : ""}" data-preview-workout="${idx}" title="この種目の動きをプレビュー">${idx === workoutStepIdx ? "▶ 表示中" : "🎬 動き"}</span>` : ""}
             <span class="posture-step-tag">${isEnabled ? escapeHtml(step.tag) : "省略中"}</span>
             <span class="posture-step-meta">${workoutCfg.secs}秒</span>
           </div>
@@ -1690,6 +1800,27 @@ function renderWorkoutSteps() {
         <p>${escapeHtml(step.desc)}</p>
       </div>
     `;
+    const prevBtn = card.querySelector("[data-preview-workout]");
+    if (prevBtn) {
+      const triggerPreview = (e) => {
+        e.stopPropagation();
+        if (!isEnabled) return;
+        stopWorkoutTimer();
+        workoutStepIdx = idx;
+        workoutIsRest = false;
+        workoutRemainSecs = workoutCfg.secs;
+        renderWorkoutTimer();
+        renderWorkoutSteps();
+        els.workoutAnimStage?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+      prevBtn.addEventListener("click", triggerPreview);
+      prevBtn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          triggerPreview(e);
+        }
+      });
+    }
     card.addEventListener("click", () => {
       if (!isEnabled) return;
       if (workoutDone.has(step.id)) {
@@ -1816,6 +1947,14 @@ function renderTibetTimer() {
     if (els.tibetTimerTitle) els.tibetTimerTitle.textContent = "⏱️ 実施する儀式が選択されていません";
     if (els.tibetTimerMsg) els.tibetTimerMsg.textContent = "上のチェックボックスから実施したい儀式を1つ以上選んでください。";
     if (els.tibetTimerStartBtn) els.tibetTimerStartBtn.textContent = "▶ スタート";
+    if (typeof updateExerciseAnimStage === "function") {
+      updateExerciseAnimStage(els.tibetAnimStage, {
+        animId: "rest_relax",
+        state: "rest",
+        badgeText: "未選択",
+        captionText: "実施したい儀式をチェックすると動きが表示されます"
+      });
+    }
     return;
   }
   if (!tibetEnabled[tibetRiteIdx]) {
@@ -1855,6 +1994,28 @@ function renderTibetTimer() {
   }
   if (els.tibetTimerStartBtn) {
     els.tibetTimerStartBtn.textContent = tibetTimerId ? "⏸ 一時停止" : "▶ スタート";
+  }
+  if (typeof updateExerciseAnimStage === "function") {
+    const isCompleted = !tibetTimerId && tibetRemainSecs === 0;
+    const isRest = tibetPhase === "rest";
+    const animId = isRest || isCompleted ? "rest_relax" : `tibet_${rite.id}`;
+    const phase = isRest ? "" : (rite.isSpin ? "spin" : tibetPhase);
+    let badgeText = "▶ 動きプレビュー";
+    if (isRest) badgeText = "🌿 ひと呼吸";
+    else if (isCompleted) badgeText = "✨ 完了";
+    else if (tibetTimerId) {
+      badgeText = rite.isSpin ? "● 回転中" : (tibetPhase === "exhale" ? "● 吐く" : "● 吸う");
+    }
+    const caption = isRest
+      ? "呼吸を整えて次の儀式の準備をしましょう"
+      : (tibetPhase === "exhale" && !rite.isSpin ? rite.exhaleCue : rite.inhaleCue);
+    updateExerciseAnimStage(els.tibetAnimStage, {
+      animId,
+      state: isRest ? "rest" : (tibetTimerId ? "playing" : (isCompleted ? "done" : "preview")),
+      phase: tibetTimerId ? phase : "",
+      badgeText,
+      captionText: caption
+    });
   }
 }
 
@@ -1993,6 +2154,12 @@ function renderTibetCounters() {
     btn.addEventListener("click", () => {
       if (!isEnabled) return;
       tibetCounts[idx] = tibetCounts[idx] >= tibetTarget ? 0 : tibetCounts[idx] + 1;
+      if (!tibetTimerId) {
+        tibetRiteIdx = idx;
+        tibetPhase = "inhale";
+        tibetRemainSecs = getTibetPhaseSecs(idx, "inhale");
+        renderTibetTimer();
+      }
       renderTibetCounters();
       const allEnabledDone = TIBET_RITES.every((_, i) => !tibetEnabled[i] || tibetCounts[i] >= tibetTarget);
       if (tibetEnabled.some(Boolean) && allEnabledDone) {
@@ -2052,6 +2219,21 @@ function renderPelvicTimer() {
   }
   if (els.pelvicStartBtn) {
     els.pelvicStartBtn.textContent = pelvicTimerId ? "⏸ 一時停止" : "▶ スタート";
+  }
+  if (typeof updateExerciseAnimStage === "function") {
+    const isCompleted = !pelvicTimerId && pelvicRemainSecs === 0;
+    const phaseBadges = {
+      inhale: "● 吸ってゆるめる",
+      squeeze: "● 軽く締める",
+      release: "● 完全に脱力"
+    };
+    updateExerciseAnimStage(els.pelvicAnimStage, {
+      animId: isCompleted ? "rest_relax" : "pelvic_floor",
+      state: pelvicTimerId ? "playing" : (isCompleted ? "done" : "preview"),
+      phase: pelvicTimerId ? phase.key : "",
+      badgeText: pelvicTimerId ? (phaseBadges[phase.key] || "● 実行中") : (isCompleted ? "✨ 完了" : "▶ 動きプレビュー"),
+      captionText: pelvicTimerId ? phase.cue : "吸ってゆるむ → 5秒軽く締める → 10秒完全脱力"
+    });
   }
 }
 

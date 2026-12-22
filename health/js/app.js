@@ -186,6 +186,9 @@ function bindEvents() {
   els.themeToggleBtn.addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme");
     applyTheme(cur === "dark" ? "light" : "dark");
+    if (typeof updateMountainClimber === "function") {
+      updateMountainClimber();
+    }
   });
 
   // Timeline controls
@@ -879,6 +882,7 @@ renderTibetCounters();
 renderTibetTimer();
 renderToiletTimer();
 bindEvents();
+initMountainClimber();
 renderAll();
 scrollToNow(false);
 

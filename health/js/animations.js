@@ -1,0 +1,954 @@
+// ============================================================
+// animations.js — ケアツール体操・筋トレ・チベット体操・骨盤底筋
+// 見やすい3トーン人物イラスト風・リアルタイム動作ガイド付きSVGアニメーション
+// ============================================================
+"use strict";
+
+const EXERCISE_ANIM_META = {
+  // Posture Reset (5)
+  chest_open:       { label: "胸開き＆肩甲骨寄せ（W字）",       tip: "吸って胸を開き、吐いて脱力" },
+  chin_tuck:        { label: "あご引き（チンタック）",          tip: "目線は水平のまま軽く後ろへ引く" },
+  pelvis_diaphragm: { label: "坐骨で骨盤立て＋横隔膜呼吸",      tip: "坐骨で座り、長く息を吐く" },
+  cat_cow:          { label: "キャット＆カウ（背骨ゆらし）",     tip: "吐いて丸め、吸って胸を開く" },
+  neck_release:     { label: "首の付け根ほぐし",                tip: "指の腹に頭を軽く預けてゆるめる" },
+
+  // Autonomic Workout (10)
+  pushup:           { label: "腕立て伏せ（ひざつきOK）",        tip: "下ろして吸い、押して吐く" },
+  plank:            { label: "プランク",                        tip: "頭〜かかと一直線・呼吸を続ける" },
+  back_ext:         { label: "背筋（バックエクステンション）",   tip: "首を長く保ち胸を軽く浮かせる" },
+  achilles_r:       { label: "アキレス腱伸ばし（右脚）",        tip: "右かかとを床につけ心地よく伸ばす" },
+  achilles_l:       { label: "アキレス腱伸ばし（左脚）",        tip: "左かかとを床につけ心地よく伸ばす" },
+  single_leg_r:     { label: "体幹片足立ち（右足立ち）",        tip: "右足でまっすぐ立ちおへそを引き上げる" },
+  single_leg_l:     { label: "体幹片足立ち（左足立ち）",        tip: "左足でまっすぐ立ちおへそを引き上げる" },
+  squat:            { label: "スクワット",                      tip: "お尻を後ろへ引き、吐いて立つ" },
+  shoulder_roll:    { label: "肩回し（肩甲骨から）",            tip: "肘で大きな円を描くように回す" },
+  neck_roll:        { label: "首回し（ゆっくり）",              tip: "肩の力を抜いて痛みのない範囲で" },
+  overhead_stretch: { label: "手を上げて背伸び",                tip: "吸いながら伸び、吐いてストンと脱力" },
+  neck_train:       { label: "首トレ＆ストレッチ",              tip: "お尻に手を添え肩を下げて上を向く" },
+
+  // Tibetan Rites (5)
+  tibet_1:          { label: "第1の儀式（右回りの回転）",        tip: "両腕を広げて時計回りにゆっくり" },
+  tibet_2:          { label: "第2の儀式（仰向け脚上げ）",        tip: "吸って頭と脚を上げ、吐いて下ろす" },
+  tibet_3:          { label: "第3の儀式（膝立ち反らし）",        tip: "吸って胸を開き、吐いてあごを引く" },
+  tibet_4:          { label: "第4の儀式（テーブルのポーズ）",    tip: "吸ってお尻を上げ、吐いて戻す" },
+  tibet_5:          { label: "第5の儀式（上向き犬 ⇔ 下向き犬）", tip: "吸って上向き犬、吐いて下向き犬" },
+
+  // Pelvic Floor
+  pelvic_floor:     { label: "骨盤底筋リラックス＆コントロール", tip: "吸ってゆるめ → 5秒締め → 10秒完全脱力" },
+
+  // Rest
+  rest_relax:       { label: "ひと呼吸・リラックス待機",        tip: "肩の力を抜いて次の種目へ準備" }
+};
+
+// --- Math helpers ---
+function exLerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function exLerpPt(p1, p2, t) {
+  return [p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t];
+}
+
+function exEase(t) {
+  return 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, t)));
+}
+
+function exPingPong(elapsedSec, periodSec, holdRatio = 0.17) {
+  const u = (((elapsedSec % periodSec) + periodSec) % periodSec) / periodSec;
+  const move = (1 - holdRatio * 2) / 2;
+  if (u < holdRatio) return 0;
+  if (u < holdRatio + move) return exEase((u - holdRatio) / move);
+  if (u < holdRatio * 2 + move) return 1;
+  return 1 - exEase((u - holdRatio * 2 - move) / move);
+}
+
+function exRotPt(origin, pt, deg) {
+  const rad = (deg * Math.PI) / 180;
+  const dx = pt[0] - origin[0];
+  const dy = pt[1] - origin[1];
+  const c = Math.cos(rad);
+  const s = Math.sin(rad);
+  return [origin[0] + dx * c - dy * s, origin[1] + dx * s + dy * c];
+}
+
+function exPtStr(pt) {
+  return `${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`;
+}
+
+function exPolyPath(pts) {
+  if (!pts || pts.length < 2) return "";
+  let d = `M ${exPtStr(pts[0])}`;
+  for (let i = 1; i < pts.length; i++) {
+    d += ` L ${exPtStr(pts[i])}`;
+  }
+  return d;
+}
+
+function exCurvePath(p0, ctrl, p1) {
+  return `M ${exPtStr(p0)} Q ${exPtStr(ctrl)} ${exPtStr(p1)}`;
+}
+
+function exInterpPose(poseA, poseB, t) {
+  const out = {};
+  for (const key of Object.keys(poseA)) {
+    const a = poseA[key];
+    const b = poseB[key];
+    if (Array.isArray(a) && Array.isArray(b)) {
+      if (typeof a[0] === "number") {
+        out[key] = exLerpPt(a, b, t);
+      } else {
+        out[key] = a.map((pt, i) => exLerpPt(pt, b[i], t));
+      }
+    } else if (typeof a === "number" && typeof b === "number") {
+      out[key] = exLerp(a, b, t);
+    } else {
+      out[key] = a;
+    }
+  }
+  return out;
+}
+
+// --- Pose Evaluator for all 22 animations ---
+function computeExerciseFrame(animId, elapsedSec, state, phase, phaseBlend) {
+  switch (animId) {
+    // ========================================================
+    // 1. POSTURE RESET (5)
+    // ========================================================
+    case "chest_open": {
+      const k = exPingPong(elapsedSec, 4.0, 0.18);
+      const shL = [97, 58];
+      const shR = [123, 58];
+      // Rotate W-arms smoothly outward around shoulders to preserve exact arm length
+      const elL = exRotPt(shL, [80, 74], k * 14);
+      const haL = exRotPt(shL, [81, 52], k * 24);
+      const elR = exRotPt(shR, [140, 74], -k * 14);
+      const haR = exRotPt(shR, [139, 52], -k * 24);
+      return {
+        head: [110, exLerp(35, 33, k)], headR: 12,
+        spine: [[110, 96], [110, 76], [110, exLerp(56, 54, k)]],
+        torsoWidth: exLerp(26, 29, k),
+        legL: [[101, 96], [96, 118]],
+        legR: [[119, 96], [124, 118]],
+        armL: [shL, elL, haL],
+        armR: [shR, elR, haR],
+        frontView: true,
+        chair: "M 72 118 L 148 118",
+        ring: { cx: 110, cy: 66, r: exLerp(10, 21, k), opacity: exLerp(0.16, 0.55, k) },
+        arrow: k > 0.35 ? "M 56 64 L 46 64 M 50 60 L 46 64 L 50 68 M 164 64 L 174 64 M 170 60 L 174 64 L 170 68" : "",
+        motionCue: k > 0.5 ? "吸う：胸を開いて肩甲骨を寄せる" : "吐く：肩の力をストンと抜く"
+      };
+    }
+
+    case "chin_tuck": {
+      const k = exPingPong(elapsedSec, 3.8, 0.2);
+      const forward = {
+        head: [120, 41], headR: 12.5,
+        spine: [[100, 116], [102, 88], [105, 62]],
+        armL: [[105, 67], [103, 92], [109, 112]]
+      };
+      const tucked = {
+        head: [108, 37], headR: 12.5,
+        spine: [[100, 116], [102, 88], [104, 61]],
+        armL: [[104, 67], [103, 92], [108, 112]]
+      };
+      const p = exInterpPose(forward, tucked, k);
+      return {
+        ...p,
+        facing: 1,
+        guideLine: [104, 18, 104, 118],
+        arrow: k > 0.28 ? "M 146 39 L 132 39 M 137 35 L 132 39 L 137 43" : "",
+        motionCue: k > 0.5 ? "水平にあごを後ろへ引いてキープ" : "力を抜いて元の位置へ"
+      };
+    }
+
+    case "pelvis_diaphragm": {
+      const k = exPingPong(elapsedSec, 4.4, 0.18);
+      const slouch = {
+        head: [115, 42], headR: 11.5,
+        spine: [[98, 90], [95, 72], [106, 56]],
+        legL: [[98, 90], [130, 90], [134, 118]],
+        armL: [[106, 60], [114, 74], [109, 80]]
+      };
+      const upright = {
+        head: [103, 33], headR: 11.5,
+        spine: [[98, 90], [101, 71], [102, 52]],
+        legL: [[98, 90], [130, 90], [134, 118]],
+        armL: [[102, 57], [115, 69], [109, 75]]
+      };
+      const p = exInterpPose(slouch, upright, k);
+      return {
+        ...p,
+        facing: 1,
+        floor: true,
+        footL: [[134, 118], [142, 118]],
+        chair: "M 72 92 L 116 92 M 78 92 L 78 120 M 112 92 L 112 120 M 72 50 L 72 92",
+        ring: { cx: 112, cy: 73, r: exLerp(6, 14, k), opacity: exLerp(0.18, 0.55, k) },
+        motionCue: k > 0.5 ? "坐骨で骨盤を立て、長く息を吐く" : "楽に座って息を吸い込む"
+      };
+    }
+
+    case "cat_cow": {
+      const k = exPingPong(elapsedSec, 4.4, 0.16);
+      const shoulder = [140, 74];
+      const cat = {
+        spine: [[76, 78], [109, 54], shoulder],
+        armL: [shoulder, [142, 96], [142, 117]],
+        armR: [[136, 76], [137, 96], [137, 117]],
+        legL: [[76, 78], [75, 116], [54, 117]],
+        legR: [[80, 79], [80, 116], [60, 117]]
+      };
+      const cow = {
+        spine: [[76, 78], [109, 92], shoulder],
+        armL: [shoulder, [142, 96], [142, 117]],
+        armR: [[136, 76], [137, 96], [137, 117]],
+        legL: [[76, 78], [75, 116], [54, 117]],
+        legR: [[80, 79], [80, 116], [60, 117]]
+      };
+      const p = exInterpPose(cat, cow, k);
+      // Pivot head around shoulder at constant neck length
+      const head = exRotPt(shoulder, [158, 74], exLerp(28, -32, k));
+      return {
+        ...p,
+        head,
+        headR: 10.5,
+        facing: 1,
+        mat: true,
+        arrow: k > 0.5 ? "M 109 94 L 109 105 M 105 101 L 109 105 L 113 101" : "M 109 50 L 109 39 M 105 43 L 109 39 L 113 43",
+        motionCue: k > 0.5 ? "吸う：胸を開いて背中をやさしく反らす" : "吐く：おへそをのぞき込み背中を丸める"
+      };
+    }
+
+    case "neck_release": {
+      const k = exPingPong(elapsedSec, 4.2, 0.22);
+      const neutral = {
+        head: [112, 38], headR: 12,
+        spine: [[100, 116], [102, 88], [105, 60]],
+        armL: [[105, 65], [85, 62], [99, 47]]
+      };
+      const lean = {
+        head: [106, 36], headR: 12,
+        spine: [[100, 116], [102, 88], [104, 60]],
+        armL: [[104, 65], [84, 61], [95, 46]]
+      };
+      const p = exInterpPose(neutral, lean, k);
+      return {
+        ...p,
+        facing: 1,
+        ring: { cx: 96, cy: 47, r: exLerp(6, 14, k), opacity: exLerp(0.18, 0.55, k) },
+        motionCue: k > 0.5 ? "指の腹に頭を軽く預けてゆるめる" : "首の力を抜いてひと呼吸"
+      };
+    }
+
+    // ========================================================
+    // 2. AUTONOMIC WORKOUT (10)
+    // ========================================================
+    case "pushup": {
+      const k = exPingPong(elapsedSec, 3.2, 0.14);
+      const up = {
+        head: [163, 66], headR: 10.5,
+        spine: [[96, 98], [122, 87], [146, 76]],
+        legL: [[96, 98], [76, 107], [56, 116]],
+        legR: [[99, 99], [80, 107], [62, 116]],
+        armL: [[146, 76], [145, 97], [148, 117]],
+        armR: [[142, 78], [141, 98], [144, 117]]
+      };
+      const down = {
+        head: [165, 92], headR: 10.5,
+        spine: [[96, 108], [122, 103], [146, 98]],
+        legL: [[96, 108], [76, 112], [56, 116]],
+        legR: [[99, 108], [80, 112], [62, 116]],
+        armL: [[146, 98], [129, 107], [148, 117]],
+        armR: [[142, 99], [126, 107], [144, 117]]
+      };
+      const p = exInterpPose(up, down, k);
+      return {
+        ...p,
+        facing: 1,
+        mat: true,
+        motionCue: k > 0.5 ? "吸う：ゆっくり胸を下ろす" : "吐く：床を押して体を戻す"
+      };
+    }
+
+    case "plank": {
+      const k = exPingPong(elapsedSec, 3.8, 0.15);
+      const lift = exLerp(0, -2.5, k);
+      return {
+        head: [164, 78 + lift], headR: 10.5,
+        spine: [[96, 100 + lift], [122, 93 + lift], [146, 86 + lift]],
+        legL: [[96, 100 + lift], [74, 108 + lift * 0.5], [54, 116]],
+        legR: [[99, 101 + lift], [79, 109 + lift * 0.5], [60, 116]],
+        armL: [[146, 86 + lift], [143, 116], [164, 116]],
+        facing: 1,
+        mat: true,
+        guideLine: [50, 91, 174, 73],
+        ring: { cx: 118, cy: 95 + lift, r: exLerp(8, 13, k), opacity: exLerp(0.22, 0.5, k) },
+        motionCue: k > 0.5 ? "体幹をまっすぐ保って吸う" : "腰を反らさず細く長く吐く"
+      };
+    }
+
+    case "back_ext": {
+      const k = exPingPong(elapsedSec, 3.8, 0.18);
+      const flat = {
+        head: [167, 108], headR: 10,
+        spine: [[104, 113], [128, 113], [150, 111]],
+        legL: [[104, 113], [76, 114], [48, 115]],
+        armL: [[147, 111], [135, 107], [155, 107]]
+      };
+      const lifted = {
+        head: [165, 86], headR: 10,
+        spine: [[104, 113], [128, 109], [149, 95]],
+        legL: [[104, 113], [76, 114], [48, 115]],
+        armL: [[145, 97], [133, 95], [151, 91]]
+      };
+      const p = exInterpPose(flat, lifted, k);
+      return {
+        ...p,
+        facing: 1,
+        mat: true,
+        arrow: k > 0.4 ? "M 176 74 L 176 62 M 172 66 L 176 62 L 180 66" : "",
+        motionCue: k > 0.5 ? "吐く：首を長く保ち胸を少し浮かせる" : "吸う：ゆっくりうつ伏せへ戻す"
+      };
+    }
+
+    case "achilles":
+    case "achilles_r":
+    case "achilles_l": {
+      const isLeft = animId === "achilles_l";
+      const k = exPingPong(elapsedSec, 4.0, 0.2);
+      const start = {
+        head: [119, 31], headR: 10.5,
+        spine: [[104, 76], [109, 61], [114, 46]],
+        legR: [[104, 76], [88, 97], [72, 118]],
+        legL: [[104, 76], [129, 91], [138, 118]],
+        armL: [[114, 52], [124, 72], [129, 86]]
+      };
+      const stretch = {
+        head: [130, 33], headR: 10.5,
+        spine: [[113, 78], [119, 63], [125, 48]],
+        legR: [[113, 78], [92, 98], [72, 118]],
+        legL: [[113, 78], [138, 92], [138, 118]],
+        armL: [[124, 54], [133, 74], [137, 88]]
+      };
+      const p = exInterpPose(start, stretch, k);
+      const mirPt = (pt) => [220 - pt[0], pt[1]];
+      const mirArr = (arr) => arr.map(mirPt);
+      const framePose = isLeft ? {
+        head: mirPt(p.head),
+        headR: p.headR,
+        spine: mirArr(p.spine),
+        legR: mirArr(p.legR),
+        legL: mirArr(p.legL),
+        armL: mirArr(p.armL)
+      } : p;
+      const sideLabel = isLeft ? "左" : "右";
+      return {
+        ...framePose,
+        facing: isLeft ? -1 : 1,
+        floor: true,
+        footL: isLeft ? [[82, 118], [74, 118]] : [[138, 118], [146, 118]],
+        footR: isLeft ? [[148, 118], [140, 118]] : [[72, 118], [80, 118]],
+        ring: { cx: isLeft ? 139 : 81, cy: 106, r: exLerp(5, 12, k), opacity: exLerp(0.18, 0.55, k) },
+        motionCue: k > 0.5 ? `${sideLabel}かかとを床につけ${sideLabel}ふくらはぎを伸ばす` : "少しゆるめて呼吸を整える"
+      };
+    }
+
+    case "single_leg":
+    case "single_leg_r":
+    case "single_leg_l": {
+      const isLeft = animId === "single_leg_l";
+      const swayDeg = Math.sin(elapsedSec * 1.5) * 2.0;
+      const pivot = isLeft ? [114, 118] : [106, 118];
+      const base = isLeft ? {
+        head: [112, 28],
+        spine: [[112, 76], [112, 60], [112, 44]],
+        legL: [[114, 76], [114, 97], [114, 118]],
+        legR: [[107, 76], [88, 76], [88, 98]],
+        armL: [[104, 48], [88, 54], [74, 58]],
+        armR: [[120, 48], [136, 54], [150, 58]]
+      } : {
+        head: [108, 28],
+        spine: [[108, 76], [108, 60], [108, 44]],
+        legL: [[106, 76], [106, 97], [106, 118]],
+        legR: [[113, 76], [132, 76], [132, 98]],
+        armL: [[100, 48], [84, 54], [70, 58]],
+        armR: [[116, 48], [132, 54], [146, 58]]
+      };
+      const sideLabel = isLeft ? "左足" : "右足";
+      return {
+        head: exRotPt(pivot, base.head, swayDeg),
+        headR: 11,
+        torsoWidth: 20,
+        spine: base.spine.map((pt) => exRotPt(pivot, pt, swayDeg)),
+        legL: base.legL.map((pt) => exRotPt(pivot, pt, swayDeg)),
+        legR: base.legR.map((pt) => exRotPt(pivot, pt, swayDeg)),
+        armL: base.armL.map((pt) => exRotPt(pivot, pt, swayDeg)),
+        armR: base.armR.map((pt) => exRotPt(pivot, pt, swayDeg)),
+        frontView: true,
+        floor: true,
+        ring: { cx: base.head[0], cy: 66, r: 8 + Math.abs(swayDeg) * 0.8, opacity: 0.38 },
+        motionCue: `${sideLabel}でまっすぐ立ち、ゆったり呼吸しながらキープ`
+      };
+    }
+
+    case "squat": {
+      const k = exPingPong(elapsedSec, 3.4, 0.16);
+      const stand = {
+        head: [112, 23], headR: 10.5,
+        spine: [[110, 70], [111, 54], [112, 39]],
+        legL: [[110, 70], [112, 94], [112, 118]],
+        legR: [[106, 70], [108, 94], [108, 118]]
+      };
+      const low = {
+        head: [117, 48], headR: 10.5,
+        spine: [[88, 91], [98, 77], [109, 63]],
+        legL: [[88, 91], [118, 94], [112, 118]],
+        legR: [[85, 91], [114, 94], [108, 118]]
+      };
+      const p = exInterpPose(stand, low, k);
+      const sh = p.spine[2];
+      const armAngle = exLerp(82, -4, k); // swings smoothly forward from down to horizontal
+      const el = exRotPt(sh, [sh[0] + 17, sh[1]], armAngle);
+      const ha = exRotPt(sh, [sh[0] + 34, sh[1]], armAngle);
+      return {
+        ...p,
+        armL: [sh, el, ha],
+        facing: 1,
+        floor: true,
+        footL: [[112, 118], [121, 118]],
+        motionCue: k > 0.5 ? "吸う：お尻を後ろへ引くように下げる" : "吐く：ゆっくり立ち上がる"
+      };
+    }
+
+    case "shoulder_roll": {
+      const a = elapsedSec * 2.1;
+      const shL = [96, 58];
+      const shR = [124, 58];
+      // Smooth circular elbow roll keeping upper arm & forearm length steady
+      const swing = Math.sin(a) * 24;
+      const depth = Math.cos(a) * 3;
+      const elL = exRotPt(shL, [shL[0] - 19, shL[1] + depth], swing);
+      const haL = [shL[0] - 3, shL[1] - 4 + depth * 0.6];
+      const elR = exRotPt(shR, [shR[0] + 19, shR[1] + depth], -swing);
+      const haR = [shR[0] + 3, shR[1] - 4 + depth * 0.6];
+      return {
+        head: [110, 34], headR: 12,
+        torsoWidth: 28,
+        spine: [[110, 108], [110, 82], [110, 56]],
+        armL: [shL, elL, haL],
+        armR: [shR, elR, haR],
+        frontView: true,
+        ring: { cx: 110, cy: 62, r: 24, opacity: 0.16 },
+        motionCue: "肘で大きな円を描くように肩甲骨から回す"
+      };
+    }
+
+    case "neck_roll": {
+      // Gentle natural circular head roll maintaining consistent neck length (~19px)
+      const a = elapsedSec * 1.45;
+      const hx = 110 + Math.sin(a) * 6.5;
+      const hy = 39 + (1 - Math.cos(a)) * 1.8;
+      return {
+        head: [hx, hy], headR: 12.5,
+        torsoWidth: 30,
+        spine: [[110, 114], [110, 86], [110, 58]],
+        armL: [[95, 62], [85, 86], [83, 112]],
+        armR: [[125, 62], [135, 86], [137, 112]],
+        frontView: true,
+        ring: { cx: 110, cy: 40, r: 17, opacity: 0.18 },
+        motionCue: "肩の力を抜き、ゆっくり大きく首を回す"
+      };
+    }
+
+    case "overhead_stretch": {
+      const k = exPingPong(elapsedSec, 4.0, 0.2);
+      // Sweep arms outward in a smooth natural arc (constant length!)
+      const shY = exLerp(50, 46, k);
+      const shL = [100, shY];
+      const shR = [120, shY];
+      const armDeg = exLerp(10, 166, k); // 10deg down-out -> 90deg horizontal -> 166deg overhead
+      const elL = exRotPt(shL, [shL[0], shL[1] + 17], armDeg);
+      const haL = exRotPt(shL, [shL[0], shL[1] + 34], armDeg);
+      const elR = exRotPt(shR, [shR[0], shR[1] + 17], -armDeg);
+      const haR = exRotPt(shR, [shR[0], shR[1] + 34], -armDeg);
+      return {
+        head: [110, exLerp(34, 30, k)], headR: 10.5,
+        torsoWidth: exLerp(20, 19, k),
+        spine: [[110, exLerp(80, 77, k)], [110, exLerp(65, 62, k)], [110, shY]],
+        legL: [[104, exLerp(80, 77, k)], [103, 98], [102, 118]],
+        legR: [[116, exLerp(80, 77, k)], [117, 98], [118, 118]],
+        armL: [shL, elL, haL],
+        armR: [shR, elR, haR],
+        frontView: true,
+        floor: true,
+        arrow: k > 0.65 ? "M 74 34 L 74 20 M 70 24 L 74 20 L 78 24 M 146 34 L 146 20 M 142 24 L 146 20 L 150 24" : "",
+        motionCue: k > 0.5 ? "吸う：両手を高く上げてぐーっと伸びる" : "吐く：腕を下ろしてストンと脱力"
+      };
+    }
+
+    case "neck_train": {
+      const k = exPingPong(elapsedSec, 4.2, 0.22);
+      const neutral = {
+        head: [110, 31], headR: 11,
+        spine: [[105, 80], [106, 64], [108, 48]],
+        legL: [[105, 80], [105, 99], [105, 118]],
+        armL: [[107, 52], [94, 68], [100, 82]]
+      };
+      const lift = {
+        head: [104, 29], headR: 11,
+        spine: [[105, 80], [106, 65], [106, 50]],
+        legL: [[105, 80], [105, 99], [105, 118]],
+        armL: [[105, 55], [90, 71], [98, 85]]
+      };
+      const p = exInterpPose(neutral, lift, k);
+      return {
+        ...p,
+        facing: 1,
+        floor: true,
+        footL: [[105, 118], [114, 118]],
+        ring: { cx: 112, cy: 42, r: exLerp(5, 11, k), opacity: exLerp(0.14, 0.48, k) },
+        arrow: k > 0.35 ? "M 127 30 L 135 22 M 130 22 L 135 22 L 135 27" : "",
+        motionCue: k > 0.5 ? "肩を下げ、あごを上げて首の前を伸ばす" : "ゆっくり正面へ戻してリラックス"
+      };
+    }
+
+    // ========================================================
+    // 3. TIBETAN RITES (5) — phase-synced when playing!
+    // ========================================================
+    case "tibet_1": {
+      const a = elapsedSec * 2.0;
+      const span = Math.cos(a) * 42;
+      const depth = Math.sin(a) * 4;
+      return {
+        head: [110, 29], headR: 11,
+        torsoWidth: 16 + Math.abs(Math.cos(a)) * 6,
+        spine: [[110, 78], [110, 62], [110, 45]],
+        legL: [[105, 78], [103, 98], [101, 117]],
+        legR: [[115, 78], [117, 98], [119, 117]],
+        armL: [[110 - span * 0.2, 49], [110 - span * 0.6, 50 + depth * 0.5], [110 - span, 50 + depth]],
+        armR: [[110 + span * 0.2, 49], [110 + span * 0.6, 50 - depth * 0.5], [110 + span, 50 - depth]],
+        frontView: true,
+        chair: "M 74 116 A 36 7 0 1 0 146 116",
+        arrow: "M 140 112 L 147 116 L 139 119",
+        motionCue: "両腕を真横に広げ、時計回りにゆっくり回転"
+      };
+    }
+
+    case "tibet_2": {
+      const k = state === "playing" ? phaseBlend : exPingPong(elapsedSec, 4.4, 0.16);
+      const hip = [120, 113];
+      const sh = [78, exLerp(113, 109, k)];
+      // Rotate legs smoothly around hip so leg length stays exact 54px!
+      const knee = exRotPt(hip, [147, 113], -86 * k);
+      const ankle = exRotPt(hip, [174, 113], -86 * k);
+      const head = exRotPt(sh, [sh[0] - 17, sh[1]], 36 * k);
+      return {
+        head, headR: 10,
+        spine: [hip, [99, 113], sh],
+        legL: [hip, knee, ankle],
+        armL: [[82, 115], [100, 115], [118, 115]],
+        mat: true,
+        motionCue: k > 0.5 ? "吸う：頭と両脚を90度までゆっくり上げる" : "吐く：頭と両脚をゆっくり下ろす"
+      };
+    }
+
+    case "tibet_3": {
+      const k = state === "playing" ? phaseBlend : exPingPong(elapsedSec, 4.4, 0.16);
+      const tuck = {
+        head: [119, 39], headR: 10.5,
+        spine: [[114, 88], [115, 70], [116, 53]],
+        legL: [[114, 88], [114, 116], [84, 116]],
+        armL: [[115, 58], [110, 74], [112, 88]]
+      };
+      const arch = {
+        head: [94, 42], headR: 10.5,
+        spine: [[114, 88], [112, 70], [104, 54]],
+        legL: [[114, 88], [114, 116], [84, 116]],
+        armL: [[104, 58], [102, 75], [110, 90]]
+      };
+      const p = exInterpPose(tuck, arch, k);
+      return {
+        ...p,
+        facing: 1,
+        mat: true,
+        motionCue: k > 0.5 ? "吸う：胸を斜め上へやさしく反らす" : "吐く：元の膝立ちへ戻してあごを引く"
+      };
+    }
+
+    case "tibet_4": {
+      const k = state === "playing" ? phaseBlend : exPingPong(elapsedSec, 4.4, 0.16);
+      // Pivot torso around shoulder [88, 84] so hands & feet stay planted on mat (y=116)
+      const sh = [88, 84];
+      const torsoAngle = exLerp(90, 0, k);
+      const hip = exRotPt(sh, [sh[0] + 34, sh[1]], torsoAngle);
+      const mid = exRotPt(sh, [sh[0] + 17, sh[1]], torsoAngle);
+      const head = exRotPt(sh, [sh[0] - 15, sh[1]], exLerp(82, 0, k));
+      const ankle = [142, 116];
+      const knee = exLerpPt([115, 115], [146, 86], k);
+      return {
+        head, headR: 10.5,
+        spine: [hip, mid, sh],
+        legL: [hip, knee, ankle],
+        armL: [sh, [87, 100], [86, 116]],
+        mat: true,
+        motionCue: k > 0.5 ? "吸う：お尻を持ち上げテーブル姿勢へ" : "吐く：ゆっくり元の座位へ戻す"
+      };
+    }
+
+    case "tibet_5": {
+      const k = state === "playing" ? phaseBlend : exPingPong(elapsedSec, 4.4, 0.16);
+      // Downward Dog (k=0) <-> Upward Dog (k=1) with steady spine, limb & neck lengths
+      const sh = exLerpPt([134, 90], [146, 82], k);
+      const spineAngle = exLerp(-136, -210, k); // smoothly lowers hip from up-left through left to down-left
+      const hip = exRotPt(sh, [sh[0] + 44, sh[1]], spineAngle);
+      const mid = exLerpPt(hip, sh, 0.5);
+      const ankle = exLerpPt([62, 116], [52, 116], k);
+      const knee = exLerpPt(hip, ankle, 0.5);
+      const head = exRotPt(sh, [sh[0] + 16, sh[1]], exLerp(145, -52, k));
+      return {
+        head, headR: 10,
+        spine: [hip, [mid[0], mid[1] + 5 * k], sh],
+        legL: [hip, knee, ankle],
+        armL: [sh, exLerpPt(sh, [154, 116], 0.5), [154, 116]],
+        mat: true,
+        motionCue: k > 0.5 ? "吸う：胸を開いて上向き犬のポーズ" : "吐く：お尻を高く上げ下向き犬へ"
+      };
+    }
+
+    // ========================================================
+    // 4. PELVIC FLOOR (Seated Rhythm)
+    // ========================================================
+    case "pelvic_floor": {
+      const k = exPingPong(elapsedSec, 4.8, 0.16);
+      let breathR = exLerp(8, 15, k);
+      let glowRx = exLerp(14, 11, k);
+      let glowRy = exLerp(5, 7.5, k);
+      let glowY = exLerp(91, 88, k);
+      let glowColor = "primary";
+      let arrow = "";
+      let motionCue = k > 0.5 ? "軽く引き上げる（5秒）" : "吸ってゆるめ、完全に脱力（10秒）";
+
+      if (state === "playing") {
+        if (phase === "inhale") {
+          breathR = 14.5 + Math.sin(elapsedSec * 2) * 1.5;
+          glowRx = 14; glowRy = 5.5; glowY = 91;
+          motionCue = "吸う：お腹とお尻の底をふわっとゆるめる";
+        } else if (phase === "squeeze") {
+          breathR = 9;
+          glowRx = 11; glowRy = 7.5; glowY = 87;
+          glowColor = "warm";
+          arrow = "M 100 106 L 100 96 M 96 100 L 100 96 L 104 100";
+          motionCue = "吐く：お尻の底を軽く上へ引き上げる";
+        } else if (phase === "release") {
+          breathR = 11 + Math.sin(elapsedSec * 1.4) * 1.2;
+          glowRx = 16.5; glowRy = 4.5; glowY = 92;
+          arrow = "M 88 101 Q 100 108 112 101";
+          motionCue = "完全脱力：ふーっと力をすべて抜いて休む";
+        }
+      }
+
+      return {
+        head: [103, 34], headR: 11.5,
+        spine: [[99, 89], [100, 70], [102, 52]],
+        legL: [[99, 89], [131, 89], [135, 118]],
+        armL: [[102, 57], [112, 74], [123, 83]],
+        facing: 1,
+        floor: true,
+        footL: [[135, 118], [143, 118]],
+        chair: "M 72 92 L 118 92 M 78 92 L 78 120 M 113 92 L 113 120 M 72 50 L 72 92",
+        ring: { cx: 113, cy: 67, r: breathR, opacity: 0.44 },
+        pelvicGlow: { cx: 100, cy: glowY, rx: glowRx, ry: glowRy, color: glowColor },
+        arrow,
+        motionCue
+      };
+    }
+
+    // ========================================================
+    // 5. REST / RELAX
+    // ========================================================
+    case "rest_relax":
+    default: {
+      const k = exPingPong(elapsedSec, 4.4, 0.15);
+      return {
+        head: [110, 45 - k * 1.5], headR: 11.5,
+        torsoWidth: 24,
+        spine: [[110, 102], [110, 83], [110, 63 - k * 1.5]],
+        legL: [[104, 102], [90, 114], [82, 111]],
+        legR: [[116, 102], [130, 114], [138, 111]],
+        armL: [[100, 67], [90, 86], [92, 104]],
+        armR: [[120, 67], [130, 86], [128, 104]],
+        frontView: true,
+        mat: true,
+        ring: { cx: 110, cy: 70, r: exLerp(18, 28, k), opacity: exLerp(0.16, 0.42, k) },
+        motionCue: k > 0.5 ? "ゆっくり鼻から吸ってリラックス" : "口から細く吐いて肩の力を抜く"
+      };
+    }
+  }
+}
+
+function renderSkeletonSvg(frame) {
+  const parts = [];
+  // Soft ambient wellness backdrop
+  parts.push(`<circle cx="110" cy="68" r="50" class="ex-aura" />`);
+
+  // Yoga mat or floor line
+  if (frame.mat) {
+    parts.push(`<rect x="30" y="117" width="160" height="6" rx="3" class="ex-mat" />`);
+  } else if (frame.floor) {
+    parts.push(`<line x1="22" y1="120" x2="198" y2="120" class="ex-floor" />`);
+  }
+
+  // Chair or floor ring prop
+  if (frame.chair) {
+    parts.push(`<path d="${frame.chair}" class="ex-prop" />`);
+  }
+  if (frame.guideLine) {
+    const [x1, y1, x2, y2] = frame.guideLine;
+    parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ex-guide-line" />`);
+  }
+  if (frame.ring) {
+    parts.push(`<circle cx="${frame.ring.cx.toFixed(1)}" cy="${frame.ring.cy.toFixed(1)}" r="${frame.ring.r.toFixed(1)}" class="ex-guide-ring" style="opacity:${frame.ring.opacity.toFixed(2)}" />`);
+  }
+  if (frame.pelvicGlow) {
+    const g = frame.pelvicGlow;
+    const cls = g.color === "warm" ? "ex-pelvic-glow is-warm" : "ex-pelvic-glow";
+    parts.push(`<ellipse cx="${g.cx.toFixed(1)}" cy="${g.cy.toFixed(1)}" rx="${g.rx.toFixed(1)}" ry="${g.ry.toFixed(1)}" class="${cls}" />`);
+  }
+
+  // Back limbs (muted depth layer so overlapping poses stay crystal clear)
+  if (frame.legR) {
+    parts.push(`<path d="${exPolyPath(frame.legR)}" class="${frame.frontView ? "ex-leg" : "ex-leg-back"}" />`);
+    if (frame.footR) {
+      parts.push(`<path d="${exPolyPath(frame.footR)}" class="ex-leg-back" />`);
+    }
+  }
+  if (frame.armR) {
+    parts.push(`<path d="${exPolyPath(frame.armR)}" class="${frame.frontView ? "ex-arm" : "ex-arm-back"}" />`);
+    const handR = frame.armR[frame.armR.length - 1];
+    parts.push(`<circle cx="${handR[0].toFixed(1)}" cy="${handR[1].toFixed(1)}" r="3.4" class="${frame.frontView ? "ex-skin" : "ex-skin-back"}" />`);
+  }
+
+  // Torso / Shirt
+  if (frame.spine && frame.spine.length === 3) {
+    const [hip, mid, shoulder] = frame.spine;
+    if (frame.frontView && frame.torsoWidth) {
+      // Friendly rounded torso silhouette for front-view poses
+      const hw = frame.torsoWidth / 2;
+      const topY = shoulder[1] - 3;
+      const botY = hip[1] + 2;
+      const x = shoulder[0];
+      parts.push(`<rect x="${(x - hw).toFixed(1)}" y="${topY.toFixed(1)}" width="${frame.torsoWidth.toFixed(1)}" height="${Math.max(18, botY - topY).toFixed(1)}" rx="${Math.min(12, hw).toFixed(1)}" class="ex-torso-fill" />`);
+    } else {
+      parts.push(`<path d="${exCurvePath(hip, mid, shoulder)}" class="ex-torso-stroke" />`);
+    }
+    // Neck (always connected cleanly to head & shoulder)
+    if (frame.head) {
+      parts.push(`<line x1="${shoulder[0].toFixed(1)}" y1="${shoulder[1].toFixed(1)}" x2="${frame.head[0].toFixed(1)}" y2="${frame.head[1].toFixed(1)}" class="ex-neck-stroke" />`);
+    }
+  }
+
+  // Front leg (pants color for clear contrast)
+  if (frame.legL) {
+    parts.push(`<path d="${exPolyPath(frame.legL)}" class="ex-leg" />`);
+    if (frame.footL) {
+      parts.push(`<path d="${exPolyPath(frame.footL)}" class="ex-leg" />`);
+    }
+  }
+
+  // Front arm + hand
+  if (frame.armL) {
+    parts.push(`<path d="${exPolyPath(frame.armL)}" class="ex-arm" />`);
+    const handL = frame.armL[frame.armL.length - 1];
+    parts.push(`<circle cx="${handL[0].toFixed(1)}" cy="${handL[1].toFixed(1)}" r="3.4" class="ex-skin" />`);
+  }
+
+  // Head (warm friendly tone + soft outline)
+  if (frame.head) {
+    const r = frame.headR || 10.5;
+    parts.push(`<circle cx="${frame.head[0].toFixed(1)}" cy="${frame.head[1].toFixed(1)}" r="${r.toFixed(1)}" class="ex-head" />`);
+  }
+
+  // Subtle motion guide arrow
+  if (frame.arrow) {
+    parts.push(`<path d="${frame.arrow}" class="ex-arrow" />`);
+  }
+
+  return `<svg viewBox="0 0 220 140" class="ex-svg" aria-hidden="true">${parts.join("")}</svg>`;
+}
+
+// --- Active Animation Loop Manager ---
+const activeAnimStages = new Map();
+let exAnimRafId = null;
+let exAnimLastTs = 0;
+let exAnimSlowMode = false;
+
+function prefersReducedMotion() {
+  return typeof window !== "undefined" &&
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function isStageVisible(el) {
+  if (!el || !el.isConnected) return false;
+  return el.offsetParent !== null;
+}
+
+function ensureSpeedToggleButton(container) {
+  const info = container.querySelector(".ex-stage-info");
+  if (!info || info.querySelector(".ex-speed-btn")) return;
+
+  const topRow = document.createElement("div");
+  topRow.className = "ex-stage-toprow";
+  const badge = info.querySelector(".ex-stage-badge");
+  if (badge) {
+    info.insertBefore(topRow, badge);
+    topRow.appendChild(badge);
+  } else {
+    info.prepend(topRow);
+  }
+
+  const speedBtn = document.createElement("button");
+  speedBtn.type = "button";
+  speedBtn.className = "ex-speed-btn";
+  speedBtn.title = "アニメーションの再生速度を切り替え（標準 / ゆっくり）";
+  speedBtn.textContent = exAnimSlowMode ? "🐢 ゆっくり" : "▶ 標準速度";
+  speedBtn.addEventListener("click", () => {
+    exAnimSlowMode = !exAnimSlowMode;
+    document.querySelectorAll(".ex-speed-btn").forEach((b) => {
+      b.textContent = exAnimSlowMode ? "🐢 ゆっくり" : "▶ 標準速度";
+      b.classList.toggle("is-slow", exAnimSlowMode);
+    });
+  });
+  topRow.appendChild(speedBtn);
+
+  // Add live motion-sync cue line
+  const cueEl = document.createElement("span");
+  cueEl.className = "ex-stage-livecue";
+  info.appendChild(cueEl);
+}
+
+function tickExerciseAnims(ts) {
+  if (typeof document !== "undefined" && document.hidden) {
+    exAnimRafId = null;
+    exAnimLastTs = 0;
+    return;
+  }
+  const rawDt = exAnimLastTs ? Math.min(0.08, (ts - exAnimLastTs) / 1000) : 0.016;
+  const dt = exAnimSlowMode ? rawDt * 0.6 : rawDt;
+  exAnimLastTs = ts;
+
+  const reduced = prefersReducedMotion();
+  let anyActive = false;
+
+  activeAnimStages.forEach((rec, container) => {
+    if (!container.isConnected) {
+      activeAnimStages.delete(container);
+      return;
+    }
+    if (!isStageVisible(container)) {
+      return;
+    }
+    anyActive = true;
+
+    if (!reduced) {
+      rec.elapsed += dt;
+      const target = rec.phase === "exhale" ? 0 : 1;
+      rec.phaseBlend += (target - rec.phaseBlend) * Math.min(1, rawDt * 3.0);
+    }
+
+    const frame = computeExerciseFrame(rec.animId, reduced ? 0.5 : rec.elapsed, rec.state, rec.phase, rec.phaseBlend);
+    const figureWrap = container.querySelector(".ex-stage-figure");
+    if (figureWrap) {
+      figureWrap.innerHTML = renderSkeletonSvg(frame);
+    }
+    const liveCueEl = container.querySelector(".ex-stage-livecue");
+    if (liveCueEl && frame.motionCue && liveCueEl.textContent !== frame.motionCue) {
+      liveCueEl.textContent = frame.motionCue;
+    }
+  });
+
+  if (anyActive && !reduced) {
+    exAnimRafId = requestAnimationFrame(tickExerciseAnims);
+  } else {
+    exAnimRafId = null;
+    exAnimLastTs = 0;
+  }
+}
+
+function ensureExerciseAnimLoop() {
+  if (!exAnimRafId && typeof requestAnimationFrame === "function") {
+    exAnimLastTs = 0;
+    exAnimRafId = requestAnimationFrame(tickExerciseAnims);
+  }
+}
+
+/**
+ * Render/update an exercise animation stage smoothly.
+ */
+function updateExerciseAnimStage(container, opts) {
+  if (!container) return;
+  ensureSpeedToggleButton(container);
+
+  const {
+    animId = "rest_relax",
+    state = "preview", // "preview" | "playing" | "rest" | "done"
+    phase = "",        // "" | "inhale" | "exhale" | "spin" | "squeeze" | "release"
+    badgeText = "",
+    captionText = ""
+  } = opts || {};
+
+  let rec = activeAnimStages.get(container);
+  if (!rec) {
+    rec = { animId, state, phase, elapsed: 0, phaseBlend: phase === "exhale" ? 0 : 1 };
+    activeAnimStages.set(container, rec);
+  } else {
+    if (rec.animId !== animId) {
+      rec.animId = animId;
+      rec.elapsed = 0;
+      rec.phaseBlend = phase === "exhale" ? 0 : 1;
+    }
+    rec.state = state;
+    rec.phase = phase;
+  }
+
+  container.dataset.animId = animId;
+  container.dataset.state = state;
+  if (phase) {
+    container.dataset.phase = phase;
+  } else {
+    delete container.dataset.phase;
+  }
+
+  const frame = computeExerciseFrame(rec.animId, rec.elapsed, rec.state, rec.phase, rec.phaseBlend);
+  const figureWrap = container.querySelector(".ex-stage-figure");
+  if (figureWrap) {
+    figureWrap.innerHTML = renderSkeletonSvg(frame);
+  }
+
+  const meta = EXERCISE_ANIM_META[animId] || EXERCISE_ANIM_META.rest_relax;
+  const badgeEl = container.querySelector(".ex-stage-badge");
+  if (badgeEl) {
+    badgeEl.textContent = badgeText || (state === "playing" ? "● 実行中" : state === "rest" ? "🌿 休憩中" : state === "done" ? "✨ 完了" : "▶ 動きプレビュー");
+  }
+  const titleEl = container.querySelector(".ex-stage-title");
+  if (titleEl) {
+    titleEl.textContent = meta.label;
+  }
+  const tipEl = container.querySelector(".ex-stage-tip");
+  if (tipEl) {
+    tipEl.textContent = captionText || meta.tip;
+  }
+  const liveCueEl = container.querySelector(".ex-stage-livecue");
+  if (liveCueEl && frame.motionCue) {
+    liveCueEl.textContent = frame.motionCue;
+  }
+
+  ensureExerciseAnimLoop();
+}
+
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && activeAnimStages.size > 0) {
+      ensureExerciseAnimLoop();
+    }
+  });
+}

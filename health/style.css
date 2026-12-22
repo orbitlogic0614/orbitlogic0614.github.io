@@ -3790,3 +3790,744 @@ button, input, select, textarea {
     font-size: 0.84rem;
   }
 }
+
+
+/* ============================================================
+   Care Tools: Exercise Figure Animations (Articulated Single SVG)
+   ============================================================ */
+.exercise-anim-stage {
+  --ex-fig: var(--primary);
+  --ex-fig-back: var(--primary-hover);
+  --ex-mat: #cfe2d5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+[data-theme="dark"] .exercise-anim-stage {
+  --ex-fig: var(--primary);
+  --ex-fig-back: var(--primary-hover);
+  --ex-mat: #294234;
+}
+
+.exercise-anim-stage[data-state="playing"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.exercise-anim-stage[data-state="rest"] {
+  background: var(--surface-soft);
+  border-style: dashed;
+}
+
+.ex-stage-figure {
+  width: 192px;
+  height: 124px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ex-stage-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ex-stage-toprow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ex-stage-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.exercise-anim-stage[data-state="playing"] .ex-stage-badge {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.exercise-anim-stage[data-phase="squeeze"] .ex-stage-badge {
+  background: #e58e3c;
+  color: #ffffff;
+}
+
+.exercise-anim-stage[data-phase="release"] .ex-stage-badge,
+.exercise-anim-stage[data-state="rest"] .ex-stage-badge {
+  background: var(--cat-exercise-bg);
+  color: var(--cat-exercise-text);
+}
+
+.ex-speed-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ex-speed-btn:hover,
+.ex-speed-btn.is-slow {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.ex-stage-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.ex-stage-tip {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.ex-stage-livecue {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Preview button inside step cards */
+.posture-preview-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.posture-preview-btn:hover,
+.posture-preview-btn.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+/* Base SVG figure styling */
+.ex-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ex-aura {
+  fill: var(--primary-soft);
+  opacity: 0.68;
+}
+
+.ex-mat {
+  fill: var(--ex-mat);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.ex-floor {
+  stroke: var(--border-strong);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.ex-prop {
+  stroke: var(--text-subtle);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  opacity: 0.65;
+}
+
+.ex-head {
+  fill: var(--ex-fig);
+}
+
+.ex-skin {
+  fill: var(--ex-fig);
+}
+
+.ex-skin-back {
+  fill: var(--ex-fig-back);
+  opacity: 0.45;
+}
+
+.ex-torso-fill {
+  fill: var(--ex-fig);
+}
+
+.ex-torso-stroke {
+  stroke: var(--ex-fig);
+  stroke-width: 11.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.ex-neck-stroke {
+  stroke: var(--ex-fig);
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.ex-arm {
+  stroke: var(--ex-fig);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.ex-arm-back {
+  stroke: var(--ex-fig-back);
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  opacity: 0.42;
+}
+
+.ex-leg {
+  stroke: var(--ex-fig);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.ex-leg-back {
+  stroke: var(--ex-fig-back);
+  stroke-width: 7.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  opacity: 0.4;
+}
+
+.ex-guide-line {
+  stroke: var(--primary);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+  opacity: 0.42;
+}
+
+.ex-guide-ring {
+  fill: var(--primary-soft);
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+.ex-pelvic-glow {
+  fill: var(--primary);
+  opacity: 0.34;
+}
+
+.ex-pelvic-glow.is-warm {
+  fill: #e58e3c;
+  opacity: 0.62;
+}
+
+.ex-arrow {
+  stroke: var(--primary);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  opacity: 0.82;
+}
+
+@media (max-width: 560px) {
+  .exercise-anim-stage {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .ex-stage-figure {
+    width: 100%;
+    height: 138px;
+  }
+}
+
+
+/* ============================================================
+   Endless Mountain Climber Banner (Motivation Visualizer)
+   ============================================================ */
+.mountain-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  background: var(--surface);
+}
+
+.mountain-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 7px 12px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.mountain-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.mountain-scene-wrap {
+  position: relative;
+  height: 108px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #dcefe6 0%, #eef6f0 68%, #e4efe7 100%);
+  transition: background 0.4s ease;
+}
+
+.mountain-banner[data-terrain="valley"] .mountain-scene-wrap {
+  background: linear-gradient(180deg, #dde6ec 0%, #edf2f5 68%, #e3eaee 100%);
+}
+
+.mountain-banner[data-terrain="steep"] .mountain-scene-wrap {
+  background: linear-gradient(180deg, #dce5ea 0%, #eaf0f2 68%, #e1e8eb 100%);
+}
+
+.mountain-banner[data-terrain="summit"] .mountain-scene-wrap {
+  background: linear-gradient(180deg, #d4ece3 0%, #edf7ee 60%, #fff7e6 100%);
+}
+
+[data-theme="dark"] .mountain-scene-wrap {
+  background: linear-gradient(180deg, #132024 0%, #1a2926 68%, #1d2c27 100%);
+}
+
+[data-theme="dark"] .mountain-banner[data-terrain="valley"] .mountain-scene-wrap {
+  background: linear-gradient(180deg, #151c24 0%, #1d252e 68%, #202930 100%);
+}
+
+[data-theme="dark"] .mountain-banner[data-terrain="summit"] .mountain-scene-wrap {
+  background: linear-gradient(180deg, #12232c 0%, #1b312d 68%, #243930 100%);
+}
+
+.mountain-banner.is-collapsed .mountain-header-bar {
+  border-bottom: none;
+}
+
+.mountain-banner.is-collapsed .mountain-scene-wrap {
+  display: none;
+}
+
+.mountain-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mt-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Sky & Terrain SVG Palette */
+.mt-sun {
+  fill: #f6cc68;
+  opacity: 0.92;
+}
+
+.mt-sun-halo {
+  fill: #f6cc68;
+  opacity: 0.22;
+}
+
+.mt-moon {
+  fill: #f3e6b3;
+  opacity: 0.92;
+}
+
+.mt-stars circle {
+  fill: #e7f2ea;
+  opacity: 0.72;
+}
+
+.mt-clouds path {
+  fill: #ffffff;
+  opacity: 0.72;
+}
+
+[data-theme="dark"] .mt-clouds path {
+  fill: #7fa09a;
+  opacity: 0.2;
+}
+
+.mt-ridge-far {
+  fill: #b9d3c3;
+  opacity: 0.65;
+}
+
+.mt-ridge-mid {
+  fill: #98beaa;
+  opacity: 0.7;
+}
+
+.mt-ground {
+  fill: #c6decb;
+}
+
+.mt-trail-edge {
+  stroke: #79a78b;
+  stroke-width: 2.2;
+  fill: none;
+}
+
+[data-theme="dark"] .mt-ridge-far {
+  fill: #20332d;
+  opacity: 0.85;
+}
+
+[data-theme="dark"] .mt-ridge-mid {
+  fill: #263d35;
+  opacity: 0.88;
+}
+
+[data-theme="dark"] .mt-ground {
+  fill: #23382e;
+}
+
+[data-theme="dark"] .mt-trail-edge {
+  stroke: #46745b;
+}
+
+.mt-valley-mist {
+  fill: #ffffff;
+  opacity: 0.52;
+}
+
+.mt-cloud-sea {
+  fill: #ffffff;
+  opacity: 0.75;
+}
+
+[data-theme="dark"] .mt-valley-mist,
+[data-theme="dark"] .mt-cloud-sea {
+  fill: #92b3ac;
+  opacity: 0.16;
+}
+
+.mt-tree-trunk {
+  stroke: #7e6855;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.mt-tree-leaf {
+  fill: #5f9474;
+  opacity: 0.88;
+}
+
+[data-theme="dark"] .mt-tree-leaf {
+  fill: #3c6e53;
+}
+
+.mt-rock {
+  fill: #8fa39b;
+  opacity: 0.8;
+}
+
+[data-theme="dark"] .mt-rock {
+  fill: #4a5e58;
+}
+
+.mt-sign line,
+.mt-sign rect {
+  stroke: #8a735c;
+  fill: #b89f82;
+  stroke-width: 1.6;
+}
+
+/* Cute Green Climber & Gear */
+.mt-climber-head {
+  fill: var(--primary);
+}
+
+.mt-climber-torso {
+  stroke: var(--primary);
+  stroke-width: 6.2;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.mt-climber-neck {
+  stroke: var(--primary);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+
+.mt-climber-limb {
+  stroke: var(--primary);
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.mt-climber-back {
+  stroke: var(--primary-hover);
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  opacity: 0.45;
+}
+
+.mt-climber-aura {
+  fill: var(--primary-soft);
+  opacity: 0.55;
+}
+
+.mt-gear-pole {
+  stroke: #7c6248;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+[data-theme="dark"] .mt-gear-pole {
+  stroke: #c4a482;
+}
+
+.mt-gear-pack {
+  fill: #e08d45;
+  stroke: #a85f24;
+  stroke-width: 1.1;
+}
+
+.mt-gear-accent {
+  fill: #fae2c2;
+  opacity: 0.85;
+}
+
+.mt-gear-hat {
+  fill: #d9823b;
+}
+
+.mt-gear-hat-brim {
+  stroke: #a85f24;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.mt-headlamp-dot {
+  fill: #fff3a1;
+  stroke: #d49b28;
+  stroke-width: 0.8;
+}
+
+.mt-headlamp-beam {
+  fill: #fff4b0;
+  opacity: 0.24;
+}
+
+[data-theme="dark"] .mt-headlamp-beam {
+  opacity: 0.32;
+}
+
+.mt-flag-pole {
+  stroke: #7c6248;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.mt-flag-cloth {
+  fill: #e85d5d;
+}
+
+/* Header Info Pills (separated cleanly above the animation) */
+.mountain-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mountain-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--surface-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.mountain-pill-status {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: transparent;
+}
+
+.mountain-toggle-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mountain-toggle-btn:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
+.mountain-note {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  .mountain-scene-wrap {
+    height: 98px;
+  }
+  .mountain-pill {
+    font-size: 0.66rem;
+    padding: 2px 7px;
+  }
+  .mountain-note {
+    font-size: 0.68rem;
+  }
+}
+
+
+/* Mountain Daily-Action & Reward Effects */
+.mt-sunrise-rays line {
+  stroke: #f6c95b;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.mt-shooting-star {
+  stroke: #fff7c2;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.mt-rainbow path {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  opacity: 0.36;
+}
+
+.mt-rb-1 { stroke: #f28b82; }
+.mt-rb-2 { stroke: #f7c96b; }
+.mt-rb-3 { stroke: #7bc4a4; }
+
+[data-theme="dark"] .mt-rainbow path {
+  opacity: 0.24;
+}
+
+.mt-birds path {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  opacity: 0.78;
+}
+
+.mt-flower-stem {
+  stroke: #5b9670;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.mt-flower-warm {
+  fill: #f5c65d;
+}
+
+.mt-flower-pink {
+  fill: #f095a8;
+}
+
+.mt-breath-puff {
+  fill: #ffffff;
+}
+
+[data-theme="dark"] .mt-breath-puff {
+  fill: #c6ded3;
+}
+
+.mt-sparkles path {
+  stroke: #f0b429;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.mt-sparkle-dot {
+  fill: #f5c65d;
+}
+
+[data-theme="dark"] .mt-sparkles path,
+[data-theme="dark"] .mt-sparkle-dot {
+  stroke: #ffe58f;
+  fill: #ffe58f;
+}
+
+.mt-climber-shadow {
+  fill: var(--primary-hover);
+}

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261221" />
+  <link rel="stylesheet" href="style.css?v=20261222final" />
 </head>
 <body>
   <noscript>
@@ -85,6 +85,23 @@
         <div class="progress-bar-bg">
           <div class="progress-bar-fill" id="completionBar" style="width: 0%"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- Endless Mountain Climber Banner (Motivation & Condition Visualizer) -->
+    <section class="mountain-banner" id="mountainBanner" data-terrain="gentle" aria-label="毎日の歩み・山登りアニメーション">
+      <div class="mountain-header-bar">
+        <div class="mountain-header-left">
+          <span class="mountain-pill mountain-pill-status" id="mountainStatusPill">⛰️ ゆるやかな山道・マイペース</span>
+          <span class="mountain-note" id="mountainNoteText">今日も自分のペースで、黙々と一歩ずつ前へ。</span>
+        </div>
+        <div class="mountain-hud-right">
+          <span class="mountain-pill mountain-pill-meta" id="mountainMetaPill">標高 100m ｜ 継続 0日 ｜ 🎒 Lv.0 軽装</span>
+          <button type="button" class="mountain-toggle-btn" id="mountainToggleBtn" aria-expanded="true" title="山登りバナーの表示を切り替え">− 折りたたむ</button>
+        </div>
+      </div>
+      <div class="mountain-scene-wrap">
+        <div class="mountain-scene" id="mountainScene"></div>
       </div>
     </section>
 
@@ -394,7 +411,7 @@
                 <button type="button" class="step-btn" id="waterPlus" aria-label="水分を増やす">＋</button>
               </div>
             </div>
-            <span class="metric-hint">効能：朝は手軽な常温水・冷水・白湯、日中は温かいほうじ茶・麦茶・ルイボス・ミント・無糖生姜湯で便の水分とMMC・自律神経を保ちます</span>
+            <span class="metric-hint">効能：◎最も効果的なのは人肌〜温かい無糖飲料（白湯・ほうじ茶・麦茶・ルイボス・ミント・無糖生姜湯）のこまめな補給で、腸の血流・便の水分・MMC・自律神経を最大限に整えます（暑い日や外出先では常温〜やや冷たい水もひと口ずつならOK）</span>
           </div>
 
           <div class="checkin-group">
@@ -721,6 +738,14 @@
             <div class="barometer-track">
               <div class="barometer-fill" id="postureTimerBar" style="width: 100%"></div>
             </div>
+            <div class="exercise-anim-stage" id="postureAnimStage" data-state="preview">
+              <div class="ex-stage-figure" aria-hidden="true"></div>
+              <div class="ex-stage-info">
+                <span class="ex-stage-badge">▶ 動きプレビュー</span>
+                <strong class="ex-stage-title">胸開き＆肩甲骨寄せ（W字）</strong>
+                <span class="ex-stage-tip">吸って胸を開き、吐いて脱力</span>
+              </div>
+            </div>
             <div class="toilet-timer-actions">
               <button type="button" class="btn btn-primary btn-sm" id="postureTimerStartBtn">▶ スタート</button>
               <button type="button" class="btn btn-soft btn-sm" id="postureTimerNextBtn">次の体操へ ⏭</button>
@@ -742,7 +767,7 @@
           <p class="guide-note"><strong>ねらい</strong>：息を止めずに大きな筋肉・体幹・ふくらはぎ・肩甲骨を動かすことで、血流・セロトニン活性・血糖値安定・自律神経の切り替えを促します（食直後や就寝直前は避け、無理のない範囲で）。</p>
 
           <div class="tibet-toolbar">
-            <span class="quick-label" id="workoutProgressText">自律神経筋トレ進捗：0 / 10</span>
+            <span class="quick-label" id="workoutProgressText">自律神経筋トレ進捗：0 / 12</span>
             <button type="button" class="btn btn-ghost btn-xs" id="workoutResetBtn">リセット</button>
           </div>
 
@@ -773,13 +798,21 @@
           <div class="toilet-timer-box tool-guide-timer" id="workoutTimerBox">
             <div class="toilet-timer-top">
               <div>
-                <h3 class="toilet-timer-title" id="workoutTimerTitle">⏱️ 自律神経筋トレ 自動ガイド（全10種）</h3>
+                <h3 class="toilet-timer-title" id="workoutTimerTitle">⏱️ 自律神経筋トレ 自動ガイド（全12ステップ・左右別）</h3>
                 <p class="toilet-timer-sub" id="workoutTimerMsg">スタートを押すと、選択した種目を呼吸のコツ付きで順番に案内します。</p>
               </div>
               <div class="toilet-timer-display" id="workoutTimerDisplay">00:30</div>
             </div>
             <div class="barometer-track">
               <div class="barometer-fill" id="workoutTimerBar" style="width: 100%"></div>
+            </div>
+            <div class="exercise-anim-stage" id="workoutAnimStage" data-state="preview">
+              <div class="ex-stage-figure" aria-hidden="true"></div>
+              <div class="ex-stage-info">
+                <span class="ex-stage-badge">▶ 動きプレビュー</span>
+                <strong class="ex-stage-title">腕立て伏せ（ひざつきOK）</strong>
+                <span class="ex-stage-tip">下ろして吸い、押して吐く</span>
+              </div>
             </div>
             <div class="toilet-timer-actions">
               <button type="button" class="btn btn-primary btn-sm" id="workoutTimerStartBtn">▶ スタート</button>
@@ -812,6 +845,14 @@
             </div>
             <div class="barometer-track">
               <div class="barometer-fill" id="pelvicTimerBar" style="width: 100%"></div>
+            </div>
+            <div class="exercise-anim-stage" id="pelvicAnimStage" data-state="preview">
+              <div class="ex-stage-figure" aria-hidden="true"></div>
+              <div class="ex-stage-info">
+                <span class="ex-stage-badge">▶ 動きプレビュー</span>
+                <strong class="ex-stage-title">骨盤底筋リラックス＆コントロール</strong>
+                <span class="ex-stage-tip">吸ってゆるめ → 5秒締め → 10秒完全脱力</span>
+              </div>
             </div>
             <div class="tool-config-row" style="margin-top:4px; border-top:none; padding-top:0;">
               <label class="tool-cfg-item">
@@ -914,6 +955,14 @@
             </div>
             <div class="barometer-track">
               <div class="barometer-fill" id="tibetTimerBar" style="width: 100%"></div>
+            </div>
+            <div class="exercise-anim-stage" id="tibetAnimStage" data-state="preview">
+              <div class="ex-stage-figure" aria-hidden="true"></div>
+              <div class="ex-stage-info">
+                <span class="ex-stage-badge">▶ 動きプレビュー</span>
+                <strong class="ex-stage-title">第1の儀式（右回りの回転）</strong>
+                <span class="ex-stage-tip">両腕を広げて時計回りにゆっくり</span>
+              </div>
             </div>
             <div class="toilet-timer-actions">
               <button type="button" class="btn btn-primary btn-sm" id="tibetTimerStartBtn">▶ スタート</button>
@@ -1833,11 +1882,13 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=20261221"></script>
-  <script src="js/store.js?v=20261221"></script>
-  <script src="js/timeline.js?v=20261221"></script>
-  <script src="js/dashboard.js?v=20261221"></script>
-  <script src="js/modals.js?v=20261221"></script>
-  <script src="js/app.js?v=20261221"></script>
+  <script src="js/data.js?v=20261222final"></script>
+  <script src="js/store.js?v=20261222final"></script>
+  <script src="js/timeline.js?v=20261222final"></script>
+  <script src="js/dashboard.js?v=20261222final"></script>
+  <script src="js/animations.js?v=20261222final"></script>
+  <script src="js/mountain.js?v=20261222final"></script>
+  <script src="js/modals.js?v=20261222final"></script>
+  <script src="js/app.js?v=20261222final"></script>
 </body>
 </html>

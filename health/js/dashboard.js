@@ -52,6 +52,9 @@ function renderBarometerAndScore() {
   renderTrendChart();
   renderTopHabitsInsight();
   renderTriggerInsight();
+  if (typeof updateMountainClimber === "function") {
+    updateMountainClimber();
+  }
 }
 
 function renderTrendChart() {
