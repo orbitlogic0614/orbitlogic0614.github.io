@@ -109,6 +109,89 @@
       color: var(--muted);
     }
 
+    .view-switcher-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 0 auto 24px;
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: 0 4px 14px rgba(92, 61, 46, 0.06);
+    }
+
+    .view-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .view-tab:hover {
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .view-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(232, 114, 79, 0.28);
+    }
+
+    .view-tab .tab-count {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(92, 61, 46, 0.08);
+      color: inherit;
+    }
+
+    .view-tab.active .tab-count {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    .device-notice {
+      margin: 0 0 18px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border: 1px solid #f5d3c5;
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .device-notice.show {
+      display: flex;
+    }
+
     .app-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -281,6 +364,10 @@
       .card-body {
         padding: 16px;
       }
+      .view-tab {
+        font-size: 13px;
+        padding: 8px 14px;
+      }
     }
   </style>
 </head>
@@ -289,114 +376,122 @@
     <div class="header-inner">
       <div class="site-badge">✨ インストール不要・ブラウザで動く</div>
       <h1>Ksブラウザアプリ集</h1>
-      <p class="lead">毎日の暮らしをちょっと便利にするオリジナルブラウザアプリ集です。データはお使いのブラウザに自動保存されます。</p>
+      <p class="lead">毎日の暮らしや作業をちょっと便利にするオリジナルブラウザアプリ集です。お使いの端末に合わせておすすめアプリを表示しています。</p>
     </div>
   </header>
 
   <main>
-    <div class="section-head">
-      <h2 class="section-title">公開中のアプリ</h2>
-      <span class="section-sub">タップしてすぐ使えます</span>
+    <div class="view-switcher-wrap">
+      <div class="view-switcher" role="tablist" aria-label="アプリ表示切替">
+        <button type="button" class="view-tab" id="tab-mobile" role="tab" aria-selected="false" aria-controls="panel-mobile" data-view="mobile">
+          📱 スマホ向け <span class="tab-count">2</span>
+        </button>
+        <button type="button" class="view-tab" id="tab-pc" role="tab" aria-selected="false" aria-controls="panel-pc" data-view="pc">
+          💻 PC向け <span class="tab-count">2</span>
+        </button>
+      </div>
     </div>
 
-    <div class="app-grid">
-      <!-- アプリ1：VYG-60-W ヨーグルトの作り方 -->
-      <a class="app-card" href="./yogurt/">
-        <div class="thumb-wrap">
-          <img src="./images/yogurt_app.jpg" alt="VYG-60-W ヨーグルトの作り方">
-          <span class="status-pill">公開中</span>
-        </div>
-        <div class="card-body">
-          <h3 class="card-title">VYG-60-W ヨーグルトの作り方</h3>
-          <p class="card-desc">36時間発酵と通常ヨーグルト（全10種）に対応。手順チェックリスト・発酵＆冷却タイマー・作成履歴を記録できます。</p>
-          <div class="tag-list">
-            <span class="tag">タイマー</span>
-            <span class="tag">チェックリスト</span>
-            <span class="tag">作成履歴</span>
-            <span class="tag">継ぎ足し対応</span>
-          </div>
-          <span class="card-cta">アプリを開く →</span>
-        </div>
-      </a>
-
-      <!-- アプリ2：体調管理アプリ -->
-      <a class="app-card" href="./health/">
-        <div class="thumb-wrap">
-          <img src="./images/health_app.jpg" alt="体調管理アプリ">
-          <span class="status-pill">公開中</span>
-        </div>
-        <div class="card-body">
-          <h3 class="card-title">体調管理アプリ</h3>
-          <p class="card-desc">日々の習慣・体調・お腹の調子や自律神経をやさしく記録・分析。シンプルモードと24時間スケジュールモードに対応しています。</p>
-          <div class="tag-list">
-            <span class="tag">体調記録</span>
-            <span class="tag">習慣チェック</span>
-            <span class="tag">スケジュール</span>
-            <span class="tag">セルフケア</span>
-          </div>
-          <span class="card-cta">アプリを開く →</span>
-        </div>
-      </a>
-
-      <!-- アプリ3：PDFエディター -->
-      <a class="app-card" href="./pdf-editor/">
-        <div class="thumb-wrap">
-          <img src="./images/pdf_editor_app.jpg" alt="PDFエディター">
-          <span class="status-pill">公開中</span>
-        </div>
-        <div class="card-body">
-          <h3 class="card-title">PDFエディター</h3>
-          <p class="card-desc">完全ローカル動作の高機能PDF編集ツール。文字・画像挿入、文字データ修正、スタンプ・名前印、マスクやページ結合・保存までブラウザだけで完結します。</p>
-          <div class="tag-list">
-            <span class="tag">PDF編集</span>
-            <span class="tag">スタンプ・印鑑</span>
-            <span class="tag">結合・保存</span>
-            <span class="tag">完全ローカル</span>
-          </div>
-          <span class="card-cta">アプリを開く →</span>
-        </div>
-      </a>
-
-      <!-- アプリ4：フォトプリントプロ -->
-      <a class="app-card" href="./photo-print-pro/">
-        <div class="thumb-wrap">
-          <img src="./images/photo_print_pro_app.jpg" alt="フォトプリントプロ">
-          <span class="status-pill">公開中</span>
-        </div>
-        <div class="card-body">
-          <h3 class="card-title">フォトプリントプロ</h3>
-          <p class="card-desc">A4・A3の写真印刷や報告書レイアウトをかんたん作成。複数枚の写真配置や高画質PDF出力、自動バックアップにも対応しています。</p>
-          <div class="tag-list">
-            <span class="tag">A4/A3印刷</span>
-            <span class="tag">報告書作成</span>
-            <span class="tag">高画質PDF</span>
-            <span class="tag">レイアウト</span>
-          </div>
-          <span class="card-cta">アプリを開く →</span>
-        </div>
-      </a>
-
-      <!-- 今後のアプリ枠 -->
-      <div class="app-card coming-soon" aria-disabled="true">
-        <div class="thumb-wrap">
-          <img src="./images/coming_soon.jpg" alt="新しいアプリを準備中">
-          <span class="status-pill soon">準備中</span>
-        </div>
-        <div class="card-body">
-          <h3 class="card-title">Coming Soon</h3>
-          <p class="card-desc">次の便利なブラウザアプリを準備中です。公開までどうぞお楽しみに。</p>
-          <div class="tag-list">
-            <span class="tag">制作予定</span>
-          </div>
-          <span class="card-cta disabled">準備中</span>
-        </div>
+    <!-- スマホ向けアプリページ -->
+    <section id="panel-mobile" class="view-panel" role="tabpanel" aria-labelledby="tab-mobile">
+      <div class="section-head">
+        <h2 class="section-title">📱 スマホ向けアプリ</h2>
+        <span class="section-sub">タップしてすぐ使えます</span>
       </div>
 
-      <!--
-        新しいアプリを追加するときは、以下のフォルダを作って上のカードを複製してください：
-        例: ./new-app/index.html と ./images/new_app.jpg
-      -->
-    </div>
+      <div class="app-grid">
+        <!-- アプリ1：VYG-60-W ヨーグルトの作り方 -->
+        <a class="app-card" href="./yogurt/">
+          <div class="thumb-wrap">
+            <img src="./images/yogurt_app.jpg" alt="VYG-60-W ヨーグルトの作り方">
+            <span class="status-pill">公開中</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">VYG-60-W ヨーグルトの作り方</h3>
+            <p class="card-desc">36時間発酵と通常ヨーグルト（全10種）に対応。手順チェックリスト・発酵＆冷却タイマー・作成履歴を記録できます。</p>
+            <div class="tag-list">
+              <span class="tag">タイマー</span>
+              <span class="tag">チェックリスト</span>
+              <span class="tag">作成履歴</span>
+              <span class="tag">継ぎ足し対応</span>
+            </div>
+            <span class="card-cta">アプリを開く →</span>
+          </div>
+        </a>
+
+        <!-- アプリ2：体調管理アプリ -->
+        <a class="app-card" href="./health/">
+          <div class="thumb-wrap">
+            <img src="./images/health_app.jpg" alt="体調管理アプリ">
+            <span class="status-pill">公開中</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">体調管理アプリ</h3>
+            <p class="card-desc">日々の習慣・体調・お腹の調子や自律神経をやさしく記録・分析。シンプルモードと24時間スケジュールモードに対応しています。</p>
+            <div class="tag-list">
+              <span class="tag">体調記録</span>
+              <span class="tag">習慣チェック</span>
+              <span class="tag">スケジュール</span>
+              <span class="tag">セルフケア</span>
+            </div>
+            <span class="card-cta">アプリを開く →</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- PC向けアプリページ -->
+    <section id="panel-pc" class="view-panel" role="tabpanel" aria-labelledby="tab-pc">
+      <div class="section-head">
+        <h2 class="section-title">💻 PC向けアプリ</h2>
+        <span class="section-sub">大画面・マウス操作に最適化</span>
+      </div>
+
+      <div id="pc-on-mobile-notice" class="device-notice">
+        <span>ℹ️</span>
+        <span>こちらのアプリはPCの広い画面での操作を推奨しています。</span>
+      </div>
+
+      <div class="app-grid">
+        <!-- アプリ3：PDFエディター -->
+        <a class="app-card" href="./pdf-editor/">
+          <div class="thumb-wrap">
+            <img src="./images/pdf_editor_app.jpg" alt="PDFエディター">
+            <span class="status-pill">PC推奨</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">PDFエディター</h3>
+            <p class="card-desc">完全ローカル動作の高機能PDF編集ツール。文字・画像挿入、文字データ修正、スタンプ・名前印、マスクやページ結合・保存までブラウザだけで完結します。</p>
+            <div class="tag-list">
+              <span class="tag">PDF編集</span>
+              <span class="tag">スタンプ・印鑑</span>
+              <span class="tag">結合・保存</span>
+              <span class="tag">完全ローカル</span>
+            </div>
+            <span class="card-cta">アプリを開く →</span>
+          </div>
+        </a>
+
+        <!-- アプリ4：フォトプリントプロ -->
+        <a class="app-card" href="./photo-print-pro/">
+          <div class="thumb-wrap">
+            <img src="./images/photo_print_pro_app.jpg" alt="フォトプリントプロ">
+            <span class="status-pill">PC推奨</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">フォトプリントプロ</h3>
+            <p class="card-desc">A4・A3の写真印刷や報告書レイアウトをかんたん作成。複数枚の写真配置や高画質PDF出力、自動バックアップにも対応しています。</p>
+            <div class="tag-list">
+              <span class="tag">A4/A3印刷</span>
+              <span class="tag">報告書作成</span>
+              <span class="tag">高画質PDF</span>
+              <span class="tag">レイアウト</span>
+            </div>
+            <span class="card-cta">アプリを開く →</span>
+          </div>
+        </a>
+      </div>
+    </section>
 
     <div class="info-box">
       <span class="info-icon">💾</span>
@@ -410,5 +505,68 @@
   <footer>
     &copy; Ksブラウザアプリ集
   </footer>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.view-tab');
+      var panels = {
+        mobile: document.getElementById('panel-mobile'),
+        pc: document.getElementById('panel-pc')
+      };
+      var pcNotice = document.getElementById('pc-on-mobile-notice');
+
+      function detectIsMobile() {
+        var ua = navigator.userAgent || '';
+        var isMobileUA = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua);
+        var isNarrowTouch = window.matchMedia('(max-width: 767px)').matches &&
+          window.matchMedia('(pointer: coarse)').matches;
+        return isMobileUA || isNarrowTouch || window.innerWidth <= 640;
+      }
+
+      var isMobileDevice = detectIsMobile();
+
+      function setView(view, updateHash) {
+        if (view !== 'mobile' && view !== 'pc') {
+          view = isMobileDevice ? 'mobile' : 'pc';
+        }
+        tabs.forEach(function (tab) {
+          var active = tab.getAttribute('data-view') === view;
+          tab.classList.toggle('active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        Object.keys(panels).forEach(function (key) {
+          panels[key].classList.toggle('active', key === view);
+        });
+        if (pcNotice) {
+          pcNotice.classList.toggle('show', view === 'pc' && isMobileDevice);
+        }
+        if (updateHash) {
+          try {
+            history.replaceState(null, '', '#' + view);
+          } catch (e) {}
+        }
+      }
+
+      // 初期表示：URLハッシュ(#pc / #mobile)があれば優先、なければ端末自動判定
+      var hash = (window.location.hash || '').replace('#', '').toLowerCase();
+      var initialView = (hash === 'pc' || hash === 'mobile')
+        ? hash
+        : (isMobileDevice ? 'mobile' : 'pc');
+      setView(initialView, false);
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          setView(tab.getAttribute('data-view'), true);
+        });
+      });
+
+      window.addEventListener('hashchange', function () {
+        var nextHash = (window.location.hash || '').replace('#', '').toLowerCase();
+        if (nextHash === 'pc' || nextHash === 'mobile') {
+          setView(nextHash, false);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
