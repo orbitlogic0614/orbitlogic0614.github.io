@@ -23,6 +23,8 @@
       document.write('<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"><\/script>');
     }
   </script>
+  <!-- IndexedDB 自動バックアップ専用ユーティリティ -->
+  <script src="./autoBackupDb.js"></script>
   
   <style>
     :root {
@@ -257,7 +259,7 @@
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .toolbar-row {
@@ -265,7 +267,14 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .toolbar-row:last-of-type {
+      padding-bottom: 0;
+      border-bottom: none;
     }
 
     .toolbar-group {
@@ -675,17 +684,57 @@
     .empty-state {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 50px 20px;
-      background: var(--card-bg);
+      padding: 46px 24px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       border-radius: var(--radius-lg);
-      border: 2px dashed var(--card-border);
+      border: 2px dashed #cbd5e1;
       color: var(--text-muted);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .empty-state:hover,
+    .empty-state.dragover {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12), var(--shadow-md);
     }
 
     .empty-state-icon {
-      font-size: 2.75rem;
-      margin-bottom: 8px;
-      opacity: 0.6;
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #eff6ff, #ede9fe);
+      border: 1px solid #dbeafe;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.12);
+    }
+
+    .empty-state-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .empty-state-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      max-width: 540px;
+      margin: 0 auto 20px;
+      line-height: 1.6;
+    }
+
+    .empty-state-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
     }
 
     /* Modal Overlay & Dual-Sidebar Layout */
@@ -1596,6 +1645,612 @@
       font-size: 0.78rem;
       outline: none;
     }
+
+    /* ==========================================
+       自動バックアップ UI（ヘッダーステータス・起動時復元バナー・履歴モーダル）
+       ========================================== */
+    .auto-backup-status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      white-space: nowrap;
+      line-height: 1.3;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .auto-backup-status-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: var(--text-main);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .auto-backup-status-btn:active {
+      transform: translateY(0);
+    }
+
+    .auto-backup-status-btn.is-saving {
+      background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .auto-backup-status-btn.is-saved {
+      background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+      border-color: #86efac;
+      color: #047857;
+    }
+
+    .auto-backup-status-btn.is-saved:hover {
+      border-color: #34d399;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.16);
+    }
+
+    .auto-backup-status-btn.is-unavailable {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+
+    .auto-backup-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .auto-backup-status-btn.is-saving .auto-backup-status-dot {
+      background: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+      animation: autoBackupPulse 1.1s infinite ease-in-out;
+    }
+
+    .auto-backup-status-btn.is-saved .auto-backup-status-dot {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .auto-backup-status-btn.is-unavailable .auto-backup-status-dot {
+      background: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+    }
+
+    .auto-backup-status-chevron {
+      font-size: 0.65rem;
+      opacity: 0.6;
+      margin-left: 1px;
+    }
+
+    @keyframes autoBackupPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    @keyframes autoBackupBannerIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes autoBackupModalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .auto-backup-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #f5f3ff 100%);
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 13px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px -4px rgba(59, 130, 246, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
+      animation: autoBackupBannerIn 0.25s ease-out;
+    }
+
+    .auto-backup-banner.visible {
+      display: flex;
+    }
+
+    .auto-backup-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .auto-backup-banner-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(59, 130, 246, 0.28);
+    }
+
+    .auto-backup-banner-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+
+    .auto-backup-banner-meta {
+      font-size: 0.78rem;
+      color: #475569;
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      word-break: break-all;
+    }
+
+    .auto-backup-banner-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #dbeafe;
+      color: #334155;
+      padding: 1px 8px;
+      border-radius: 9999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+
+    .auto-backup-banner-chip.is-name {
+      color: #1e40af;
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .auto-backup-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .auto-backup-banner-dismiss {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #64748b;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .auto-backup-banner-dismiss:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: #0f172a;
+    }
+
+    #autoBackupModalOverlay {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .auto-backup-modal-card {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      border-radius: 18px;
+      width: 650px;
+      max-width: 94vw;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 26px 20px;
+      color: #ffffff;
+      box-shadow: 0 28px 60px -14px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+      position: relative;
+      animation: autoBackupModalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .auto-backup-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .auto-backup-modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .auto-backup-modal-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(139, 92, 246, 0.28));
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .auto-backup-modal-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .auto-backup-slot-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #bfdbfe;
+      padding: 2px 9px;
+      border-radius: 9999px;
+    }
+
+    .auto-backup-modal-subtitle {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .auto-backup-modal-close {
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #94a3b8;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .auto-backup-modal-close:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+
+    .auto-backup-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: 54vh;
+      padding-right: 4px;
+    }
+
+    .auto-backup-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .auto-backup-list::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 9999px;
+    }
+
+    .auto-backup-list::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+
+    .auto-backup-list::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+
+    .auto-backup-item {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(71, 85, 105, 0.65);
+      border-left: 3px solid #475569;
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .auto-backup-item:hover {
+      border-color: rgba(96, 165, 250, 0.7);
+      border-left-color: #60a5fa;
+      background: rgba(30, 41, 59, 0.92);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    .auto-backup-item.is-current {
+      border-color: rgba(59, 130, 246, 0.65);
+      border-left-color: #3b82f6;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.16) 0%, rgba(15, 23, 42, 0.85) 100%);
+    }
+
+    .auto-backup-item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .auto-backup-item-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+
+    .auto-backup-item-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #f8fafc;
+      word-break: break-all;
+    }
+
+    .auto-backup-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    .auto-backup-badge-current {
+      background: rgba(59, 130, 246, 0.26);
+      border: 1px solid rgba(96, 165, 250, 0.8);
+      color: #dbeafe;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.25);
+    }
+
+    .auto-backup-badge-trigger-auto {
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      color: #cbd5e1;
+    }
+
+    .auto-backup-badge-trigger-print {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+
+    .auto-backup-badge-trigger-pdf {
+      background: rgba(139, 92, 246, 0.22);
+      border: 1px solid rgba(167, 139, 250, 0.5);
+      color: #ddd6fe;
+    }
+
+    .auto-backup-badge-trigger-project {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .auto-backup-item-meta {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .auto-backup-meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .auto-backup-meta-chip.is-time {
+      background: transparent;
+      border-color: transparent;
+      padding-left: 0;
+      color: #94a3b8;
+    }
+
+    .auto-backup-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .auto-backup-restore-btn {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      border: none;
+      color: #ffffff;
+      font-weight: 600;
+      padding: 6px 13px;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    }
+
+    .auto-backup-restore-btn:hover {
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      transform: translateY(-1px);
+    }
+
+    .auto-backup-delete-btn {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fca5a5;
+      font-weight: 600;
+      padding: 5px 11px;
+    }
+
+    .auto-backup-delete-btn:hover {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .auto-backup-empty {
+      text-align: center;
+      padding: 34px 20px;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1.5px dashed #334155;
+      border-radius: 12px;
+      line-height: 1.65;
+    }
+
+    .auto-backup-empty-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      opacity: 0.85;
+    }
+
+    .auto-backup-modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 13px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    /* 5枠使用状況セグメントインジケーター */
+    .auto-backup-slot-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 2px;
+    }
+
+    .auto-backup-slot-seg {
+      width: 12px;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.25);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .auto-backup-slot-seg.is-filled {
+      background: #60a5fa;
+      box-shadow: 0 0 6px rgba(96, 165, 250, 0.55);
+    }
+
+    /* 統一フォーカスリング（アクセシビリティ向上） */
+    .btn:focus-visible,
+    .auto-backup-status-btn:focus-visible,
+    .auto-backup-banner-dismiss:focus-visible,
+    .auto-backup-modal-close:focus-visible,
+    .paper-select:focus-visible,
+    .density-btn:focus-visible,
+    .segmented-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* レスポンシブ最適化（ヘッダー省スペース化・狭幅モーダル崩れ防止） */
+    @media (max-width: 1180px) {
+      .app-header {
+        padding: 6px 14px;
+      }
+
+      .header-container {
+        gap: 8px;
+      }
+
+      .brand-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+      }
+
+      .brand-text h1 {
+        font-size: 1.05rem;
+      }
+
+      .compact-drop-zone {
+        padding: 5px 11px;
+        font-size: 0.76rem;
+        gap: 6px;
+      }
+
+      .header-stats {
+        gap: 8px;
+      }
+
+      .app-main {
+        padding: 12px 16px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .auto-backup-modal-card {
+        padding: 18px 16px;
+      }
+
+      .auto-backup-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .auto-backup-item-actions {
+        justify-content: flex-end;
+        padding-top: 8px;
+        border-top: 1px solid rgba(148, 163, 184, 0.14);
+      }
+
+      .auto-backup-modal-footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .auto-backup-banner {
+        padding: 12px 14px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1614,7 +2269,7 @@
     </div>
 
     <!-- 取り込みDPI統一セレクター（300 / 400(標準) / 600 / 自動） -->
-    <div id="importDpiControl" style="display: flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.06); border: 1px solid var(--border); border-radius: 10px; padding: 5px 8px; flex-shrink: 0;" title="PDF取り込み時に統一適用する画質（DPI）を設定します（標準: 400DPI）">
+    <div id="importDpiControl" style="display: flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.05); border: 1px solid var(--card-border); border-radius: 10px; padding: 4px 8px; flex-shrink: 0;" title="PDF取り込み時に統一適用する画質（DPI）を設定します（標準: 400DPI）">
       <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); white-space: nowrap;">画質(DPI):</span>
       <div class="segmented-switch" id="importDpiSwitch" style="padding: 2px; gap: 2px; background: rgba(15, 23, 42, 0.1);">
         <button type="button" class="segmented-btn" data-dpi="300" style="padding: 3px 7px; font-size: 0.72rem; font-weight: 700;" title="300 DPI（軽量・高速）">300</button>
@@ -1632,6 +2287,11 @@
     </div>
 
     <div class="header-stats">
+      <button type="button" id="autoBackupStatusBtn" class="auto-backup-status-btn" title="自動バックアップ履歴を開く（最大5枠・ブラウザ内IndexedDB保存）">
+        <span class="auto-backup-status-dot"></span>
+        <span id="autoBackupStatusText">自動バックアップ</span>
+        <span class="auto-backup-status-chevron" aria-hidden="true">▾</span>
+      </button>
       <div class="stat-badge" id="pageCountBadge">全 0 ページ</div>
       <div class="btn-group">
         <button id="resetAllBtn" class="btn btn-danger btn-sm">🔄 すべてリセット</button>
@@ -1642,6 +2302,21 @@
 
 <!-- Main App Body -->
 <main class="app-main">
+  <!-- Startup Auto-Backup Restore Banner -->
+  <div id="autoBackupRestoreBanner" class="auto-backup-banner" role="region" aria-label="前回の自動バックアップ復元案内">
+    <div class="auto-backup-banner-info">
+      <span class="auto-backup-banner-icon" aria-hidden="true">🛟</span>
+      <div>
+        <div class="auto-backup-banner-title">前回の自動バックアップがあります</div>
+        <div id="autoBackupBannerMeta" class="auto-backup-banner-meta"></div>
+      </div>
+    </div>
+    <div class="auto-backup-banner-actions">
+      <button type="button" id="bannerRestoreLatestBtn" class="btn btn-primary btn-sm">⏮️ 前回を復元</button>
+      <button type="button" id="bannerOpenHistoryBtn" class="btn btn-secondary btn-sm">🕘 履歴一覧</button>
+      <button type="button" id="bannerDismissBtn" class="auto-backup-banner-dismiss" title="この案内を閉じる">✕ 閉じる</button>
+    </div>
+  </div>
   <!-- Main Toolbar -->
   <div class="toolbar-panel">
     <!-- Row 1: Selection & Global Actions -->
@@ -1711,9 +2386,15 @@
 
   <!-- Page Grid -->
   <div class="page-grid" id="pageGrid">
-    <div class="empty-state">
-      <div class="empty-state-icon">📄</div>
-      <p>画面上部の「📥 PDFをドラッグ＆ドロップ」エリアにファイルを重ねるか、白紙サイズを選んで「➕ 白紙ページ挿入」で開始できます</p>
+    <div class="empty-state" id="emptyStateDropZone">
+      <div class="empty-state-icon" aria-hidden="true">📄</div>
+      <div class="empty-state-title">PDFファイルをここにドラッグ＆ドロップして編集を開始</div>
+      <p class="empty-state-desc">複数PDFの結合・並び替え・文字やスタンプの書き込み・白紙ページの追加まで、すべてブラウザ内で完結します。</p>
+      <div class="empty-state-actions">
+        <button type="button" class="btn btn-primary" data-empty-action="open-pdf">📥 PDFファイルを選択</button>
+        <button type="button" class="btn btn-secondary" data-empty-action="insert-blank">➕ 白紙ページを作成</button>
+        <button type="button" class="btn btn-secondary" data-empty-action="open-project">📂 プロジェクトを開く (.pdfproj)</button>
+      </div>
     </div>
   </div>
 </main>
@@ -2527,6 +3208,42 @@
   </div>
 </div>
 
+<!-- Auto Backup History Modal -->
+<div class="modal-overlay" id="autoBackupModalOverlay" style="display: none; z-index: 10600; justify-content: center; align-items: center;">
+  <div class="auto-backup-modal-card">
+    <div class="auto-backup-modal-header">
+      <div class="auto-backup-modal-title-wrap">
+        <span class="auto-backup-modal-icon" aria-hidden="true">🛟</span>
+        <div class="auto-backup-modal-title">
+          <span>自動バックアップ履歴</span>
+          <span id="autoBackupSlotCountPill" class="auto-backup-slot-pill">0 / 5 枠</span>
+          <span id="autoBackupSlotMeter" class="auto-backup-slot-meter" aria-hidden="true">
+            <span class="auto-backup-slot-seg"></span>
+            <span class="auto-backup-slot-seg"></span>
+            <span class="auto-backup-slot-seg"></span>
+            <span class="auto-backup-slot-seg"></span>
+            <span class="auto-backup-slot-seg"></span>
+          </span>
+        </div>
+      </div>
+      <button type="button" id="closeAutoBackupModalBtn" class="auto-backup-modal-close" title="閉じる (Esc)">&times;</button>
+    </div>
+    <div class="auto-backup-modal-subtitle">
+      ブラウザ内データベース（IndexedDB）に1セッション1枠で自動上書き保存されます（最大5枠・古い枠から自動削除）。復元したい枠を選択してください。
+    </div>
+    <div id="autoBackupHistoryList" class="auto-backup-list">
+      <div class="auto-backup-empty">
+        <div class="auto-backup-empty-icon">📭</div>
+        自動バックアップはまだありません。
+      </div>
+    </div>
+    <div class="auto-backup-modal-footer">
+      <span id="autoBackupModalFooterNote" style="font-size: 0.74rem; color: #94a3b8;">編集停止5秒後・編集中1分ごと・印刷/PDF保存時に自動保存</span>
+      <button type="button" id="closeAutoBackupModalFooterBtn" class="btn btn-secondary btn-sm">閉じる</button>
+    </div>
+  </div>
+</div>
+
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
@@ -2584,7 +3301,6 @@
   // Element Refs
   const dropZone = document.getElementById('dropZone');
   const fileInput = document.getElementById('fileInput');
-  const addPdfBtn = document.getElementById('addPdfBtn');
   const pageGrid = document.getElementById('pageGrid');
   const downloadBtn = document.getElementById('downloadBtn');
   const saveProjectBtn = document.getElementById('saveProjectBtn');
@@ -2807,8 +3523,6 @@
 
   const imageOptionsGroup = document.getElementById('imageOptionsGroup');
   const aspectSwitchLeft = document.getElementById('aspectSwitchLeft');
-  const aspectSwitchRight = document.getElementById('aspectSwitchRight');
-  const aspectSwitchRightGroup = document.getElementById('aspectSwitchRightGroup');
   let defaultKeepAspect = true;
 
   const shapeFillGroup = document.getElementById('shapeFillGroup');
@@ -3385,6 +4099,7 @@
         if (toolTextInput) toolTextInput.value = inlineTextInput.value;
         autoResizeInlineInput();
         redrawAnnotations();
+        if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
       }
     });
 
@@ -3493,6 +4208,7 @@
         state.isGrayscale = (val === 'bw');
         await renderModalPage();
         updateSinglePageCardThumbnail(currentModalIndex);
+        if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
         showToast(state.isGrayscale ? '白黒表示（軽量化モード）に切り替えました' : 'カラー表示に戻しました', '🌓');
       }
     });
@@ -4572,6 +5288,7 @@
       await updateSinglePageCardThumbnail(i);
       appliedCount++;
     }
+    if (appliedCount > 0 && typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
     showToast(`📑 「${label}」を全 ${pageStateList.length} ページ（他 ${appliedCount} ページ）に一括押印しました！`, '🎉');
   }
 
@@ -5082,22 +5799,6 @@
     });
   }
 
-  const btnStartCropCopy = document.getElementById('btnStartCropCopy');
-  if (btnStartCropCopy) {
-    btnStartCropCopy.onclick = () => {
-      activeTool = 'crop_copy';
-      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-      const cropBtn = document.getElementById('cropCopyToolBtn');
-      if (cropBtn) cropBtn.classList.add('active');
-      selectedAnnotationIndex = -1;
-      updateItemActionButtons();
-      redrawAnnotations();
-      annotationCanvas.style.cursor = 'crosshair';
-      modalViewport.style.cursor = 'crosshair';
-      showToast('コピーしたい範囲をドラッグで四角く選択してください', '✂️');
-    };
-  }
-
   let pasteOffsetCount = 0;
 
   function pasteCropData() {
@@ -5160,20 +5861,16 @@
   }
 
   const pasteCropBtn = document.getElementById('pasteCropBtn');
-  const btnPasteCropCopy = document.getElementById('btnPasteCropCopy');
   if (pasteCropBtn) pasteCropBtn.onclick = pasteCropData;
-  if (btnPasteCropCopy) btnPasteCropCopy.onclick = pasteCropData;
 
   function initAspectSwitches() {
-    [aspectSwitchLeft, aspectSwitchRight].forEach(sw => {
-      if (!sw) return;
-      sw.querySelectorAll('.segmented-btn').forEach(btn => {
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          const isFix = (btn.dataset.val === 'fix');
-          toggleAspectKeep(isFix);
-        };
-      });
+    if (!aspectSwitchLeft) return;
+    aspectSwitchLeft.querySelectorAll('.segmented-btn').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const isFix = (btn.dataset.val === 'fix');
+        toggleAspectKeep(isFix);
+      };
     });
   }
 
@@ -5196,15 +5893,13 @@
   }
 
   function updateAspectBtnUI(isFixed) {
-    [aspectSwitchLeft, aspectSwitchRight].forEach(sw => {
-      if (!sw) return;
-      const freeBtn = sw.querySelector('[data-val="free"]');
-      const fixBtn = sw.querySelector('[data-val="fix"]');
-      if (freeBtn && fixBtn) {
-        freeBtn.classList.toggle('active', !isFixed);
-        fixBtn.classList.toggle('active', isFixed);
-      }
-    });
+    if (!aspectSwitchLeft) return;
+    const freeBtn = aspectSwitchLeft.querySelector('[data-val="free"]');
+    const fixBtn = aspectSwitchLeft.querySelector('[data-val="fix"]');
+    if (freeBtn && fixBtn) {
+      freeBtn.classList.toggle('active', !isFixed);
+      fixBtn.classList.toggle('active', isFixed);
+    }
   }
 
   function updateFillUI(mode, color, opacity) {
@@ -5341,6 +6036,7 @@
       undoStack.push(JSON.stringify(cleanStack));
       if (undoStack.length > 50) undoStack.shift();
       redoStack = [];
+      if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
     } catch (err) {
       console.warn('saveUndoState protected from circular json error:', err);
     }
@@ -5449,19 +6145,6 @@
       fileInput.click();
     }
   });
-  const addPdfToolbarBtn = document.getElementById('addPdfToolbarBtn');
-  if (addPdfToolbarBtn) {
-    addPdfToolbarBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      fileInput.click();
-    });
-  }
-  if (addPdfBtn) {
-    addPdfBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      fileInput.click();
-    });
-  }
   fileInput.addEventListener('click', (e) => {
     e.stopPropagation();
   });
@@ -5852,6 +6535,7 @@
 
     updateGridIndices();
     updateStatus();
+    if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
     const uniqueDpis = Array.from(new Set(newStates.map(s => s.targetDpi || 400))).sort((a, b) => a - b);
     const dpiSummary = uniqueDpis.map(d => `${d}DPI`).join(' / ');
     showToast(`${pdfFiles.length} 個のPDFを取り込みました（統一画質: ${dpiSummary}）`, '✅');
@@ -6189,16 +6873,66 @@
     return card;
   }
 
+  function getEmptyStateHtml() {
+    return `
+      <div class="empty-state" id="emptyStateDropZone">
+        <div class="empty-state-icon" aria-hidden="true">📄</div>
+        <div class="empty-state-title">PDFファイルをここにドラッグ＆ドロップして編集を開始</div>
+        <p class="empty-state-desc">複数PDFの結合・並び替え・文字やスタンプの書き込み・白紙ページの追加まで、すべてブラウザ内で完結します。</p>
+        <div class="empty-state-actions">
+          <button type="button" class="btn btn-primary" data-empty-action="open-pdf">📥 PDFファイルを選択</button>
+          <button type="button" class="btn btn-secondary" data-empty-action="insert-blank">➕ 白紙ページを作成</button>
+          <button type="button" class="btn btn-secondary" data-empty-action="open-project">📂 プロジェクトを開く (.pdfproj)</button>
+        </div>
+      </div>`;
+  }
+
+  // 空状態カード内のクイック開始ボタン & ドラッグ＆ドロップ（イベント委譲）
+  if (pageGrid) {
+    pageGrid.addEventListener('click', (e) => {
+      const actionBtn = e.target.closest('[data-empty-action]');
+      if (!actionBtn) return;
+      const action = actionBtn.dataset.emptyAction;
+      if (action === 'open-pdf' && fileInput) {
+        fileInput.click();
+      } else if (action === 'insert-blank') {
+        insertBlankPage();
+      } else if (action === 'open-project' && projectFileInput) {
+        projectFileInput.click();
+      }
+    });
+    pageGrid.addEventListener('dragover', (e) => {
+      const emptyEl = e.target.closest('.empty-state');
+      if (!emptyEl) return;
+      e.preventDefault();
+      e.stopPropagation();
+      emptyEl.classList.add('dragover');
+    });
+    pageGrid.addEventListener('dragleave', (e) => {
+      const emptyEl = e.target.closest('.empty-state');
+      if (!emptyEl) return;
+      e.preventDefault();
+      e.stopPropagation();
+      emptyEl.classList.remove('dragover');
+    });
+    pageGrid.addEventListener('drop', (e) => {
+      const emptyEl = e.target.closest('.empty-state');
+      if (!emptyEl) return;
+      e.preventDefault();
+      e.stopPropagation();
+      emptyEl.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleFiles(Array.from(e.dataTransfer.files));
+      }
+    });
+  }
+
   function updateGridIndices() {
     const cards = Array.from(pageGrid.querySelectorAll('.page-card'));
     const total = cards.length;
 
     if (total === 0) {
-      pageGrid.innerHTML = `
-        <div class="empty-state">
-          <div class="empty-state-icon">📄</div>
-          <p>画面上部の「📥 PDFをドラッグ＆ドロップ」エリアにファイルを重ねるか、白紙サイズを選んで「➕ 白紙ページ挿入」で開始できます</p>
-        </div>`;
+      pageGrid.innerHTML = getEmptyStateHtml();
       selectedIndices.clear();
     } else {
       cards.forEach((card, idx) => {
@@ -6225,6 +6959,9 @@
     }
 
     pageCountBadge.textContent = `全 ${pageStateList.length} ページ`;
+    if (pageStateList.length > 0 && typeof hideStartupBackupBanner === 'function') {
+      hideStartupBackupBanner();
+    }
     updateToolbarState();
   }
 
@@ -6299,6 +7036,7 @@
       await rotateSinglePage(idx, delta, null);
     }
     updateStatus();
+    if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
     showToast(`選択した ${selectedIndices.size} ページを回転しました`, '↻');
   }
 
@@ -6314,6 +7052,7 @@
       }
     });
     refreshPageGridUI();
+    if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
     showToast(`選択した ${selectedIndices.size} ページの白黒/カラーを切り替えました`, '🌓');
   });
 
@@ -6328,6 +7067,7 @@
     
     pageStateList.forEach(s => s.isGrayscale = targetState);
     refreshPageGridUI();
+    if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
     showToast(targetState ? 'すべてのページを白黒化（軽量化モード）にしました' : 'すべてのページをカラー表示に戻しました', '🌓');
   });
 
@@ -6413,6 +7153,7 @@
     if (!pageStateList[index]) return;
     pageStateList[index].isGrayscale = isBw;
     updateSinglePageCardThumbnail(index);
+    if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
     showToast(isBw ? `P.${index + 1} を白黒に設定しました` : `P.${index + 1} をカラーに設定しました`, '🌓');
   }
 
@@ -6420,6 +7161,7 @@
     if (!pageStateList[index]) return;
     pageStateList[index].showCompareOriginal = isBefore;
     updateSinglePageCardThumbnail(index);
+    if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
     showToast(isBefore ? `P.${index + 1} 編集前(原本)を表示中` : `P.${index + 1} 編集後を表示中`, '👁️');
   }
 
@@ -6429,6 +7171,7 @@
       pageStateList[index].annotations = [];
       pageStateList[index].editedDataUrl = null;
       refreshPageGridUI();
+      if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
       showToast(`P.${index + 1} を原本ページに復元しました`, '↩️');
     }
   };
@@ -6494,6 +7237,11 @@
       selectedIndices.clear();
       updateGridIndices();
       updateStatus();
+      if (pageStateList.length === 0) {
+        if (typeof clearAutoBackupDirtyOnReset === 'function') clearAutoBackupDirtyOnReset();
+      } else {
+        if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
+      }
       showToast('選択したページを削除しました', '🗑️');
     }
   });
@@ -6534,6 +7282,7 @@
 
       updateGridIndices();
       updateStatus();
+      if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
       showToast(`白紙ページ (${getPaperSizeLabel(selectedSize)}) を挿入しました`, '➕');
     } catch (err) {
       console.error('Insert Blank Page Error:', err);
@@ -6567,6 +7316,7 @@
 
       updateStatus();
       updateGridIndices();
+      if (typeof clearAutoBackupDirtyOnReset === 'function') clearAutoBackupDirtyOnReset();
       showToast('すべてリセットしました', '🔄');
     }
   });
@@ -6597,6 +7347,7 @@
     selectedIndices = newSelected;
 
     updateGridIndices();
+    if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
   }
 
   function handleCardDragStart(e, cardElement) {
@@ -6652,6 +7403,7 @@
 
       draggedIndex = null;
       updateGridIndices();
+      if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
     }
   }
 
@@ -6945,6 +7697,7 @@
     if (wrapperElement && (!state.editedDataUrl || state.showCompareOriginal)) {
       wrapperElement.style.transform = `rotate(${state.rotation}deg)`;
     }
+    if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
   }
 
   function deleteSinglePage(index) {
@@ -6962,6 +7715,11 @@
     selectedIndices = newSelected;
     updateGridIndices();
     updateStatus();
+    if (pageStateList.length === 0) {
+      if (typeof clearAutoBackupDirtyOnReset === 'function') clearAutoBackupDirtyOnReset();
+    } else {
+      if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
+    }
     showToast('ページを削除しました', '🗑️');
   }
 
@@ -7196,6 +7954,7 @@
       updateItemActionButtons();
       await renderModalPage();
       updateSinglePageCardThumbnail(currentModalIndex);
+      if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
       showToast('原本状態に復元しました', '↩️');
     }
   };
@@ -8914,7 +9673,6 @@
 
     const hasCropData = !!lastCopiedCropData || !!clipboardItem;
     if (pasteCropBtn) pasteCropBtn.disabled = !hasCropData;
-    if (btnPasteCropCopy) btnPasteCropCopy.disabled = !hasCropData;
 
     if (hasSelection) {
       const selected = annotationsStack[selectedAnnotationIndex];
@@ -9006,11 +9764,9 @@
       }
       if (selected.tool === 'image') {
         if (imageOptionsGroup) imageOptionsGroup.style.display = 'flex';
-        if (aspectSwitchRightGroup) aspectSwitchRightGroup.style.display = 'flex';
         updateAspectBtnUI(selected.keepAspect !== false);
       } else {
         if (imageOptionsGroup) imageOptionsGroup.style.display = 'none';
-        if (aspectSwitchRightGroup) aspectSwitchRightGroup.style.display = 'none';
       }
 
       if (['rect', 'marker_rect', 'ellipse', 'circle'].includes(selected.tool)) {
@@ -9108,7 +9864,6 @@
         }
       }
       if (imageOptionsGroup) imageOptionsGroup.style.display = (activeTool === 'image') ? 'flex' : 'none';
-      if (aspectSwitchRightGroup) aspectSwitchRightGroup.style.display = 'none';
       if (shapeFillGroup) shapeFillGroup.style.display = ['rect', 'marker_rect', 'ellipse', 'circle'].includes(activeTool) ? 'flex' : 'none';
       if (stampOptionsGroup) stampOptionsGroup.style.display = (activeTool === 'stamp') ? 'flex' : 'none';
       if (nameStampOptionsGroup) nameStampOptionsGroup.style.display = (activeTool === 'name_stamp') ? 'flex' : 'none';
@@ -10346,6 +11101,7 @@
       if (state) state.annotations = JSON.parse(JSON.stringify(sanitizeAnnotationsForStorage(annotationsStack)));
       redrawAnnotations();
       updateItemActionButtons();
+      if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
       showToast('直前の操作を取り消しました (Undo)', '↩️');
     } else if (annotationsStack.length > 0) {
       const currentClean = sanitizeAnnotationsForStorage(annotationsStack);
@@ -10356,6 +11112,7 @@
       if (state) state.annotations = JSON.parse(JSON.stringify(sanitizeAnnotationsForStorage(annotationsStack)));
       redrawAnnotations();
       updateItemActionButtons();
+      if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
       showToast('直前の注記を取り消しました (Undo)', '↩️');
     } else {
       showToast('取り消す操作がありません', 'ℹ️');
@@ -10381,6 +11138,7 @@
       if (state) state.annotations = JSON.parse(JSON.stringify(sanitizeAnnotationsForStorage(annotationsStack)));
       redrawAnnotations();
       updateItemActionButtons();
+      if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
       showToast('やり直しました (Redo)', '↪️');
     } else {
       showToast('やり直す操作がありません', 'ℹ️');
@@ -10407,7 +11165,7 @@
   };
 
 
-  function saveCurrentPageEditsSilently() {
+  function saveCurrentPageEditsSilently(options = {}) {
     if (currentModalIndex < 0 || currentModalIndex >= pageStateList.length) return;
     if (typeof hideInlineTextEditor === 'function') {
       try { hideInlineTextEditor(); } catch (e) {}
@@ -10459,6 +11217,9 @@
     }
 
     updateSinglePageCardThumbnail(currentModalIndex);
+    if (!options.skipAutoBackupDirty && typeof markAutoBackupDirty === 'function') {
+      markAutoBackupDirty();
+    }
   }
 
   saveEditsBtn.onclick = () => {
@@ -11058,6 +11819,7 @@
     }
 
     updateStatus();
+    if (inserted > 0 && typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
     showToast(`🔢 ${inserted} ページにページ番号を一括挿入しました！`, '🔢');
     } finally {
       isUpdatingPageNums = false;
@@ -11086,6 +11848,7 @@
       }
     }
     updateStatus();
+    if (removed > 0 && typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
     showToast(removed > 0 ? `🗑️ ${removed} ページからページ番号を削除しました` : '削除対象のページ番号はありませんでした', '🗑️');
     } finally {
       isUpdatingPageNums = false;
@@ -11115,10 +11878,11 @@
             });
             const state = pageStateList[currentModalIndex];
             if (state) state.annotations = JSON.parse(initialPageAnnotationsJson);
+            if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
           } catch(e) {}
         }
       } else {
-        saveCurrentPageEditsSilently();
+        saveCurrentPageEditsSilently({ skipAutoBackupDirty: true });
       }
     }
     hideInlineTextEditor();
@@ -11601,6 +12365,9 @@
     }
 
     isPrintingNow = true;
+    if (typeof triggerAutoBackupNow === 'function') {
+      triggerAutoBackupNow('print');
+    }
     const printDpis = Array.from(new Set(targetStates.map(s => s.targetDpi || 400))).sort((a, b) => a - b).map(d => `${d}DPI`).join('/');
     statusText.textContent = `印刷データを作成中 (${printDpis})... (0 / ${targetStates.length}P)`;
     showToast(`${printDpis} の印刷データを作成しています（全${targetStates.length}ページ）...`, '🖨️');
@@ -11814,6 +12581,9 @@
 
     statusText.textContent = `${modeLabel} を作成中...`;
     showToast(`${modeLabel} を作成しています...`, '📄');
+    if (typeof triggerAutoBackupNow === 'function') {
+      triggerAutoBackupNow('pdf');
+    }
 
     try {
       const pdfBytes = await generatePDF(targetStates, mode);
@@ -11983,10 +12753,146 @@
 
       statusText.textContent = `プロジェクト保存完了: ${fileName}`;
       showToast(`「${fileName}」を保存しました！次回このファイルを開けば完全再編集できます`, '🎉');
+      if (typeof triggerAutoBackupNow === 'function') {
+        triggerAutoBackupNow('project');
+      }
     } catch (err) {
       console.error('Project Export Error:', err);
       alert('プロジェクトファイルの保存中にエラーが発生しました:\n' + err.message);
       updateStatus();
+    }
+  }
+
+  // プロジェクトデータ共通復元エンジン（.pdfproj / IndexedDB 自動バックアップ共用）
+  async function restoreProjectPayload(data, options = {}) {
+    if (!data || data.app !== 'AntigravityPDFEditorProject') {
+      throw new Error('有効な PDFエディター のプロジェクトデータではありません。');
+    }
+
+    // 既存モーダルを閉じる
+    if (modalOverlay.classList.contains('active')) {
+      closeModal(true);
+    }
+
+    // 既存のドキュメントリソースをクリーンアップ
+    loadedFiles.forEach(f => {
+      if (f.pdfJsDoc && f.pdfJsDoc.destroy) {
+        try { f.pdfJsDoc.destroy(); } catch (e) {}
+      }
+    });
+    loadedFiles = [];
+    pageStateList = [];
+    selectedIndices.clear();
+    pageGrid.innerHTML = '';
+
+    // 原本PDFファイル群の完全復元（raw ArrayBuffer / Uint8Array / Base64 いずれにも対応）
+    for (const f of (data.loadedFiles || [])) {
+      let buffer;
+      if (f.arrayBuffer instanceof ArrayBuffer) {
+        buffer = f.arrayBuffer.slice(0);
+      } else if (ArrayBuffer.isView(f.arrayBuffer)) {
+        buffer = f.arrayBuffer.buffer.slice(f.arrayBuffer.byteOffset, f.arrayBuffer.byteOffset + f.arrayBuffer.byteLength);
+      } else if (typeof f.arrayBufferBase64 === 'string') {
+        buffer = base64ToArrayBuffer(f.arrayBufferBase64);
+      } else {
+        continue;
+      }
+
+      const loadingTask = pdfjsLib.getDocument({ data: buffer.slice(0) });
+      const pdfJsDoc = await loadingTask.promise;
+      loadedFiles.push({
+        id: f.id,
+        name: f.name,
+        baseName: f.baseName || f.name.replace(/\.pdf$/i, ''),
+        arrayBuffer: buffer,
+        pdfJsDoc: pdfJsDoc
+      });
+    }
+
+    // 各ページ状態の復元
+    for (const p of (data.pageStateList || [])) {
+      const st = {
+        fileId: p.fileId,
+        originalPageIndex: p.originalPageIndex,
+        rotation: p.rotation || 0,
+        isGrayscale: !!p.isGrayscale,
+        isBlank: !!p.isBlank,
+        pageSize: p.pageSize || 'a4_portrait',
+        targetDpi: p.targetDpi || 400,
+        detectedNativeDpi: p.detectedNativeDpi || null,
+        highResCache: null,
+        annotations: p.annotations ? sanitizeAnnotationsForStorage(p.annotations) : [],
+        showCompareOriginal: p.showCompareOriginal !== undefined ? p.showCompareOriginal : (p.annotations && p.annotations.length > 0 ? false : true),
+        editedDataUrl: null
+      };
+      pageStateList.push(st);
+    }
+
+    // 選択状態の復元
+    if (Array.isArray(data.selectedIndices)) {
+      data.selectedIndices.forEach(idx => {
+        if (idx >= 0 && idx < pageStateList.length) {
+          selectedIndices.add(idx);
+        }
+      });
+    }
+
+    // プロジェクト名
+    if (data.projectName) {
+      filenameInput.value = data.projectName;
+      filenameInput.disabled = false;
+    } else if (loadedFiles.length > 0) {
+      filenameInput.value = loadedFiles[0].baseName + '.rev1';
+      filenameInput.disabled = false;
+    } else if (pageStateList.length > 0) {
+      filenameInput.value = '新規ドキュメント.rev1';
+      filenameInput.disabled = false;
+    }
+
+    // 空白状態メッセージの削除
+    const emptyState = pageGrid.querySelector('.empty-state');
+    if (emptyState) emptyState.remove();
+
+    // 各ページのカード要素を生成してグリッドに配置
+    for (let i = 0; i < pageStateList.length; i++) {
+      const state = pageStateList[i];
+      const fileObj = state.isBlank ? { name: '新規白紙' } : loadedFiles.find(f => f.id === state.fileId);
+      const pageNum = state.isBlank ? (i + 1) : (state.originalPageIndex + 1);
+      let viewport = null;
+      let page = null;
+
+      if (!state.isBlank && fileObj && fileObj.pdfJsDoc) {
+        try {
+          page = await fileObj.pdfJsDoc.getPage(pageNum);
+          viewport = page.getViewport({ scale: 0.5 });
+        } catch (pageErr) {
+          console.warn(`Page ${pageNum} load warning:`, pageErr);
+        }
+      }
+
+      const card = createPageCardElement(state, fileObj, pageNum, viewport, page, i);
+      if (selectedIndices.has(i)) {
+        const cb = card.querySelector('input[type="checkbox"]');
+        if (cb) cb.checked = true;
+        card.classList.add('selected');
+      }
+      pageGrid.appendChild(card);
+    }
+
+    updateGridIndices();
+    updateStatus();
+    updateToolbarState();
+
+    // 注記があるページのプレビュー画像データを非同期生成
+    const pagesWithAnnotations = pageStateList.filter(st => st.annotations && st.annotations.length > 0);
+    if (pagesWithAnnotations.length > 0) {
+      (async () => {
+        for (const st of pagesWithAnnotations) {
+          await preloadAnnotationImages(st.annotations);
+          await updateEditedDataUrlForState(st);
+        }
+        refreshPageGridUI();
+      })();
     }
   }
 
@@ -12014,119 +12920,8 @@
         throw new Error('このファイルは有効な PDFエディター のプロジェクトファイルではありません。');
       }
 
-      // 既存モーダルを閉じる
-      if (modalOverlay.classList.contains('active')) {
-        closeModal(true);
-      }
-
-      // 既存のドキュメントリソースをクリーンアップ
-      loadedFiles.forEach(f => {
-        if (f.pdfJsDoc && f.pdfJsDoc.destroy) {
-          try { f.pdfJsDoc.destroy(); } catch (e) {}
-        }
-      });
-      loadedFiles = [];
-      pageStateList = [];
-      selectedIndices.clear();
-      pageGrid.innerHTML = '';
-
-      // 原本PDFファイル群の完全復元
-      for (const f of (data.loadedFiles || [])) {
-        const buffer = base64ToArrayBuffer(f.arrayBufferBase64);
-        const loadingTask = pdfjsLib.getDocument({ data: buffer.slice(0) });
-        const pdfJsDoc = await loadingTask.promise;
-        loadedFiles.push({
-          id: f.id,
-          name: f.name,
-          baseName: f.baseName || f.name.replace(/\.pdf$/i, ''),
-          arrayBuffer: buffer,
-          pdfJsDoc: pdfJsDoc
-        });
-      }
-
-      // 各ページ状態の復元
-      for (const p of (data.pageStateList || [])) {
-        const st = {
-          fileId: p.fileId,
-          originalPageIndex: p.originalPageIndex,
-          rotation: p.rotation || 0,
-          isGrayscale: !!p.isGrayscale,
-          isBlank: !!p.isBlank,
-          pageSize: p.pageSize || 'a4_portrait',
-          targetDpi: p.targetDpi || 400,
-          detectedNativeDpi: p.detectedNativeDpi || null,
-          highResCache: null,
-          annotations: p.annotations ? sanitizeAnnotationsForStorage(p.annotations) : [],
-          showCompareOriginal: p.showCompareOriginal !== undefined ? p.showCompareOriginal : (p.annotations && p.annotations.length > 0 ? false : true),
-          editedDataUrl: null
-        };
-        pageStateList.push(st);
-      }
-
-      // 選択状態の復元
-      if (Array.isArray(data.selectedIndices)) {
-        data.selectedIndices.forEach(idx => {
-          if (idx >= 0 && idx < pageStateList.length) {
-            selectedIndices.add(idx);
-          }
-        });
-      }
-
-      // プロジェクト名
-      if (data.projectName) {
-        filenameInput.value = data.projectName;
-        filenameInput.disabled = false;
-      } else if (loadedFiles.length > 0) {
-        filenameInput.value = loadedFiles[0].baseName + '.rev1';
-        filenameInput.disabled = false;
-      }
-
-      // 空白状態メッセージの削除
-      const emptyState = pageGrid.querySelector('.empty-state');
-      if (emptyState) emptyState.remove();
-
-      // 各ページのカード要素を生成してグリッドに配置
-      for (let i = 0; i < pageStateList.length; i++) {
-        const state = pageStateList[i];
-        const fileObj = state.isBlank ? { name: '新規白紙' } : loadedFiles.find(f => f.id === state.fileId);
-        const pageNum = state.isBlank ? (i + 1) : (state.originalPageIndex + 1);
-        let viewport = null;
-        let page = null;
-
-        if (!state.isBlank && fileObj && fileObj.pdfJsDoc) {
-          try {
-            page = await fileObj.pdfJsDoc.getPage(pageNum);
-            viewport = page.getViewport({ scale: 0.5 });
-          } catch (pageErr) {
-            console.warn(`Page ${pageNum} load warning:`, pageErr);
-          }
-        }
-
-        const card = createPageCardElement(state, fileObj, pageNum, viewport, page);
-        if (selectedIndices.has(i)) {
-          const cb = card.querySelector('input[type="checkbox"]');
-          if (cb) cb.checked = true;
-          card.classList.add('selected');
-        }
-        pageGrid.appendChild(card);
-      }
-
-      updateGridIndices();
-      updateStatus();
-      updateToolbarState();
-
-      // 注記があるページのプレビュー画像データを非同期生成
-      const pagesWithAnnotations = pageStateList.filter(st => st.annotations && st.annotations.length > 0);
-      if (pagesWithAnnotations.length > 0) {
-        (async () => {
-          for (const st of pagesWithAnnotations) {
-            await preloadAnnotationImages(st.annotations);
-            await updateEditedDataUrlForState(st);
-          }
-          refreshPageGridUI();
-        })();
-      }
-
+      await restoreProjectPayload(data);
+      if (typeof markAutoBackupDirty === 'function') markAutoBackupDirty();
       showToast(`プロジェクト「${file.name}」を正常に読み込みました！`, '🎉');
     } catch (err) {
       console.error('Project Import Error:', err);
@@ -12173,9 +12968,623 @@
     }
   });
 
+  // ==========================================
+  // 🛟 IndexedDB 自動バックアップエンジン
+  // 1セッション1枠上書き・最大5枠保持・空状態上書き防止・排他制御
+  // ==========================================
+  const AUTO_BACKUP_MAX_SLOTS = 5;
+  const AUTO_BACKUP_DEBOUNCE_MS = 5000;
+  const AUTO_BACKUP_INTERVAL_MS = 60000;
+
+  const autoBackupSessionId = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  let autoBackupSummaries = []; // 軽量サマリーのみ保持（重い本体データは保持しない）
+  let autoBackupDirty = false;
+  let autoBackupSaving = false;
+  let autoBackupPendingTrigger = null;
+  let autoBackupDebounceTimer = null;
+  let autoBackupIntervalTimer = null;
+  let autoBackupAvailable = true;
+  let autoBackupBannerDismissed = false;
+  let isRestoringAutoBackup = false;
+  let isDeletingAutoBackup = false;
+  let lastAutoBackupSavedAt = null;
+  let hasShownAutoBackupQuotaWarning = false;
+
+  const autoBackupStatusBtn = document.getElementById('autoBackupStatusBtn');
+  const autoBackupStatusText = document.getElementById('autoBackupStatusText');
+  const autoBackupRestoreBanner = document.getElementById('autoBackupRestoreBanner');
+  const autoBackupBannerMeta = document.getElementById('autoBackupBannerMeta');
+  const bannerRestoreLatestBtn = document.getElementById('bannerRestoreLatestBtn');
+  const bannerOpenHistoryBtn = document.getElementById('bannerOpenHistoryBtn');
+  const bannerDismissBtn = document.getElementById('bannerDismissBtn');
+  const autoBackupModalOverlay = document.getElementById('autoBackupModalOverlay');
+  const closeAutoBackupModalBtn = document.getElementById('closeAutoBackupModalBtn');
+  const closeAutoBackupModalFooterBtn = document.getElementById('closeAutoBackupModalFooterBtn');
+  const autoBackupHistoryList = document.getElementById('autoBackupHistoryList');
+
+  function formatAutoBackupTimeHHMM(ts) {
+    const d = new Date(ts);
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
+  }
+
+  function formatAutoBackupDateTime(ts) {
+    const d = new Date(ts);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+    return `${y}/${m}/${day} ${hh}:${mm}:${ss}`;
+  }
+
+  function formatAutoBackupRelativeTime(ts) {
+    const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diffSec < 60) return 'たった今';
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}分前`;
+    const diffHour = Math.floor(diffMin / 60);
+    if (diffHour < 24) return `${diffHour}時間前`;
+    const diffDay = Math.floor(diffHour / 24);
+    return `${diffDay}日前`;
+  }
+
+  function formatAutoBackupBytes(bytes) {
+    const b = Number(bytes || 0);
+    if (b <= 0) return '';
+    if (b < 1024) return `${b} B`;
+    if (b < 1024 * 1024) return `${Math.max(1, Math.round(b / 1024))} KB`;
+    return `${(b / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function getAutoBackupTriggerInfo(trigger) {
+    switch (trigger) {
+      case 'print':
+        return { label: '🖨️ 印刷時', badgeClass: 'auto-backup-badge-trigger-print' };
+      case 'pdf':
+        return { label: '💾 PDF保存時', badgeClass: 'auto-backup-badge-trigger-pdf' };
+      case 'project':
+        return { label: '📁 プロジェクト保存時', badgeClass: 'auto-backup-badge-trigger-project' };
+      default:
+        return { label: '⏱️ 自動保存', badgeClass: 'auto-backup-badge-trigger-auto' };
+    }
+  }
+
+  function escapeAutoBackupHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function hasSubstantiveAutoBackupData() {
+    return Array.isArray(pageStateList) && pageStateList.length > 0;
+  }
+
+  function updateAutoBackupStatusUI(mode) {
+    if (!autoBackupStatusBtn || !autoBackupStatusText) return;
+    autoBackupStatusBtn.classList.remove('is-saving', 'is-saved', 'is-unavailable');
+
+    if (!autoBackupAvailable) {
+      autoBackupStatusBtn.classList.add('is-unavailable');
+      autoBackupStatusText.textContent = '自動保存オフ';
+      autoBackupStatusBtn.title = 'この環境（シークレットモード等）では IndexedDB が利用できないため自動バックアップは無効です';
+      return;
+    }
+
+    if (mode === 'saving' || (mode !== 'saved' && autoBackupSaving)) {
+      autoBackupStatusBtn.classList.add('is-saving');
+      autoBackupStatusText.textContent = '自動保存中...';
+      return;
+    }
+
+    if (lastAutoBackupSavedAt) {
+      autoBackupStatusBtn.classList.add('is-saved');
+      autoBackupStatusText.textContent = `自動保存 ${formatAutoBackupTimeHHMM(lastAutoBackupSavedAt)}`;
+      return;
+    }
+
+    if (autoBackupSummaries.length > 0) {
+      autoBackupStatusText.textContent = `自動バックアップ (${autoBackupSummaries.length})`;
+    } else {
+      autoBackupStatusText.textContent = '自動バックアップ';
+    }
+  }
+
+  function hideStartupBackupBanner() {
+    if (autoBackupRestoreBanner) {
+      autoBackupRestoreBanner.classList.remove('visible');
+    }
+  }
+
+  function updateStartupBackupBannerUI() {
+    if (!autoBackupRestoreBanner || !autoBackupBannerMeta) return;
+    if (
+      !autoBackupAvailable ||
+      autoBackupBannerDismissed ||
+      hasSubstantiveAutoBackupData() ||
+      autoBackupSummaries.length === 0
+    ) {
+      hideStartupBackupBanner();
+      return;
+    }
+
+    const latest = autoBackupSummaries[0];
+    const trig = getAutoBackupTriggerInfo(latest.trigger);
+    const safeName = escapeAutoBackupHtml(latest.name || '新規ドキュメント');
+    const relTime = formatAutoBackupRelativeTime(latest.savedAt);
+    autoBackupBannerMeta.innerHTML =
+      `<span class="auto-backup-banner-chip is-name">📄 ${safeName}</span>` +
+      `<span class="auto-backup-banner-chip">🕒 ${formatAutoBackupDateTime(latest.savedAt)} (${relTime})</span>` +
+      `<span class="auto-backup-banner-chip">全 ${Number(latest.pageCount || 0)} ページ・注記 ${Number(latest.annotationCount || 0)} 件</span>` +
+      `<span class="auto-backup-banner-chip">${trig.label}</span>`;
+    autoBackupRestoreBanner.classList.add('visible');
+  }
+
+  function buildAutoBackupSnapshot(trigger) {
+    const now = Date.now();
+    let projectName = filenameInput ? filenameInput.value.trim() : '';
+    if (!projectName) {
+      projectName = loadedFiles.length > 0 ? loadedFiles[0].baseName + '.rev1' : '新規ドキュメント';
+    }
+    projectName = projectName.replace(/\.(pdf|pdfproj|json)$/i, '') || '新規ドキュメント';
+
+    // 実際にページから参照されている原本PDFのみを複製して IndexedDB にバイナリ直接保存（削除済みPDFの肥大化防止）
+    const usedFileIds = new Set(
+      pageStateList
+        .filter(st => !st.isBlank && st.fileId)
+        .map(st => st.fileId)
+    );
+    let approxSizeBytes = 0;
+    const filesData = loadedFiles
+      .filter(f => usedFileIds.has(f.id))
+      .map(f => {
+        const clonedBuf = f.arrayBuffer instanceof ArrayBuffer ? f.arrayBuffer.slice(0) : null;
+        if (clonedBuf) approxSizeBytes += clonedBuf.byteLength;
+        return {
+          id: f.id,
+          name: f.name,
+          baseName: f.baseName,
+          arrayBuffer: clonedBuf
+        };
+      });
+
+    const isModalActive = modalOverlay && modalOverlay.classList.contains('active');
+    const inlineEditorEl = document.getElementById('inlineTextEditor');
+    const inlineInputEl = document.getElementById('inlineTextInput');
+    const hasOpenInlineText = !!(
+      isModalActive &&
+      inlineEditorEl &&
+      inlineInputEl &&
+      inlineEditorEl.style.display !== 'none' &&
+      selectedAnnotationIndex >= 0
+    );
+
+    let totalAnnotationCount = 0;
+    const serializedPages = pageStateList.map((st, idx) => {
+      let sourceAnnotations = st.annotations || [];
+      if (isModalActive && idx === currentModalIndex && Array.isArray(annotationsStack)) {
+        sourceAnnotations = annotationsStack;
+      }
+      const cleanAnnotations = JSON.parse(JSON.stringify(sanitizeAnnotationsForStorage(sourceAnnotations)));
+      if (hasOpenInlineText && idx === currentModalIndex && cleanAnnotations[selectedAnnotationIndex]) {
+        const liveItem = cleanAnnotations[selectedAnnotationIndex];
+        if (liveItem.tool === 'text' || liveItem.tool === 'text_edit') {
+          liveItem.text = inlineInputEl.value;
+        }
+      }
+      totalAnnotationCount += cleanAnnotations.length;
+
+      return {
+        fileId: st.fileId,
+        originalPageIndex: st.originalPageIndex,
+        rotation: st.rotation || 0,
+        isGrayscale: !!st.isGrayscale,
+        isBlank: !!st.isBlank,
+        pageSize: st.pageSize || 'a4_portrait',
+        targetDpi: st.targetDpi || 400,
+        detectedNativeDpi: st.detectedNativeDpi || null,
+        showCompareOriginal: !!st.showCompareOriginal,
+        annotations: cleanAnnotations
+      };
+    });
+
+    try {
+      approxSizeBytes += new Blob([JSON.stringify(serializedPages)]).size;
+    } catch (_) {}
+
+    const summary = {
+      id: autoBackupSessionId,
+      name: projectName,
+      savedAt: now,
+      trigger: trigger || 'auto',
+      pageCount: serializedPages.length,
+      fileCount: filesData.length,
+      annotationCount: totalAnnotationCount,
+      approxSizeBytes: approxSizeBytes
+    };
+
+    const payload = {
+      app: 'AntigravityPDFEditorProject',
+      version: 1,
+      savedAt: now,
+      projectName: projectName,
+      loadedFiles: filesData,
+      pageStateList: serializedPages,
+      selectedIndices: Array.from(selectedIndices)
+    };
+
+    return { summary, payload };
+  }
+
+  function clearAutoBackupDirtyOnReset() {
+    autoBackupDirty = false;
+    autoBackupPendingTrigger = null;
+    if (autoBackupDebounceTimer) {
+      clearTimeout(autoBackupDebounceTimer);
+      autoBackupDebounceTimer = null;
+    }
+  }
+
+  function markAutoBackupDirty() {
+    if (isRestoringAutoBackup || !autoBackupAvailable) return;
+    if (!hasSubstantiveAutoBackupData()) return;
+
+    hideStartupBackupBanner();
+    autoBackupDirty = true;
+
+    if (autoBackupDebounceTimer) {
+      clearTimeout(autoBackupDebounceTimer);
+    }
+    autoBackupDebounceTimer = setTimeout(() => {
+      autoBackupDebounceTimer = null;
+      if (autoBackupDirty && hasSubstantiveAutoBackupData()) {
+        executeAutoBackupSave('auto');
+      }
+    }, AUTO_BACKUP_DEBOUNCE_MS);
+  }
+
+  function triggerAutoBackupNow(trigger) {
+    if (!autoBackupAvailable || isRestoringAutoBackup) return;
+    if (!hasSubstantiveAutoBackupData()) return;
+    executeAutoBackupSave(trigger || 'auto');
+  }
+
+  async function executeAutoBackupSave(trigger) {
+    if (!autoBackupAvailable || !window.AutoBackupDB || !window.AutoBackupDB.isSupported()) {
+      autoBackupAvailable = false;
+      updateAutoBackupStatusUI();
+      return;
+    }
+
+    // 空状態の上書き防止
+    if (!hasSubstantiveAutoBackupData()) {
+      autoBackupDirty = false;
+      return;
+    }
+
+    // 排他制御：保存処理中に次の保存要求が来た場合は重複実行せず完了後に最新状態で再保存
+    if (autoBackupSaving) {
+      if (!autoBackupPendingTrigger || trigger !== 'auto') {
+        autoBackupPendingTrigger = trigger || 'auto';
+      }
+      return;
+    }
+
+    if (autoBackupDebounceTimer) {
+      clearTimeout(autoBackupDebounceTimer);
+      autoBackupDebounceTimer = null;
+    }
+
+    autoBackupSaving = true;
+    autoBackupDirty = false;
+    autoBackupPendingTrigger = null;
+    updateAutoBackupStatusUI('saving');
+
+    try {
+      const { summary, payload } = buildAutoBackupSnapshot(trigger || 'auto');
+      try {
+        await window.AutoBackupDB.saveBackup(summary, payload, AUTO_BACKUP_MAX_SLOTS);
+      } catch (saveErr) {
+        // 容量超過時は最も古い他セッション枠を自動削除して1回だけリトライ
+        if (saveErr && saveErr.name === 'QuotaExceededError' && typeof window.AutoBackupDB.deleteOldestBackup === 'function') {
+          const prunedId = await window.AutoBackupDB.deleteOldestBackup(autoBackupSessionId);
+          if (prunedId) {
+            await window.AutoBackupDB.saveBackup(summary, payload, AUTO_BACKUP_MAX_SLOTS);
+          } else {
+            throw saveErr;
+          }
+        } else {
+          throw saveErr;
+        }
+      }
+      lastAutoBackupSavedAt = summary.savedAt;
+      hasShownAutoBackupQuotaWarning = false;
+      try {
+        autoBackupSummaries = await window.AutoBackupDB.listBackupSummaries();
+      } catch (_) {}
+      updateAutoBackupStatusUI('saved');
+      if (autoBackupModalOverlay && autoBackupModalOverlay.style.display === 'flex') {
+        renderAutoBackupHistoryList();
+      }
+    } catch (err) {
+      console.warn('AutoBackup save error:', err);
+      const errName = (err && err.name) ? String(err.name) : '';
+      if (errName === 'SecurityError' || errName === 'InvalidStateError') {
+        autoBackupAvailable = false;
+      } else if (errName === 'QuotaExceededError' && !hasShownAutoBackupQuotaWarning) {
+        hasShownAutoBackupQuotaWarning = true;
+        showToast('ブラウザの保存容量上限により自動バックアップできませんでした。履歴から古い枠を削除してください。', '⚠️');
+      }
+    } finally {
+      autoBackupSaving = false;
+      updateAutoBackupStatusUI();
+      const queuedTrigger = autoBackupPendingTrigger || (autoBackupDirty ? 'auto' : null);
+      autoBackupPendingTrigger = null;
+      if (queuedTrigger && autoBackupAvailable && !isRestoringAutoBackup && hasSubstantiveAutoBackupData()) {
+        setTimeout(() => {
+          executeAutoBackupSave(queuedTrigger);
+        }, 0);
+      }
+    }
+  }
+
+  function renderAutoBackupHistoryList() {
+    if (!autoBackupHistoryList) return;
+    const slotCountPill = document.getElementById('autoBackupSlotCountPill');
+    const usedSlots = autoBackupSummaries ? autoBackupSummaries.length : 0;
+    if (slotCountPill) {
+      slotCountPill.textContent = `${usedSlots} / ${AUTO_BACKUP_MAX_SLOTS} 枠`;
+    }
+    const slotMeter = document.getElementById('autoBackupSlotMeter');
+    if (slotMeter) {
+      const segs = slotMeter.querySelectorAll('.auto-backup-slot-seg');
+      segs.forEach((seg, idx) => {
+        seg.classList.toggle('is-filled', idx < usedSlots);
+      });
+    }
+
+    if (!autoBackupAvailable) {
+      autoBackupHistoryList.innerHTML =
+        '<div class="auto-backup-empty"><div class="auto-backup-empty-icon">🔒</div>このブラウザ環境（シークレットモード等）では IndexedDB が利用できないため、自動バックアップ履歴を表示できません。</div>';
+      return;
+    }
+
+    if (!autoBackupSummaries || autoBackupSummaries.length === 0) {
+      autoBackupHistoryList.innerHTML =
+        '<div class="auto-backup-empty"><div class="auto-backup-empty-icon">📭</div>自動バックアップはまだ保存されていません。<br>PDFを読み込むか白紙を挿入して編集すると、自動でバックアップされます。</div>';
+      return;
+    }
+
+    autoBackupHistoryList.innerHTML = autoBackupSummaries.map(item => {
+      const isCurrent = item.id === autoBackupSessionId;
+      const trig = getAutoBackupTriggerInfo(item.trigger);
+      const safeId = escapeAutoBackupHtml(item.id);
+      const safeName = escapeAutoBackupHtml(item.name || '新規ドキュメント');
+      const sizeText = formatAutoBackupBytes(item.approxSizeBytes);
+      const sizeSpanHtml = sizeText ? `<span class="auto-backup-meta-chip">💾 約 ${sizeText}</span>` : '';
+      const relTimeText = formatAutoBackupRelativeTime(item.savedAt);
+      const currentBadgeHtml = isCurrent
+        ? '<span class="auto-backup-badge auto-backup-badge-current">今回作業中</span>'
+        : '';
+      return `
+        <div class="auto-backup-item ${isCurrent ? 'is-current' : ''}" data-backup-id="${safeId}">
+          <div class="auto-backup-item-main">
+            <div class="auto-backup-item-title-row">
+              <span class="auto-backup-item-name">${safeName}</span>
+              ${currentBadgeHtml}
+              <span class="auto-backup-badge ${trig.badgeClass}">${trig.label}</span>
+            </div>
+            <div class="auto-backup-item-meta">
+              <span class="auto-backup-meta-chip is-time">🕒 ${formatAutoBackupDateTime(item.savedAt)} (${relTimeText})</span>
+              <span class="auto-backup-meta-chip">📄 全 ${Number(item.pageCount || 0)} ページ</span>
+              <span class="auto-backup-meta-chip">📎 原本 ${Number(item.fileCount || 0)} 件</span>
+              <span class="auto-backup-meta-chip">✏️ 注記 ${Number(item.annotationCount || 0)} 件</span>
+              ${sizeSpanHtml}
+            </div>
+          </div>
+          <div class="auto-backup-item-actions">
+            <button type="button" class="btn btn-primary btn-sm auto-backup-restore-btn" data-backup-id="${safeId}">復元</button>
+            <button type="button" class="btn btn-danger btn-sm auto-backup-delete-btn" data-backup-id="${safeId}">削除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function openAutoBackupModal() {
+    if (!autoBackupModalOverlay) return;
+    if (autoBackupAvailable && window.AutoBackupDB && window.AutoBackupDB.isSupported()) {
+      try {
+        autoBackupSummaries = await window.AutoBackupDB.listBackupSummaries();
+      } catch (err) {
+        console.warn('AutoBackup list load error:', err);
+      }
+    }
+    renderAutoBackupHistoryList();
+    autoBackupModalOverlay.style.display = 'flex';
+  }
+
+  function closeAutoBackupModal() {
+    if (autoBackupModalOverlay) {
+      autoBackupModalOverlay.style.display = 'none';
+    }
+  }
+
+  async function restoreAutoBackupById(backupId) {
+    if (!backupId || !autoBackupAvailable || !window.AutoBackupDB || isRestoringAutoBackup) return;
+    const summary = autoBackupSummaries.find(s => s.id === backupId);
+    const label = summary ? summary.name : '選択したバックアップ';
+
+    if (hasSubstantiveAutoBackupData()) {
+      if (!confirm(`現在の作業内容をクリアして、自動バックアップ「${label}」を復元しますか？`)) {
+        return;
+      }
+    }
+
+    // 保存処理が進行中なら完了を待機してから安全に復元
+    if (autoBackupSaving) {
+      let waitCount = 0;
+      while (autoBackupSaving && waitCount < 40) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+        waitCount++;
+      }
+    }
+
+    isRestoringAutoBackup = true;
+    clearAutoBackupDirtyOnReset();
+    statusText.textContent = `自動バックアップ「${label}」を復元中...`;
+    showToast(`自動バックアップ「${label}」を復元しています...`, '🛟');
+
+    try {
+      const payload = await window.AutoBackupDB.getBackupPayload(backupId);
+      if (!payload) {
+        throw new Error('バックアップ本体データが見つかりませんでした。');
+      }
+
+      await restoreProjectPayload(payload);
+
+      hideStartupBackupBanner();
+      closeAutoBackupModal();
+      showToast(`自動バックアップ「${label}」を復元しました！`, '🎉');
+    } catch (err) {
+      console.error('AutoBackup Restore Error:', err);
+      alert('自動バックアップの復元に失敗しました:\n' + (err && err.message ? err.message : err));
+      updateStatus();
+    } finally {
+      isRestoringAutoBackup = false;
+    }
+  }
+
+  async function deleteAutoBackupById(backupId) {
+    if (!backupId || !autoBackupAvailable || !window.AutoBackupDB || isDeletingAutoBackup) return;
+    const summary = autoBackupSummaries.find(s => s.id === backupId);
+    const label = summary ? summary.name : 'このバックアップ';
+    if (!confirm(`自動バックアップ「${label}」を削除しますか？\nこの操作は取り消せません。`)) {
+      return;
+    }
+
+    isDeletingAutoBackup = true;
+    try {
+      await window.AutoBackupDB.deleteBackup(backupId);
+      autoBackupSummaries = await window.AutoBackupDB.listBackupSummaries();
+      if (backupId === autoBackupSessionId) {
+        lastAutoBackupSavedAt = null;
+      }
+      renderAutoBackupHistoryList();
+      updateAutoBackupStatusUI();
+      updateStartupBackupBannerUI();
+      showToast(`自動バックアップ「${label}」を削除しました`, '🗑️');
+    } catch (err) {
+      console.warn('AutoBackup Delete Error:', err);
+      showToast('自動バックアップの削除に失敗しました', '⚠️');
+    } finally {
+      isDeletingAutoBackup = false;
+    }
+  }
+
+  async function initAutoBackupSystem() {
+    if (!window.AutoBackupDB || !window.AutoBackupDB.isSupported()) {
+      autoBackupAvailable = false;
+      updateAutoBackupStatusUI();
+      return;
+    }
+
+    try {
+      autoBackupSummaries = await window.AutoBackupDB.listBackupSummaries();
+      autoBackupAvailable = true;
+    } catch (err) {
+      console.warn('AutoBackup init error (IndexedDB unavailable):', err);
+      autoBackupAvailable = false;
+      autoBackupSummaries = [];
+    }
+
+    updateAutoBackupStatusUI();
+    updateStartupBackupBannerUI();
+
+    if (autoBackupIntervalTimer) {
+      clearInterval(autoBackupIntervalTimer);
+    }
+    autoBackupIntervalTimer = setInterval(() => {
+      if (autoBackupAvailable && autoBackupDirty && !autoBackupSaving && hasSubstantiveAutoBackupData()) {
+        executeAutoBackupSave('auto');
+      }
+    }, AUTO_BACKUP_INTERVAL_MS);
+  }
+
+  if (autoBackupStatusBtn) {
+    autoBackupStatusBtn.addEventListener('click', openAutoBackupModal);
+  }
+  if (bannerRestoreLatestBtn) {
+    bannerRestoreLatestBtn.addEventListener('click', () => {
+      if (autoBackupSummaries.length > 0) {
+        restoreAutoBackupById(autoBackupSummaries[0].id);
+      }
+    });
+  }
+  if (bannerOpenHistoryBtn) {
+    bannerOpenHistoryBtn.addEventListener('click', openAutoBackupModal);
+  }
+  if (bannerDismissBtn) {
+    bannerDismissBtn.addEventListener('click', () => {
+      autoBackupBannerDismissed = true;
+      hideStartupBackupBanner();
+    });
+  }
+  if (closeAutoBackupModalBtn) {
+    closeAutoBackupModalBtn.addEventListener('click', closeAutoBackupModal);
+  }
+  if (closeAutoBackupModalFooterBtn) {
+    closeAutoBackupModalFooterBtn.addEventListener('click', closeAutoBackupModal);
+  }
+  if (autoBackupModalOverlay) {
+    autoBackupModalOverlay.addEventListener('click', (e) => {
+      if (e.target === autoBackupModalOverlay) closeAutoBackupModal();
+    });
+  }
+  if (autoBackupHistoryList) {
+    autoBackupHistoryList.addEventListener('click', (e) => {
+      const restoreBtn = e.target.closest('.auto-backup-restore-btn');
+      if (restoreBtn) {
+        restoreAutoBackupById(restoreBtn.dataset.backupId);
+        return;
+      }
+      const deleteBtn = e.target.closest('.auto-backup-delete-btn');
+      if (deleteBtn) {
+        deleteAutoBackupById(deleteBtn.dataset.backupId);
+      }
+    });
+  }
+  if (filenameInput) {
+    filenameInput.addEventListener('input', () => {
+      markAutoBackupDirty();
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && autoBackupModalOverlay && autoBackupModalOverlay.style.display === 'flex') {
+      closeAutoBackupModal();
+    }
+  });
+  // タブ切替・非表示時に未保存の変更があればデバウンスを待たず即時自動バックアップ
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && autoBackupAvailable && autoBackupDirty && !autoBackupSaving && hasSubstantiveAutoBackupData()) {
+      executeAutoBackupSave('auto');
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if (autoBackupAvailable && autoBackupDirty && !autoBackupSaving && hasSubstantiveAutoBackupData()) {
+      executeAutoBackupSave('auto');
+    }
+  });
+
   // Initial App Load Initialization
   updateStatus();
   updateToolbarState();
+  initAutoBackupSystem();
 </script>
 
 </body>
