@@ -126,6 +126,66 @@ function bindEvents() {
       els.settingsModal.hidden = false;
     });
   }
+  if (els.habitPhaseBar) {
+    els.habitPhaseBar.querySelectorAll("[data-phase]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.phase;
+        if (!IBS_PHASES[next] || next === getIbsPhase()) return;
+        store.ibsPhase = next;
+        saveStore();
+        renderHabits();
+        renderBalanceAndAdvice();
+        if (typeof updateMountainClimber === "function") updateMountainClimber();
+        showToast(`🧭 ${IBS_PHASES[next].label} に切り替えました`);
+      });
+    });
+  }
+  const bindSimpleMealInput = (inputEl, key, label) => {
+    if (!inputEl) return;
+    inputEl.addEventListener("change", (e) => {
+      const day = getDayData();
+      day.simpleMeals[key] = e.target.value || "";
+      saveStore();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderNowBanner();
+      if (day.simpleMeals[key]) {
+        showToast(`🍽️ ${label}の終了時刻を ${day.simpleMeals[key]} に設定しました🧹`);
+      }
+    });
+  };
+  bindSimpleMealInput(els.simpleBreakfastInput, "breakfast", "朝");
+  bindSimpleMealInput(els.simpleLunchInput, "lunch", "昼");
+  bindSimpleMealInput(els.simpleDinnerInput, "dinner", "夜");
+
+  document.querySelectorAll("[data-clear-meal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.clearMeal;
+      const day = getDayData();
+      if (!day.simpleMeals || !day.simpleMeals[key]) return;
+      day.simpleMeals[key] = "";
+      saveStore();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderNowBanner();
+      showToast("🧹 時刻をクリアしました");
+    });
+  });
+
+  if (els.simpleAddSnackBtn) {
+    els.simpleAddSnackBtn.addEventListener("click", () => {
+      const day = getDayData();
+      day.simpleMeals.snacks.push("");
+      saveStore();
+      renderSimpleSnackInputs(day, true);
+      renderNowBanner();
+      // Focus the newly added snack time input for smooth entry
+      const inputs = els.simpleSnackList?.querySelectorAll("input[type='time']");
+      if (inputs && inputs.length > 0) {
+        inputs[inputs.length - 1].focus();
+      }
+    });
+  }
   els.guideBtn.addEventListener("click", () => {
     renderIbsGuidePanel();
     els.guideModal.hidden = false;
@@ -470,6 +530,55 @@ function bindEvents() {
       document.querySelectorAll("[data-gtab]").forEach((t) => t.classList.toggle("active", t === tab));
       document.querySelectorAll("[data-gpanel]").forEach((p) => {
         p.hidden = p.dataset.gpanel !== target;
+      });
+      if (target === "ibstype") {
+        activeIbsDetailTab = getIbsType();
+        renderIbsGuidePanel();
+      }
+      const body = els.guideModal?.querySelector(".modal-body");
+      if (body) body.scrollTop = 0;
+    });
+  });
+
+  // Quick jump buttons inside Guide Modal (e.g., Roadmap -> other guide tabs or care tools)
+  document.querySelectorAll("[data-jump-gtab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openGuideTab(btn.dataset.jumpGtab);
+    });
+  });
+  document.querySelectorAll("[data-jump-ttool]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (els.guideModal) els.guideModal.hidden = true;
+      openToolsTab(btn.dataset.jumpTtool);
+    });
+  });
+  document.querySelectorAll("[data-open-report]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (els.guideModal) els.guideModal.hidden = true;
+      openReportModal(currentReportDays);
+    });
+  });
+  document.querySelectorAll("[data-set-phase]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.setPhase;
+      if (!IBS_PHASES[next]) return;
+      store.ibsPhase = next;
+      saveStore();
+      renderHabits();
+      renderBalanceAndAdvice();
+      if (typeof updateMountainClimber === "function") updateMountainClimber();
+      if (els.guideModal) els.guideModal.hidden = true;
+      showToast(`🧭 ${IBS_PHASES[next].label} に設定しました`);
+    });
+  });
+
+  // Roadmap & Evidence-Based Approaches sub-tabs
+  document.querySelectorAll("[data-rsub]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.rsub;
+      document.querySelectorAll("[data-rsub]").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-rsubpanel]").forEach((p) => {
+        p.hidden = p.dataset.rsubpanel !== target;
       });
       const body = els.guideModal?.querySelector(".modal-body");
       if (body) body.scrollTop = 0;

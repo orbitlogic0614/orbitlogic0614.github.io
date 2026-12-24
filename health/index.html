@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261222final" />
+  <link rel="stylesheet" href="style.css?v=20261224phase" />
 </head>
 <body>
   <noscript>
@@ -58,7 +58,7 @@
         <button type="button" class="btn btn-soft" id="toolsBtn" title="深呼吸・姿勢リセット・自律神経筋トレ・骨盤底筋/座位リセット・チベット体操・トイレ5分を開く">
           <span>🧰</span><span class="hide-sm">ケアツール</span>
         </button>
-        <button type="button" class="btn btn-soft" id="guideBtn" title="IBSタイプ診断・自律神経・姿勢・血糖値・FODMAP食材・レシピ＆MMCガイドを開く">
+        <button type="button" class="btn btn-soft" id="guideBtn" title="改善ロードマップ・消化力・IBSタイプ診断・自律神経・姿勢・血糖値・FODMAP食材・レシピ＆MMCガイドを開く">
           <span>📖</span><span class="hide-sm">整えガイド</span>
         </button>
         <button type="button" class="btn btn-soft schedule-only" id="templateBtn" title="体調を整えるテンプレートを適用">
@@ -219,7 +219,7 @@
               <div class="barometer-track">
                 <div class="barometer-fill score-fill" id="scoreFill" style="width: 0%"></div>
               </div>
-              <div class="meter-sub" id="scoreBreakdown">習慣 0/70・リズム 0/30・ボーナス +0/20</div>
+              <div class="meter-sub" id="scoreBreakdown">習慣 0/70・リズム 0/30・ボーナス +0/20・MMC +0/20</div>
             </div>
           </div>
 
@@ -253,6 +253,25 @@
             </div>
           </div>
 
+          <!-- Current Improvement Phase Switcher -->
+          <div class="habit-phase-box" aria-label="現在の改善フェーズ切替">
+            <div class="habit-phase-top">
+              <span class="habit-phase-label">🧭 今のフェーズ</span>
+              <div class="habit-phase-tabs" id="habitPhaseBar" role="tablist">
+                <button type="button" class="phase-chip active" data-phase="p1">Phase 1 消化力</button>
+                <button type="button" class="phase-chip" data-phase="p2">Phase 2 出口・MMC</button>
+                <button type="button" class="phase-chip" data-phase="p3">Phase 3 ガス鎮静</button>
+                <button type="button" class="phase-chip" data-phase="p4">Phase 4 再構築</button>
+              </div>
+            </div>
+            <p class="habit-phase-hint" id="habitPhaseHint">まずは上流の消化力と自律神経に集中しましょう。</p>
+            <div class="habit-phase-suggest" id="habitPhaseSuggest" hidden></div>
+            <details class="habit-phase-guide">
+              <summary>🔍 症状から「今のフェーズ」を見分ける目安</summary>
+              <div class="habit-phase-guide-list" id="habitPhaseGuideList"></div>
+            </details>
+          </div>
+
           <!-- Morning Active Routine Relay Strip -->
           <div class="morning-relay-box" id="morningRelayBox" aria-label="朝の攻めルーティン進捗">
             <!-- 4-step morning relay injected by JS -->
@@ -272,11 +291,11 @@
           <div class="habit-list" id="habitList">
             <!-- Checkboxes injected by JS -->
           </div>
-          <label class="habit-optional">
+          <label class="habit-optional" id="habitReuteriWrap">
             <input type="checkbox" id="habitReuteri" />
             <span>
-              🥄 ロイテリ36時間ヨーグルト（常温・小さじ1〜2を食後に様子見）
-              <small>効能：人由来の乳酸菌で腸内フローラ・バリア機能をサポート（相性に個人差あり・任意）</small>
+              <span class="habit-title">🥄 ロイテリ36時間ヨーグルト（常温・小さじ1〜2を食後に様子見）<span class="habit-tier-pill is-avoid" id="habitReuteriBadge">⏸️ 非推奨</span></span>
+              <small id="habitReuteriSub">効能：人由来の乳酸菌で腸内フローラ・バリア機能をサポート（相性に個人差あり・任意）</small>
             </span>
           </label>
         </section>
@@ -412,6 +431,52 @@
               </div>
             </div>
             <span class="metric-hint">効能：◎最も効果的なのは人肌〜温かい無糖飲料（白湯・ほうじ茶・麦茶・ルイボス・ミント・無糖生姜湯）のこまめな補給で、腸の血流・便の水分・MMC・自律神経を最大限に整えます（暑い日や外出先では常温〜やや冷たい水もひと口ずつならOK）</span>
+          </div>
+
+          <!-- Simple Mode Meal & Snack Time MMC Tracker -->
+          <div class="simple-mmc-box simple-only" id="simpleMmcBox" aria-label="かんたんMMC（食事・間食間隔）計算">
+            <div class="simple-mmc-top">
+              <span class="simple-mmc-title">🧹 かんたんMMC計算（食べ終わった時刻）</span>
+              <span class="simple-mmc-status" id="simpleMmcStatus">朝・昼・夜や間食の時刻を入力すると自動計算</span>
+            </div>
+
+            <div class="simple-meal-grid">
+              <div class="simple-meal-field">
+                <label for="simpleBreakfastInput">🌅 朝</label>
+                <div class="simple-time-input-wrap">
+                  <input type="time" id="simpleBreakfastInput" class="simple-mmc-time-input" aria-label="朝食の終了時刻" />
+                  <button type="button" class="simple-time-clear-btn" data-clear-meal="breakfast" title="朝をクリア" aria-label="朝をクリア">✕</button>
+                </div>
+              </div>
+              <div class="simple-meal-field">
+                <label for="simpleLunchInput">☀️ 昼</label>
+                <div class="simple-time-input-wrap">
+                  <input type="time" id="simpleLunchInput" class="simple-mmc-time-input" aria-label="昼食の終了時刻" />
+                  <button type="button" class="simple-time-clear-btn" data-clear-meal="lunch" title="昼をクリア" aria-label="昼をクリア">✕</button>
+                </div>
+              </div>
+              <div class="simple-meal-field">
+                <label for="simpleDinnerInput">🌙 夜</label>
+                <div class="simple-time-input-wrap">
+                  <input type="time" id="simpleDinnerInput" class="simple-mmc-time-input" aria-label="夕食の終了時刻" />
+                  <button type="button" class="simple-time-clear-btn" data-clear-meal="dinner" title="夜をクリア" aria-label="夜をクリア">✕</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="simple-snack-section">
+              <div class="simple-snack-head">
+                <span class="simple-snack-label">🍪 間食（おやつ・甘い飲み物）</span>
+                <button type="button" class="btn btn-soft btn-xs" id="simpleAddSnackBtn">＋ 間食を追加</button>
+              </div>
+              <div class="simple-snack-list" id="simpleSnackList">
+                <!-- Dynamic snack time inputs injected by JS -->
+              </div>
+            </div>
+
+            <div class="mmc-gaps simple-mmc-gaps" id="simpleMmcGaps" hidden>
+              <!-- Calculated meal/snack intervals injected by JS -->
+            </div>
           </div>
 
           <div class="checkin-group">
@@ -1119,7 +1184,8 @@
       </div>
       <div class="modal-body guide-body">
         <div class="guide-tabs" role="tablist">
-          <button type="button" class="chip active" data-gtab="ibstype">🩺 IBSタイプ・SIBO/LIBO</button>
+          <button type="button" class="chip active" data-gtab="roadmap">🗺️ 改善ロードマップ・消化力</button>
+          <button type="button" class="chip" data-gtab="ibstype">🩺 IBSタイプ・SIBO/LIBO</button>
           <button type="button" class="chip" data-gtab="autonomic">🧠 自律神経・姿勢・血糖値</button>
           <button type="button" class="chip" data-gtab="schoolgas">🏫 学校・ガス漏れ対策</button>
           <button type="button" class="chip" data-gtab="fodmap">🥗 FODMAP食材検索</button>
@@ -1127,8 +1193,316 @@
           <button type="button" class="chip" data-gtab="mmc">🧹 MMC（腸のお掃除）</button>
         </div>
 
+        <!-- Tab R: IBS Improvement Roadmap, Upper Digestion & Evidence-Based Approaches -->
+        <div class="guide-panel" data-gpanel="roadmap">
+          <div class="ibs-record-trend-box">
+            <strong>🗺️ IBSを寛解へ導く全体戦略（順番 × 6つの科学的アプローチ）</strong><br>
+            IBSは「気合いやストレスのせい」ではなく<strong>脳腸相関障害（DGBI）</strong>です。食事制限だけで我慢するのではなく、<strong>「原因の切り分け × 上流の消化力・出口 × 医療の力 × 脳腸ケア」</strong>を正しい順番で組み合わせることが回復の近道です。
+          </div>
+
+          <div class="autonomic-subtabs" role="tablist" aria-label="ロードマップ・科学的アプローチ切替">
+            <button type="button" class="chip active" data-rsub="plan">🧭 ロードマップ・消化力</button>
+            <button type="button" class="chip" data-rsub="medical">🔬 鑑別（IBSミミック）・医療と漢方</button>
+            <button type="button" class="chip" data-rsub="evidence">🧪 食物繊維・菌株・脳腸ケア</button>
+          </div>
+
+          <!-- Sub-panel 1: Vicious Cycle, Upper Digestion & 5-Phase Roadmap -->
+          <div class="autonomic-subpanel" data-rsubpanel="plan">
+
+          <!-- 1. Interconnected Vicious Cycle -->
+          <div class="guide-card">
+            <h3>🔄 消化力・便秘・SIBOがつながる「悪循環ループ」</h3>
+            <p class="ibs-sub-note">お腹の不調は単独で起きるのではなく、上流（脳・胃）から下流（小腸・大腸・骨盤底）までが連動しています。</p>
+            <div class="roadmap-chain" aria-label="IBSの悪循環ループ">
+              <div class="roadmap-chain-step">
+                <span class="roadmap-chain-num">①</span>
+                <div>
+                  <strong>自律神経の緊張・猫背・睡眠不足</strong>
+                  <p>交感神経が優位になり、胃腸の血流・消化液分泌・腸のぜん動にブレーキがかかる。</p>
+                </div>
+              </div>
+              <div class="roadmap-chain-arrow" aria-hidden="true">↓</div>
+              <div class="roadmap-chain-step">
+                <span class="roadmap-chain-num">②</span>
+                <div>
+                  <strong>上流の消化力低下（胃酸・消化酵素不足／早食い）</strong>
+                  <p>小腸で処理・吸収しきれない<strong>未消化の糖質・タンパク質</strong>が残り、菌の「エサ」になる。</p>
+                </div>
+              </div>
+              <div class="roadmap-chain-arrow" aria-hidden="true">↓</div>
+              <div class="roadmap-chain-step">
+                <span class="roadmap-chain-num">③</span>
+                <div>
+                  <strong>出口の停滞（便秘・骨盤底筋の過緊張・長時間座位）</strong>
+                  <p>大腸の出口が詰まると腸全体の流れが滞り、小腸のお掃除波（MMC）も弱まる。</p>
+                </div>
+              </div>
+              <div class="roadmap-chain-arrow" aria-hidden="true">↓</div>
+              <div class="roadmap-chain-step is-highlight">
+                <span class="roadmap-chain-num">④</span>
+                <div>
+                  <strong>小腸での異常発酵・腐敗（SIBO / IMO・悪玉菌）</strong>
+                  <p>未消化物をエサにガスが大量発生（<strong>糖質→発酵ガス</strong>／<strong>タンパク質→悪玉菌の腐敗ガス</strong>）。特にメタンガスは腸の動きをさらに止め、③の便秘を悪化させる。</p>
+                </div>
+              </div>
+              <div class="roadmap-chain-arrow" aria-hidden="true">↓</div>
+              <div class="roadmap-chain-step">
+                <span class="roadmap-chain-num">⑤</span>
+                <div>
+                  <strong>強い張り・腹痛・下痢・ガス漏れ不安（内臓知覚過敏）</strong>
+                  <p>過敏になった腸の神経がわずかな張りも強く感じ、ストレスが増して再び<strong>①へ戻る</strong>。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Upper Digestion Care (Missing Pillar) -->
+          <div class="guide-card">
+            <h3>🔥 見落としがちな土台「上流の消化力ケア」5ルール</h3>
+            <p class="ibs-sub-note">小腸に未消化物を残さないことが、悪玉菌の腐敗ガスやSIBO発酵を根本から減らす近道です。</p>
+            <ul>
+              <li><strong>① 食前の3呼吸（消化モードへ切替）</strong>：食べる直前にゆっくり3回息を吐き、副交感神経（胃酸・消化酵素スイッチ）をONにする。</li>
+              <li><strong>② 1口20〜30回よく噛む</strong>：食べ物を物理的に細かくし、唾液の消化酵素と混ぜて胃腸の負担と呑気症（空気飲み込み）を同時に防ぐ。</li>
+              <li><strong>③ 食事中のがぶ飲みを避け、胃酸を薄めない</strong>：食事中の冷たい水の大量飲みは胃酸を薄めて消化力を落とします。水分補給は<strong>食間に温かい飲み物</strong>でこまめに。</li>
+              <li><strong>④ 温かい汁物・タンパク質から食べる</strong>：温かいみそ汁などで胃腸を温め、消化酵素の分泌を促しつつ血糖値スパイクも防ぐ。</li>
+              <li><strong>⑤ 弱っている日は消化負担の重い食事を控える</strong>：張りや悪臭ガスが強い時期は、揚げ物・脂っこい食事・大量の肉を一時的に控えめにして腹八分目を守る。</li>
+            </ul>
+          </div>
+
+          <!-- 3. 5-Phase Roadmap -->
+          <div class="guide-card">
+            <h3>🧭 適切な順番で進める 5フェーズ・ロードマップ</h3>
+            <p class="ibs-sub-note">全部を初日から100点でやる必要はありません。今の自分のフェーズから1〜2個ずつ整えましょう。</p>
+
+            <div class="roadmap-phase-list">
+              <div class="roadmap-phase-card">
+                <div class="roadmap-phase-head">
+                  <span class="roadmap-phase-badge">Phase 0</span>
+                  <h4>安全確認と現在地の把握（最初の1〜2週間）</h4>
+                </div>
+                <p class="roadmap-why"><strong>ねらい：</strong>他の病気を見落とさず、自分の主タイプと引き金をデータで知る。</p>
+                <ul>
+                  <li>血便・発熱・体重減少・夜間の腹痛・長引く症状がある場合は、まず消化器内科へ相談する。</li>
+                  <li>1〜2週間、便通（ブリストル）・張り・食後の反応を記録してベースラインを把握する。</li>
+                </ul>
+                <div class="roadmap-actions">
+                  <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="ibstype">🩺 IBSタイプ診断を見る</button>
+                </div>
+              </div>
+
+              <div class="roadmap-phase-card is-core">
+                <div class="roadmap-phase-head">
+                  <span class="roadmap-phase-badge">Phase 1</span>
+                  <h4>土台づくり：自律神経 × 上流の消化力（最優先・常時ベース）</h4>
+                </div>
+                <p class="roadmap-why"><strong>🩺 症状の目安：</strong>早食い・奥歯の噛みしめ・緊張や寝不足・猫背・食後の強い眠気やだるさ・胃もたれ・食後の張り／何から始めるか迷っている段階。</p>
+                <ul>
+                  <li><strong>🛠️ 対策：</strong>食前の3呼吸（吐く息長め）・1口20〜30回よく噛む・食事中のがぶ飲み回避（水分は食間に温かい飲み物）・温かい汁物から食べる・猫背と噛みしめ解除・30〜45分ごとの立ち上がり・入浴と睡眠の確保。</li>
+                  <li><strong>✨ どのように改善するか：</strong>副交感神経（消化モード）がONになり胃酸・唾液・膵液の分泌が回復 → 食べ物が胃〜小腸で細かく分解・吸収され未消化物が残らなくなる → 悪玉菌の腐敗ガス・SIBO発酵・呑気症の「発生源そのもの」が減っていく。</li>
+                  <li><strong>➡ 次へ進むサイン：</strong>食前呼吸・よく噛む・着席リセットが1〜2週間定着し、食後の強い眠気や胃の重さが軽くなったら Phase 2 へ。</li>
+                </ul>
+                <div class="roadmap-actions">
+                  <button type="button" class="btn btn-primary btn-xs" data-set-phase="p1">🧭 今のフェーズを Phase 1 に設定</button>
+                  <button type="button" class="btn btn-soft btn-xs" data-jump-ttool="breathe">🫧 深呼吸タイマー</button>
+                  <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="autonomic">🧠 自律神経・姿勢ガイド</button>
+                </div>
+              </div>
+
+              <div class="roadmap-phase-card">
+                <div class="roadmap-phase-head">
+                  <span class="roadmap-phase-badge">Phase 2</span>
+                  <h4>出口の開通：便秘・停滞の解消 × MMC起動（2〜4週間目〜）</h4>
+                </div>
+                <p class="roadmap-why"><strong>🩺 症状の目安：</strong>便が出ない・コロコロ硬い（タイプ1〜2）・排便後の残便感・強くいきみがち／間食が多く食間（4〜5時間）が空かない・座るとガスが漏れやすい。</p>
+                <ul>
+                  <li><strong>🛠️ 対策：</strong>朝イチ水分（便秘型は電解質ウォーター／下痢型は白湯）・みそ汁＋オリーブオイル小さじ1・食後30分以内の前かがみ＋足台トイレ（5分以内）・食事間隔4〜5時間＆夜間12時間空腹（MMC）・食後5〜10分歩行・骨盤底筋「5秒締め→10秒完全脱力」。</li>
+                  <li><strong>✨ どのように改善するか：</strong>朝の水分と胃結腸反射で直腸がスムーズに開き「隠れ便秘（残便）」が解消 → 出口の詰まりが取れることで腸全体の流れが復活し、空腹時の小腸お掃除波（MMC）が食べカスと余分な菌を大腸へ洗い流す → 直腸のRAIR頻発とメタンガスの滞留が止まり、張りとガス漏れが減る。</li>
+                  <li><strong>➡ 次へ進むサイン：</strong>便通（タイプ3〜5）と食間4〜5時間が定着しても、食後すぐの張り・ガスが残るなら Phase 3 へ（張りが軽ければ Phase 4 へ）。</li>
+                </ul>
+                <div class="roadmap-actions">
+                  <button type="button" class="btn btn-primary btn-xs" data-set-phase="p2">🧭 今のフェーズを Phase 2 に設定</button>
+                  <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="mmc">🧹 MMCガイド</button>
+                  <button type="button" class="btn btn-soft btn-xs" data-jump-ttool="toilet">🚽 朝のトイレ5分</button>
+                  <button type="button" class="btn btn-soft btn-xs" data-jump-ttool="pelvic">🪑 骨盤・座位タイマー</button>
+                </div>
+              </div>
+
+              <div class="roadmap-phase-card">
+                <div class="roadmap-phase-head">
+                  <span class="roadmap-phase-badge">Phase 3</span>
+                  <h4>ガスの鎮静：小腸の異常発酵（SIBO/IMO）を抑える（2〜4週間限定）</h4>
+                </div>
+                <p class="roadmap-why"><strong>🩺 症状の目安：</strong>食後すぐ〜2時間以内にお腹がパンパンに張る・ゴロゴロ鳴る・おならや学校でのガス漏れ不安が強い・ヨーグルトや食物繊維や玉ねぎで逆に悪化する。</p>
+                <ul>
+                  <li><strong>🛠️ 対策：</strong>2〜4週間限定で高FODMAP（玉ねぎ・にんにく・きのこ・小麦・豆類・乳糖・人工甘味料）を控え、白米・卵・魚肉・低FODMAP野菜中心に。食間はペパーミントティーや無糖の薄め生姜湯＋MMC徹底。改善が乏しければ消化器内科でSIBO呼気試験・消泡剤・漢方（大建中湯等）を相談。</li>
+                  <li><strong>✨ どのように改善するか：</strong>小腸に増えた細菌・古細菌（SIBO/IMO）の「エサ」を一時的に断つことで、小腸内での急激な水素・メタン・硫化水素ガスの産生と浸透圧による水分引き込みが急減 → パンパンに引き伸ばされていた腸壁の炎症と「内臓知覚過敏（痛みの音量）」が静まり、食後の張り・下痢・ガス漏れ不安が鎮静化する。</li>
+                  <li><strong>➡ 次へ進むサイン：</strong>2〜4週間で張りやガスが明らかに軽くなったら Phase 4（再導入）へ（※変化が乏しい時は受診用メモで消化器内科へ相談）。</li>
+                </ul>
+                <div class="roadmap-actions">
+                  <button type="button" class="btn btn-primary btn-xs" data-set-phase="p3">🧭 今のフェーズを Phase 3 に設定</button>
+                  <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="fodmap">🥗 FODMAP食材検索</button>
+                  <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="recipes">🍵 飲み物・レシピ</button>
+                </div>
+              </div>
+
+              <div class="roadmap-phase-card">
+                <div class="roadmap-phase-head">
+                  <span class="roadmap-phase-badge">Phase 4</span>
+                  <h4>再構築と卒業：再導入・菌活・維持（張りが落ち着いてから）</h4>
+                </div>
+                <p class="roadmap-why"><strong>🩺 症状の目安：</strong>強い張り・腹痛・便通の乱れが落ち着き（体調70%以上の日が増えた）、食事制限を緩めて食べられる食材や体力・ストレス耐性を広げたい段階。</p>
+                <ul>
+                  <li><strong>🛠️ 対策：</strong>控えていたFODMAP食材を1品ずつ少量からテストして「◎OK／△少量／✕NG」を特定。水溶性食物繊維（PHGG・サイリウム）や菌株指定プロバイオティクス・ロイテリ36hを極少量から相性確認。有酸素運動・チベット体操・自律神経筋トレを週数回プラス。</li>
+                  <li><strong>✨ どのように改善するか：</strong>出口と小腸が落ち着いた状態で多様な食材と水溶性食物繊維を戻すことで、腸内細菌の多様性が回復し短鎖脂肪酸（酪酸など）が増えて腸粘膜のバリア機能が強化される → 運動でぜん動・血流・副交感神経が底上げされ、多少のストレスや外食でもぶり返しにくい「強い腸（寛解維持）」が定着する。</li>
+                  <li><strong>➡ 次へ進むサイン：</strong>体調が揺れた数日だけ Phase 1（消化力・呼吸）や Phase 2（MMC・トイレ）に戻してリセットすればOK。</li>
+                </ul>
+                <div class="roadmap-actions">
+                  <button type="button" class="btn btn-primary btn-xs" data-set-phase="p4">🧭 今のフェーズを Phase 4 に設定</button>
+                  <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="fodmap">📝 マイ相性リストを作る</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Common Pitfalls -->
+          <div class="guide-card fodmap-avoid">
+            <h3>⚠️ やってはいけない順番（よくある落とし穴）</h3>
+            <ul>
+              <li><strong>張り・便秘が強いまま、ヨーグルト・納豆・食物繊維・オリゴ糖を増やす</strong> → SIBOや停滞があると善玉菌のエサが小腸で急激に発酵し、ガスが爆発しやすい（Phase 2〜3で落ち着かせてから少量ずつ）。</li>
+              <li><strong>早食い・緊張・食事中のがぶ飲みのまま、低FODMAPだけ厳格にやる</strong> → 消化力が落ちたままだとタンパク質が未消化になり、悪玉菌が腐敗ガスを作る（まずPhase 1を土台に）。</li>
+              <li><strong>低FODMAPの制限期を何ヶ月も続ける</strong> → 腸内細菌の多様性が失われ、少しの刺激で反応しやすい腸になる（2〜4週間を目安にPhase 4へ）。</li>
+              <li><strong>初日から100点満点を目指して頑張りすぎる</strong> → プレッシャーで交感神経が優位になり、胃腸の動きと消化力がさらに落ちる（6〜7割の力で継続がベスト）。</li>
+            </ul>
+          </div>
+
+          <p class="guide-disclaimer">※ 本ロードマップは生活習慣・セルフケアの整理を目的とした参考情報であり、医師の診断・治療に代わるものではありません。症状が強い・長引く場合は消化器内科へご相談ください。</p>
+          </div>
+
+          <!-- Sub-panel 2: IBS Mimics & Medical / Kampo Approaches -->
+          <div class="autonomic-subpanel" data-rsubpanel="medical" hidden>
+            <div class="guide-card">
+              <h3>🔬 ① まず確認したい「IBSにそっくりな別の原因（IBSミミック）」</h3>
+              <p class="ibs-sub-note">「IBSと言われて対策しているのに治らない」場合、通常の検査では見逃されやすく<strong>専用治療で大きく改善する別の病態</strong>が隠れていることがあります。</p>
+              <div class="sibo-compare-grid">
+                <div class="sibo-box sibo-small">
+                  <h4>1. SIBO / IMO（小腸内細菌・メタン産生菌の異常増殖）</h4>
+                  <ul>
+                    <li><strong>サイン</strong>：食後すぐ〜2時間以内の強い張り・ガス。ヨーグルトや食物繊維で<strong>逆に悪化</strong>。メタン優位（IMO）は頑固な便秘を伴う。</li>
+                    <li><strong>検査・治療</strong>：呼気試験（水素・メタン）。抗菌療法＋MMC（食間4〜5時間）＋一時的な低FODMAP。</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-large">
+                  <h4>2. 骨盤底筋協調運動障害（Pelvic Floor Dyssynergia）</h4>
+                  <ul>
+                    <li><strong>サイン</strong>：<strong>便秘型IBSにそっくり</strong>。排便時に骨盤底筋がゆるまず無意識に締まってしまう物理的な「出口の障害」。強い残便感・いきみ。</li>
+                    <li><strong>検査・治療</strong>：下剤だけでは治りにくい。肛門内圧検査や<strong>骨盤底リハビリ（バイオフィードバック）</strong>が有効。</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-imo">
+                  <h4>3. 胆汁酸下痢症（BAD / BAM）</h4>
+                  <ul>
+                    <li><strong>サイン</strong>：<strong>下痢型IBSの約25〜30%</strong>に隠れているとも言われる。急な水様下痢・食後の腹痛。通常の大腸カメラは異常なし。</li>
+                    <li><strong>検査・治療</strong>：胆汁酸吸着薬などの専用薬で劇的に改善することがある。</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-small">
+                  <h4>4. 糖質不耐症（乳糖・果糖・ショ糖など）</h4>
+                  <ul>
+                    <li><strong>サイン</strong>：小腸粘膜の消化酵素・輸送体の不足。特定の食事後に決まってガス・張り・下痢が出る。</li>
+                    <li><strong>検査・治療</strong>：呼気試験、計画的な除去・再導入テスト、消化酵素の補助。</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-large">
+                  <h4>5. 顕微鏡的大腸炎（Microscopic Colitis）</h4>
+                  <ul>
+                    <li><strong>サイン</strong>：慢性の水様下痢が続くが、大腸カメラの見た目は正常。組織を顕微鏡で見て初めてわかる炎症。</li>
+                    <li><strong>検査・治療</strong>：大腸内視鏡時のランダム生検で診断。腸に効く専用の抗炎症薬で治療。</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>💊 ② 医療機関の薬・漢方を「悪循環のブレーキ」として使う</h3>
+              <p class="ibs-sub-note">日本消化器病学会 IBS診療ガイドラインに基づく段階的治療。セルフケアだけで耐え続けるより、薬を補助輪にして悪循環を断つと回復が早くなります。</p>
+              <ul>
+                <li><strong>ベースとなる薬</strong>：<strong>消化管運動機能調節薬</strong>（トリメブチン等：動きすぎ・停滞を調整）、<strong>高分子重合体</strong>（ポリカルボフィルカルシウム：便の水分調整）、<strong>消泡剤</strong>（ジメチコン：ガスの泡をつぶす）。</li>
+                <li><strong>便秘型（IBS-C）</strong>：粘膜上皮機能変容薬（ルビプロストン、リナクロチド）、胆汁酸トランスポーター阻害薬（エロビキシバット）などで水分分泌と動きを自然に促す。</li>
+                <li><strong>下痢型（IBS-D）</strong>：セロトニン受容体拮抗薬（ラモセトロン：急な下痢・腹痛を強力に抑制）。海外ガイドラインでは非吸収性抗菌薬（リファキシミン）も強い推奨（※日本国内では専門外来で相談）。</li>
+                <li><strong>漢方薬（体質に合わせて）</strong>：<strong>桂枝加芍薬湯</strong>（IBSの基本）、<strong>大建中湯</strong>（冷え・強い張り・ガス）、<strong>桂枝加芍薬大黄湯</strong>（便秘＋腹痛）、<strong>半夏瀉心湯</strong>（ストレス性下痢・みぞおちのつかえ）。</li>
+                <li><strong>神経調節薬（低用量）</strong>：難治例では「うつ治療」ではなく、<strong>腸の知覚過敏（痛みの音量設定）を直接下げる</strong>目的で少量使われることがあります。</li>
+              </ul>
+              <div class="roadmap-actions" style="margin-top:10px;">
+                <button type="button" class="btn btn-primary btn-xs" data-open-report="true">📋 受診用メモ（相談チェック付き）を作成</button>
+              </div>
+            </div>
+
+            <p class="guide-disclaimer">※ 薬の選択や検査の適応は必ず医師と相談してください。症状が長引く場合は「機能性消化管疾患・IBS・SIBO」に詳しい消化器内科への受診が近道です。</p>
+          </div>
+
+          <!-- Sub-panel 3: Evidence-Based Fiber, Strain-Specific Probiotics, Gut-Brain & Exercise -->
+          <div class="autonomic-subpanel" data-rsubpanel="evidence" hidden>
+            <div class="guide-card">
+              <h3>🌾 ③ 水溶性食物繊維・ペパーミント（国際ガイドライン推奨）</h3>
+              <p class="ibs-sub-note">米国消化器病学会（ACG）ガイドラインで有効性が支持されている食事・補助アプローチです。</p>
+              <ul>
+                <li><strong>水溶性食物繊維（強い推奨）</strong>：ふすま・ごぼう・きのこ等の<strong>不溶性食物繊維は張りを悪化させやすい</strong>ため控え、<strong>サイリウム（オオバコ）</strong>や<strong>PHGG（グアーガム分解物）</strong>などの水溶性食物繊維を選びます（下痢は固め、便秘は柔らかく整える）。<br>※張りやSIBOが強い時期は避け、Phase 4で落ち着いてから<strong>極少量（小さじ半分など）</strong>から試すのが安全です（PHGGはサイリウムより張りにくい傾向）。</li>
+                <li><strong>腸溶性ペパーミントオイル（推奨）</strong>：メントールが腸の平滑筋をゆるめ、腹痛・けいれん・張りを和らげます（胃で溶けると胸やけしやすいため、まずは温かいペパーミントティーや腸溶性タイプを検討。逆流性食道炎の方は注意）。</li>
+              </ul>
+            </div>
+
+            <div class="guide-card">
+              <h3>🦠 ④ プロバイオティクスは「菌株指定」で4〜8週間だけ試す</h3>
+              <p class="ibs-sub-note">「何でもいいからヨーグルト・整腸剤」は効果が不安定で、SIBO中は逆効果になることも。臨床試験でIBSへの有効性が報告されている特定の菌株を、<strong>出口と張りが落ち着いたPhase 4で1種類ずつ4〜8週間だけ</strong>試し、合わなければ中止するのが鉄則です。</p>
+              <ul>
+                <li><strong><em>Bifidobacterium infantis</em> 35624</strong>：IBS全般の症状・腹痛・張り・ガスの軽減で強い臨床データ。</li>
+                <li><strong><em>Lactobacillus plantarum</em> 299v</strong>：腹痛の頻度・強さと膨満感の軽減。</li>
+                <li><strong><em>Saccharomyces boulardii</em> 等</strong>：感染後IBSや下痢型での研究例あり。</li>
+              </ul>
+            </div>
+
+            <div class="guide-card">
+              <h3>🧠 ⑤ 脳腸相関の心理療法（国際ガイドライン「強い推奨」）</h3>
+              <p class="ibs-sub-note">「気のせいだからメンタル治療」ではなく、<strong>脳と腸をつなぐ神経回路の過敏さ（音量設定）を直接下げ直す</strong>科学的な治療法です。</p>
+              <div class="sibo-compare-grid">
+                <div class="sibo-box sibo-small">
+                  <h4>腸指向性催眠療法（Gut-Directed Hypnotherapy）</h4>
+                  <ul>
+                    <li>深いリラックス状態で腸の温かさや穏やかな動きをイメージし、脳から腸への過剰な警戒信号を鎮める療法。</li>
+                    <li>コクランレビュー等の国際研究で、<strong>薬が効かない難治性IBSにも高い改善率と長期持続性</strong>が証明されています（専門外来・心療内科や専用プログラムあり）。</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-large">
+                  <h4>IBS特化型 認知行動療法（CBT）</h4>
+                  <ul>
+                    <li>「また張ったら・静かな場所で出たらどうしよう」という<strong>予期不安</strong>や、お腹のわずかな違和感に過剰反応してしまうクセ（内部感覚曝露など）を解きほぐします。</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="roadmap-actions">
+                <button type="button" class="btn btn-soft btn-xs" data-jump-ttool="breathe">🫧 まずは4-7-8深呼吸でリラックス練習</button>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>🏃 ⑥ 有酸素運動・ヨガ（ランダム化比較試験で有効性あり）</h3>
+              <ul>
+                <li><strong>中強度の有酸素運動（早歩き・サイクリング等）</strong>と<strong>ヨガ（ハタヨガ・リストラティブヨガ）</strong>は、複数の臨床試験でIBS重症度スコア（IBS-SSS）の有意な低下が証明されています。</li>
+                <li>「腸のぜん動促進」「ガスの排出」「副交感神経の回復」「睡眠の質向上」を同時に引き起こします。</li>
+              </ul>
+              <div class="roadmap-actions">
+                <button type="button" class="btn btn-soft btn-xs" data-jump-ttool="tibet">🧘 チベット体操</button>
+                <button type="button" class="btn btn-soft btn-xs" data-jump-ttool="workout">💪 自律神経筋トレ</button>
+                <button type="button" class="btn btn-soft btn-xs" data-jump-ttool="posture">🧍 姿勢リセット体操</button>
+              </div>
+            </div>
+
+            <p class="guide-disclaimer">※ サプリメントや新しいアプローチは一度に複数始めず、1つずつ少量から試してアプリの体調記録で相性を確認しましょう。</p>
+          </div>
+        </div>
+
         <!-- Tab 0: IBS Types, Self-Check & SIBO/LIBO/IMO -->
-        <div class="guide-panel" data-gpanel="ibstype">
+        <div class="guide-panel" data-gpanel="ibstype" hidden>
           <div class="ibs-record-trend-box" id="ibsRecordTrendBox">
             <!-- Auto-analyzed trend from 30-day log injected by JS -->
           </div>
@@ -1505,13 +1879,65 @@
                 </ul>
               </div>
               <div class="sibo-box sibo-imo">
-                <h4>🪑 肛門・骨盤底・神経への影響</h4>
+                <h4>🪑 お尻・肛門・骨盤底・陰部神経への影響</h4>
                 <ul>
-                  <li><strong>陰部神経の圧迫</strong>：硬い座面でお尻の底の血流が落ち、正座のしびれのように「ガスが来た」感覚と閉じる指令が一時的に鈍る。</li>
-                  <li><strong>弱り＋過緊張疲労</strong>：歩かず持久力が落ちる一方、力み続けることで筋肉が硬く疲労して反応できなくなる。</li>
-                  <li><strong>横隔膜との連動崩れ</strong>：浅い呼吸では骨盤底筋も連動して動きにくい。</li>
+                  <li><strong>お尻の筋肉（大殿筋・梨状筋）の虚血と硬直</strong>：体重で臀筋が押しつぶされて血流が落ち、奥の梨状筋・内閉鎖筋が硬くなると、すぐ近くを通る<strong>陰部神経（アルコック管）</strong>を締め付けます。また大殿筋が働かなくなる分、負担が骨盤底筋に集中します。</li>
+                  <li><strong>骨盤底筋の「過緊張 → 疲労性のゆるみ」</strong>：持久力型の筋肉が長時間座位と「漏らしたくない」力みで休めず、疲れ果てて反応速度と保持力が落ちます（筋力不足ではなく<strong>過緊張疲れ</strong>）。</li>
+                  <li><strong>肛門の二重ロックの崩れ</strong>：肛門は「<strong>内肛門括約筋</strong>（自律神経・内側の鍵）」と「<strong>外肛門括約筋＋恥骨直腸筋</strong>（陰部神経・外側の安全ロック）」の二重構造。着席圧迫は主に<strong>外側の安全ロック</strong>の反応を鈍らせます。</li>
                 </ul>
               </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>⚙️ 着席時に「意思が追いつく前に勝手に出てしまう」5ステップ（RAIRの仕組み）</h3>
+              <p class="ibs-sub-note">立っている時は平気なのに座ると「スルッ」と抜ける背景には、人間の正常な反射（<strong>直腸肛門抑制反射：RAIR</strong>）と長時間着席の故障が重なるプロセスがあります。</p>
+              <div class="roadmap-chain" aria-label="着席時におならが勝手に出る5ステップ">
+                <div class="roadmap-chain-step">
+                  <span class="roadmap-chain-num">①</span>
+                  <div>
+                    <strong>腸内圧の上昇（ガス供給 ＋ 座位の腹圧）</strong>
+                    <p>SIBO・未消化物・呑気症でガスが増え、さらに猫背・前かがみ・ベルトで腹圧が上がって直腸へ押し下げられる。</p>
+                  </div>
+                </div>
+                <div class="roadmap-chain-arrow" aria-hidden="true">↓</div>
+                <div class="roadmap-chain-step">
+                  <span class="roadmap-chain-num">②</span>
+                  <div>
+                    <strong>直腸肛門抑制反射（RAIR）が発動（内側の鍵が自動で開く）</strong>
+                    <p>直腸にガスが届くと「ガスか便か」を調べるため、無意識に<strong>内肛門括約筋（内側の鍵）が一瞬だけ自動で緩む</strong>。</p>
+                  </div>
+                </div>
+                <div class="roadmap-chain-arrow" aria-hidden="true">↓</div>
+                <div class="roadmap-chain-step is-highlight">
+                  <span class="roadmap-chain-num">③</span>
+                  <div>
+                    <strong>長時間着席による「3つのブレーキ故障」が重なる</strong>
+                    <p>本来なら反射で閉じるはずの<strong>外肛門括約筋（外側の安全ロック）</strong>が、①陰部神経圧迫による察知・指令の遅延、②骨盤底筋の過緊張疲労、③仙骨座りによる直腸の折り曲げ角度の緩みで間に合わない。</p>
+                  </div>
+                </div>
+                <div class="roadmap-chain-arrow" aria-hidden="true">↓</div>
+                <div class="roadmap-chain-step">
+                  <span class="roadmap-chain-num">④</span>
+                  <div>
+                    <strong>意識して止める前にガスだけが抜ける（＋隠れ便秘で悪化）</strong>
+                    <p>内側の鍵が開いた一瞬に腹圧に押し負け、勝手に抜けてしまう。奥に便が残る<strong>隠れ便秘</strong>があるとRAIRが頻発しさらに漏れやすくなる。</p>
+                  </div>
+                </div>
+              </div>
+              <div class="roadmap-actions" style="margin-top:10px;">
+                <button type="button" class="btn btn-soft btn-xs" data-jump-ttool="pelvic">🪑 骨盤底筋脱力・座位タイマー</button>
+                <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="roadmap">🗺️ 改善ロードマップ・消化力へ</button>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>🎯 メカニズムから逆算した「4つの実践アプローチ」</h3>
+              <ul>
+                <li><strong>① 圧迫と虚血を断つ（陰部神経を守る）</strong>：30〜45分ごとに2分立つ／授業中は座ったまま<strong>坐骨ゆらゆら＆かかと上げ</strong>／家の椅子に<strong>U字・前傾クッション＋足台</strong>を使い、足を組まず坐骨で座る。</li>
+                <li><strong>② 「ガンガン締める」より「過緊張をほどく脱力」</strong>：疲れ切った筋肉を力任せに鍛えると逆効果。<strong>吸ってゆるめる → 5秒軽く締める → 10秒完全に脱力</strong>で血流と反射速度を回復させる。</li>
+                <li><strong>③ 直腸の内圧とRAIRの頻発を減らす</strong>：隠れ便秘の解消、<strong>食後のトイレリセット＋5〜10分歩行</strong>（胃結腸反射を座る前に逃がす）、上流の消化力ケア＋MMC＋低FODMAPでガス総量を減らす。</li>
+                <li><strong>④ お尻・股関節の硬直をほどく</strong>：風呂上がりの股関節ストレッチ（腸腰筋）や軽い歩行で梨状筋・臀筋の血流を戻し、翌日も坐骨座りを保ちやすくする。</li>
+              </ul>
             </div>
 
             <div class="guide-card">
@@ -1882,13 +2308,13 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=20261222final"></script>
-  <script src="js/store.js?v=20261222final"></script>
-  <script src="js/timeline.js?v=20261222final"></script>
-  <script src="js/dashboard.js?v=20261222final"></script>
-  <script src="js/animations.js?v=20261222final"></script>
-  <script src="js/mountain.js?v=20261222final"></script>
-  <script src="js/modals.js?v=20261222final"></script>
-  <script src="js/app.js?v=20261222final"></script>
+  <script src="js/data.js?v=20261224phase"></script>
+  <script src="js/store.js?v=20261224phase"></script>
+  <script src="js/timeline.js?v=20261224phase"></script>
+  <script src="js/dashboard.js?v=20261224phase"></script>
+  <script src="js/animations.js?v=20261224phase"></script>
+  <script src="js/mountain.js?v=20261224phase"></script>
+  <script src="js/modals.js?v=20261224phase"></script>
+  <script src="js/app.js?v=20261224phase"></script>
 </body>
 </html>

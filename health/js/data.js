@@ -194,6 +194,77 @@ const FODMAP_FOODS = [
   { id: "cold_bev",  name: "冷たい飲み物・炭酸飲料",  category: "飲み物",    level: "high", note: "冷えによる腸のけいれん・炭酸ガスによる張りの原因に", keywords: "つめたい たんさん ジュース ビール お酒" }
 ];
 
+const IBS_PHASES = {
+  p1: {
+    id: "p1",
+    short: "Phase 1",
+    label: "Phase 1：消化力・自律神経",
+    symptoms: "早食い・奥歯の噛みしめ・緊張や寝不足・猫背・食後の強い眠気やだるさ・胃もたれ・食後の張り／何から始めるか迷っている段階",
+    actions: "食前の3呼吸（吐く息長め）・1口20〜30回よく噛む・食事中のがぶ飲み回避（水分は食間に温かい飲み物）・温かい汁物から食べる・猫背と噛みしめ解除・30〜45分ごとの立ち上がり・入浴と睡眠の確保",
+    mechanism: "副交感神経（消化モード）がONになり胃酸・唾液・膵液の分泌が回復 → 食べ物が胃〜小腸で細かく分解・吸収され、小腸に未消化物が残らなくなる → 悪玉菌の腐敗ガス・SIBO発酵・空気飲み込み（呑気症）の『発生源そのもの』が減っていく",
+    nextSign: "食前呼吸・よく噛む・着席リセットが1〜2週間定着し、食後の強い眠気や胃の重さが軽くなったら Phase 2 へ",
+    desc: "まずは上流の消化力（食前呼吸・よく噛む・がぶ飲み回避）と自律神経・着席圧迫の解除に集中。他は6割でOKです。",
+    recommended: ["sloweat", "relax", "self_wake", "sit_break", "neck_posture"],
+    daily: ["electrolyte", "misoshiru", "toilet", "warmtea", "glucose_order", "posture_walk", "private_time"],
+    avoid: {
+      mmc: "まずは『よく噛む・食前呼吸』が先。空腹我慢で緊張が上がるならPhase 2から本格始動でOK",
+      tibet: "まずは呼吸と上流の消化力を整える段階。余裕が出てからPhase 2で追加でOK",
+      workout: "自律神経や消化力が弱っている時期は、強い筋トレ負荷より呼吸・姿勢・睡眠の回復を優先"
+    },
+    reuteriStatus: "avoid",
+    reuteriNote: "消化力や出口が整う前に乳酸菌を足すと、かえってガスや張りが増えやすいためPhase 4までお休み推奨"
+  },
+  p2: {
+    id: "p2",
+    short: "Phase 2",
+    label: "Phase 2：出口開通・MMC",
+    symptoms: "便が出ない・コロコロ硬い（タイプ1〜2）・排便後の残便感・強くいきみがち／間食が多く食間（4〜5時間）が空かない・座るとガスが漏れやすい",
+    actions: "朝イチ水分（便秘型は電解質ウォーター／下痢型は白湯）・みそ汁＋オリーブオイル小さじ1・食後30分以内の前かがみ＋足台トイレ（5分以内）・食事間隔4〜5時間＆夜間12時間空腹（MMC）・食後5〜10分歩行・骨盤底筋『5秒締め→10秒完全脱力』",
+    mechanism: "朝の水分と胃結腸反射で直腸がスムーズに開き『隠れ便秘（残便）』が解消 → 出口の詰まりが取れることで腸全体の流れが復活し、空腹時の小腸お掃除波（MMC）が食べカスと余分な菌を大腸へ洗い流す → 直腸のRAIR（内側ロック緩み）の頻発とメタンガスの滞留が止まり、張りとガス漏れが減る",
+    nextSign: "便通（タイプ3〜5）と食間4〜5時間が定着しても、食後すぐの張り・ガスが残るなら Phase 3 へ（張りが軽ければ Phase 4 へ）",
+    desc: "大腸の出口（朝のトイレ・水分・油）と小腸のお掃除波（MMC：食間4〜5時間）を起動し、流れを作る段階です。",
+    recommended: ["electrolyte", "misoshiru", "toilet", "mmc", "posture_walk"],
+    daily: ["self_wake", "sloweat", "warmtea", "glucose_order", "sit_break", "neck_posture", "private_time", "relax", "tibet"],
+    avoid: {
+      workout: "出口とMMCのリズム作りが最優先。負荷の高い筋トレはお休みし、軽い歩行やチベット体操を優先"
+    },
+    reuteriStatus: "avoid",
+    reuteriNote: "出口の詰まりやMMCが安定する前に菌を足すと小腸で発酵しやすいため、Phase 4までお休み推奨"
+  },
+  p3: {
+    id: "p3",
+    short: "Phase 3",
+    label: "Phase 3：SIBO・ガス鎮静",
+    symptoms: "食後すぐ〜2時間以内にお腹がパンパンに張る・ゴロゴロ鳴る・おならや学校でのガス漏れ不安が強い・ヨーグルトや食物繊維や玉ねぎで逆に悪化する",
+    actions: "2〜4週間限定で高FODMAP（玉ねぎ・にんにく・きのこ・小麦・豆類・乳糖・人工甘味料）を控え、白米・卵・魚肉・低FODMAP野菜中心に。食間はペパーミントティーや無糖の薄め生姜湯＋MMC徹底。改善が乏しければ消化器内科でSIBO呼気試験・消泡剤・漢方（大建中湯等）を相談",
+    mechanism: "小腸に増えた細菌・古細菌（SIBO/IMO）の『エサ』を一時的に断つことで、小腸内での急激な水素・メタン・硫化水素ガスの産生と浸透圧による水分引き込みが急減 → パンパンに引き伸ばされていた腸壁の炎症と『内臓知覚過敏（痛みの音量）』が静まり、食後の張り・下痢・ガス漏れ不安が鎮静化する",
+    nextSign: "2〜4週間で張りやガスが明らかに軽くなったら Phase 4（再導入）へ（※変化が乏しい時は受診用メモで消化器内科へ相談）",
+    desc: "2〜4週間限定で高FODMAPを控えつつMMCと消化力を徹底し、小腸の過剰発酵と過敏さを鎮める段階です。",
+    recommended: ["mmc", "sloweat", "warmtea", "posture_walk", "sit_break"],
+    daily: ["self_wake", "electrolyte", "misoshiru", "toilet", "glucose_order", "neck_posture", "private_time", "relax", "tibet"],
+    avoid: {
+      workout: "制限期はエネルギー不足や交感神経の緊張を避けるため、強い筋トレはお休みし軽い歩行・ストレッチに留める"
+    },
+    reuteriStatus: "avoid",
+    reuteriNote: "ガス鎮静期は発酵を一時的に抑える段階のため、プロバイオティクスはお休み推奨（Phase 4で少量から）"
+  },
+  p4: {
+    id: "p4",
+    short: "Phase 4",
+    label: "Phase 4：再導入・菌活・維持",
+    symptoms: "強い張り・腹痛・便通の乱れが落ち着き（体調70%以上の日が増えた）、食事制限を緩めて食べられる食材や体力・ストレス耐性を広げたい段階",
+    actions: "控えていたFODMAP食材を1品ずつ少量からテストして『◎OK／△少量／✕NG』を特定。水溶性食物繊維（PHGG・サイリウム）や菌株指定プロバイオティクス・ロイテリ36hを極少量から相性確認。有酸素運動・チベット体操・自律神経筋トレを週数回プラス",
+    mechanism: "出口と小腸が落ち着いた状態で多様な食材と水溶性食物繊維を戻すことで、腸内細菌の多様性が回復し短鎖脂肪酸（酪酸など）が増えて腸粘膜のバリア機能が強化される → 運動でぜん動・血流・副交感神経が底上げされ、多少のストレスや外食でもぶり返しにくい『強い腸（寛解維持）』が定着する",
+    nextSign: "体調が揺れた数日だけ Phase 1（消化力・呼吸）や Phase 2（MMC・トイレ）に戻してリセットすればOKです",
+    desc: "張りが落ち着いたら1品ずつ再導入して食べられる食材を広げ、筋トレ・菌活（少量から）で強い腸を育てます。",
+    recommended: ["sloweat", "mmc", "workout", "tibet"],
+    daily: ["self_wake", "electrolyte", "misoshiru", "toilet", "warmtea", "glucose_order", "posture_walk", "sit_break", "neck_posture", "private_time", "relax"],
+    avoid: {},
+    reuteriStatus: "recommended",
+    reuteriNote: "張りが落ち着いていれば、常温・小さじ1〜2を食後に試して相性を確認できるタイミングです"
+  }
+};
+
 const IBS_TYPES = {
   ibs_c: {
     label: "便秘型（IBS-C）",
@@ -403,9 +474,9 @@ const HABITS = [
   {
     id: "sloweat",
     icon: "🍚",
-    title: "よく噛んでゆっくり・すすらず腹八分目",
-    sub: "お米中心・高FODMAP食材を控えめ・汁物をすすらない",
-    benefit: "早食いや汁物のすすり飲みによる空気の飲み込み（呑気症）と、消化不良による発酵ガスの発生を抑えます"
+    title: "消化力ケア（食前呼吸・よく噛む・食事中がぶ飲みしない）",
+    sub: "食前に3回吐く・1口20〜30回よく噛む・食事中の水分は控えめに（胃酸を薄めない）・すすらず腹八分目",
+    benefit: "副交感神経（消化モード）をONにして胃酸・消化酵素の働きを高め、小腸に未消化物を残さないことで、悪玉菌の腐敗ガス・SIBO発酵・呑気症をまとめて防ぎます"
   },
   {
     id: "posture_walk",

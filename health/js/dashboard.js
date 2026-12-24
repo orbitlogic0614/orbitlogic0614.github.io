@@ -21,18 +21,21 @@ function renderBarometerAndScore() {
     els.barometerStatus.textContent = "体調・お腹を記録すると表示されます（最大120%）";
   }
 
-  // Score UI (max 120 pts)
+  // Score UI (max 140 pts: base 100 + bonus 20 + MMC 20)
   els.scoreValue.innerHTML = `${score.total}<small>点</small>`;
-  els.scoreFill.style.width = `${Math.min(100, Math.round((score.total / 120) * 100))}%`;
+  els.scoreFill.style.width = `${Math.min(100, Math.round((score.total / 140) * 100))}%`;
   els.scoreBreakdown.textContent = score.mode === "simple"
-    ? `習慣 ${score.habitPts}/70・リズム ${score.rhythmPts}/30・ボーナス +${score.bonusPts}/20`
-    : `習慣 ${score.habitPts}/50・予定 ${score.schedulePts}/30・リズム ${score.rhythmPts}/20・ボーナス +${score.bonusPts}/20`;
+    ? `習慣 ${score.habitPts}/70・リズム ${score.rhythmPts}/30・ボーナス +${score.bonusPts}/20・MMC +${score.mmcPts}/20`
+    : `習慣 ${score.habitPts}/50・予定 ${score.schedulePts}/30・リズム ${score.rhythmPts}/20・ボーナス +${score.bonusPts}/20・MMC +${score.mmcPts}/20`;
 
   let rank = "マイペース";
   let msg = "🫧 まずは朝イチの水や深呼吸から。できることから1つずつで大丈夫です。";
   if (baro && baro.pct < 35) {
     rank = "休息優先";
     msg = "🌿 体調が少し重めのようです。今日は点数にこだわらず、お腹を温めて休むことを最優先にしましょう。";
+  } else if (score.total >= 120) {
+    rank = "SS 完璧マスター✨";
+    msg = "🏆 120点超え！MMCのお掃除リズムまで完璧に整っています！";
   } else if (score.total >= 105) {
     rank = "S 超絶好調✨";
     msg = "🌟 100点超えの絶好調ペース！朝のルーティンや着席対策までバッチリです！";
@@ -68,10 +71,15 @@ function renderTrendChart() {
     const key = formatDateKey(d);
     const saved = store.days[key];
     const baro = calcBarometer(saved);
-    const score = calcDayScore(saved);
+    const score = calcDayScore(saved, getAppMode(), key);
+    const hasSimpleMeals = saved?.simpleMeals && (
+      Boolean(saved.simpleMeals.breakfast || saved.simpleMeals.lunch || saved.simpleMeals.dinner) ||
+      (Array.isArray(saved.simpleMeals.snacks) && saved.simpleMeals.snacks.some(Boolean))
+    );
     const hasAnyAction = saved && (
       (getAppMode() === "schedule" && saved.events && saved.events.length > 0) ||
       Object.values(saved.habits || {}).some(Boolean) ||
+      hasSimpleMeals ||
       (saved.checkin && (saved.checkin.water > 0 || Boolean(saved.checkin.sleepQuality)))
     );
 
@@ -88,7 +96,7 @@ function renderTrendChart() {
 
     const scoreBar = document.createElement("div");
     scoreBar.className = `trend-bar bar-score${hasAnyAction && score.total > 0 ? "" : " is-empty"}`;
-    scoreBar.style.height = hasAnyAction && score.total > 0 ? `${Math.max(8, Math.round((Math.min(120, score.total) / 120) * 52))}px` : "3px";
+    scoreBar.style.height = hasAnyAction && score.total > 0 ? `${Math.max(8, Math.round((Math.min(140, score.total) / 140) * 52))}px` : "3px";
 
     barsWrap.appendChild(bodyBar);
     barsWrap.appendChild(scoreBar);
@@ -110,60 +118,232 @@ function renderTrendChart() {
   }
 }
 
+function inferRecommendedPhase() {
+  const end = parseDateKey(currentDateKey);
+  let logged = 0;
+  let constipDays = 0;
+  let bloatDays = 0;
+  let strongBloatDays = 0;
+  let stressOrSleepDays = 0;
+  let upperSignDays = 0;
+  let goodDays = 0;
+
+  for (let offset = -6; offset <= 0; offset++) {
+    const d = new Date(end);
+    d.setDate(d.getDate() + offset);
+    const saved = store.days[formatDateKey(d)];
+    if (!saved || !saved.checkin) continue;
+    const c = saved.checkin;
+    const nb = normalizeBowel(c.bowel);
+    const tags = Array.isArray(saved.tags) ? saved.tags : [];
+    const hasLog = Boolean(nb || c.bloating || c.pain || c.stress || c.mood || c.sleepy || c.posture);
+    if (!hasLog) continue;
+    logged += 1;
+
+    if (nb === "none" || nb === "b1" || nb === "b2") constipDays += 1;
+    if (c.bloating === "mild" || c.bloating === "strong") bloatDays += 1;
+    if (c.bloating === "strong" || tags.includes("after_meal_bloat") || tags.includes("school_gas")) strongBloatDays += 1;
+    if (c.stress === "high" || (c.sleepQuality && Number(c.sleepQuality) <= 2)) stressOrSleepDays += 1;
+    if (c.sleepy === "strong" || c.posture === "strong" || tags.includes("clench") || tags.includes("brain_fog")) upperSignDays += 1;
+
+    const baro = calcBarometer(saved);
+    const isGoodBowel = !nb || nb === "b3" || nb === "b4" || nb === "b5";
+    const isCalmBloat = !c.bloating || c.bloating === "none";
+    if (baro && baro.pct >= 70 && isGoodBowel && isCalmBloat) goodDays += 1;
+  }
+
+  if (logged < 2) {
+    return { phase: "p1", reason: "記録がまだ少ないため、まずは上流の消化力・自律神経（Phase 1）から始めるのがおすすめです。" };
+  }
+  if (goodDays >= 3 && constipDays === 0 && strongBloatDays === 0) {
+    return { phase: "p4", reason: `直近7日で安定した日が${goodDays}日あります。再導入や体力づくり（Phase 4）へ進める状態です。` };
+  }
+  if (stressOrSleepDays >= 3 || upperSignDays >= 3) {
+    return { phase: "p1", reason: "緊張・寝不足・食後の眠気や噛みしめ/猫背が目立つため、まずは自律神経×上流の消化力（Phase 1）がおすすめです。" };
+  }
+  if (constipDays >= 2) {
+    return { phase: "p2", reason: `直近7日で便秘傾向が${constipDays}日あるため、まず出口の開通とMMC起動（Phase 2）を優先するのがおすすめです。` };
+  }
+  if (bloatDays >= 2 || strongBloatDays >= 2) {
+    return { phase: "p3", reason: `直近7日で張り・ガスが${Math.max(bloatDays, strongBloatDays)}日出ているため、2〜4週間限定のガス鎮静（Phase 3）が合っています。` };
+  }
+  return { phase: "p1", reason: "まずは土台となる消化力・自律神経（Phase 1）を整えながら記録を続けましょう。" };
+}
+
+function renderPhaseSymptomGuide(currentPhaseKey) {
+  if (els.habitPhaseSuggest) {
+    const rec = inferRecommendedPhase();
+    const recMeta = IBS_PHASES[rec.phase];
+    els.habitPhaseSuggest.hidden = false;
+    if (rec.phase === currentPhaseKey) {
+      els.habitPhaseSuggest.innerHTML = `<span>🩺 <strong>直近7日の症状と一致しています（${escapeHtml(recMeta.short)}）</strong>：${escapeHtml(rec.reason)}</span>`;
+    } else {
+      els.habitPhaseSuggest.innerHTML = `<span>🩺 <strong>最近の症状からの目安：${escapeHtml(recMeta.label)}</strong><br>${escapeHtml(rec.reason)}</span>`;
+      const swBtn = document.createElement("button");
+      swBtn.type = "button";
+      swBtn.className = "btn btn-primary btn-xs";
+      swBtn.textContent = `${recMeta.short} へ切替`;
+      swBtn.addEventListener("click", () => {
+        store.ibsPhase = rec.phase;
+        saveStore();
+        renderHabits();
+        renderBalanceAndAdvice();
+        if (typeof updateMountainClimber === "function") updateMountainClimber();
+        showToast(`🧭 ${recMeta.label} に切り替えました`);
+      });
+      els.habitPhaseSuggest.appendChild(swBtn);
+    }
+  }
+
+  if (els.habitPhaseGuideList) {
+    els.habitPhaseGuideList.innerHTML = "";
+    Object.values(IBS_PHASES).forEach((p) => {
+      const isCur = p.id === currentPhaseKey;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `phase-symptom-card${isCur ? " is-current" : ""}`;
+      card.innerHTML = `
+        <span class="phase-symptom-head"><span>${escapeHtml(p.label)}</span><span>${isCur ? "✓ 選択中" : "このフェーズにする"}</span></span>
+        <span class="phase-symptom-body"><strong>🩺 症状：</strong>${escapeHtml(p.symptoms)}</span>
+        <span class="phase-symptom-action"><strong>🛠️ 対策：</strong>${escapeHtml(p.actions)}</span>
+        <span class="phase-symptom-mech"><strong>✨ どう改善するか：</strong>${escapeHtml(p.mechanism)}</span>
+        <span class="phase-symptom-next"><strong>➡ 次へ進むサイン：</strong>${escapeHtml(p.nextSign)}</span>
+      `;
+      card.addEventListener("click", () => {
+        if (store.ibsPhase === p.id) return;
+        store.ibsPhase = p.id;
+        saveStore();
+        renderHabits();
+        renderBalanceAndAdvice();
+        if (typeof updateMountainClimber === "function") updateMountainClimber();
+        showToast(`🧭 ${p.label} に切り替えました`);
+      });
+      els.habitPhaseGuideList.appendChild(card);
+    });
+  }
+}
+
 function renderHabits() {
   const day = getDayData();
   const ibsType = getIbsType();
   const ibsMeta = IBS_TYPES[ibsType];
+  const phaseKey = getIbsPhase();
+  const phaseMeta = IBS_PHASES[phaseKey];
+
   if (els.ibsTypeSelect) els.ibsTypeSelect.value = ibsType;
   if (els.ibsTypeHint) els.ibsTypeHint.textContent = ibsMeta.hint;
   if (els.habitIbsPill) els.habitIbsPill.textContent = `🩺 ${ibsMeta.label}`;
+
+  if (els.habitPhaseBar) {
+    els.habitPhaseBar.querySelectorAll("[data-phase]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.phase === phaseKey);
+    });
+  }
+  if (els.habitPhaseHint) {
+    els.habitPhaseHint.textContent = phaseMeta.desc;
+  }
+  renderPhaseSymptomGuide(phaseKey);
 
   const list = els.habitList;
   list.innerHTML = "";
 
   let checkedCount = 0;
+  let recCheckedCount = 0;
+  const groups = {
+    rec: [],
+    daily: [],
+    avoid: []
+  };
+
   HABITS.forEach((h) => {
     const checked = Boolean(day.habits[h.id]);
     if (checked) checkedCount += 1;
-    const isFocus = ibsMeta.focusHabits.includes(h.id);
 
-    const label = document.createElement("label");
-    label.className = `habit-item${checked ? " is-checked" : ""}`;
-
-    const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.checked = checked;
-    cb.addEventListener("change", () => {
-      day.habits[h.id] = cb.checked;
-      saveStore();
-      renderHabits();
-      renderBarometerAndScore();
-      renderCalendar();
-      renderBalanceAndAdvice();
-      renderNowBanner();
-    });
-
-    let subText = h.sub;
-    if (ibsType === "ibs_d" && h.id === "electrolyte") {
-      subText = "下痢型・ゆるい日はにがり抜き（常温水・人肌の白湯のみ／冷たすぎ注意）でOK";
-    } else if (ibsType === "ibs_d" && h.id === "misoshiru") {
-      subText = "昆布だし・低FODMAP具材（油でゆるくなる場合はオイル抜き／数滴から）";
-    } else if (ibsType === "gas" && h.id === "sloweat") {
-      subText = "よく噛み汁物をすすらない（空気の飲み込み・呑気症を防止）";
+    if (phaseMeta.avoid && phaseMeta.avoid[h.id]) {
+      groups.avoid.push(h);
+    } else if (phaseMeta.recommended.includes(h.id)) {
+      if (checked) recCheckedCount += 1;
+      groups.rec.push(h);
+    } else {
+      groups.daily.push(h);
     }
-    const focusBadge = isFocus ? `<span class="habit-focus-pill">おすすめ</span>` : "";
-
-    const textWrap = document.createElement("span");
-    textWrap.className = "habit-text";
-    textWrap.innerHTML = `<span class="habit-title">${h.icon} ${h.title}${focusBadge}</span><span class="habit-sub">${subText}</span>${h.benefit ? `<span class="habit-benefit">✨ 効能：${h.benefit}</span>` : ""}`;
-
-    label.appendChild(cb);
-    label.appendChild(textWrap);
-    list.appendChild(label);
   });
 
-  els.habitProgressBadge.textContent = `${checkedCount} / ${HABITS.length}`;
+  const renderGroup = (items, tier, headingText) => {
+    if (items.length === 0) return;
+    const doneInGroup = items.filter((h) => Boolean(day.habits[h.id])).length;
+    const header = document.createElement("div");
+    header.className = `habit-group-header is-${tier}`;
+    header.innerHTML = `<span>${headingText}</span><span>${doneInGroup} / ${items.length}</span>`;
+    list.appendChild(header);
+
+    items.forEach((h) => {
+      const checked = Boolean(day.habits[h.id]);
+      const isFocus = ibsMeta.focusHabits.includes(h.id);
+      const avoidReason = tier === "avoid" ? phaseMeta.avoid[h.id] : "";
+
+      const label = document.createElement("label");
+      label.className = `habit-item is-tier-${tier}${checked ? " is-checked" : ""}`;
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = checked;
+      cb.addEventListener("change", () => {
+        day.habits[h.id] = cb.checked;
+        saveStore();
+        renderHabits();
+        renderBarometerAndScore();
+        renderCalendar();
+        renderBalanceAndAdvice();
+        renderNowBanner();
+      });
+
+      let subText = h.sub;
+      if (ibsType === "ibs_d" && h.id === "electrolyte") {
+        subText = "下痢型・ゆるい日はにがり抜き（常温水・人肌の白湯のみ／冷たすぎ注意）でOK";
+      } else if (ibsType === "ibs_d" && h.id === "misoshiru") {
+        subText = "昆布だし・低FODMAP具材（油でゆるくなる場合はオイル抜き／数滴から）";
+      } else if (ibsType === "gas" && h.id === "sloweat") {
+        subText = "食前3呼吸・1口20〜30回よく噛む・食事中のがぶ飲み＆すすり飲みを避ける（胃酸を守り呑気症・未消化ガスを防止）";
+      }
+
+      const tierBadge =
+        tier === "rec"
+          ? `<span class="habit-tier-pill is-rec">⭐ 推奨</span>`
+          : tier === "daily"
+          ? `<span class="habit-tier-pill is-daily">🌿 日常</span>`
+          : `<span class="habit-tier-pill is-avoid">⏸️ 非推奨</span>`;
+      const focusBadge = tier !== "avoid" && isFocus ? `<span class="habit-focus-pill">タイプ重視</span>` : "";
+      const avoidHtml = avoidReason ? `<span class="habit-avoid-reason">⏸️ 今はお休みOK：${escapeHtml(avoidReason)}</span>` : "";
+
+      const textWrap = document.createElement("span");
+      textWrap.className = "habit-text";
+      textWrap.innerHTML = `<span class="habit-title">${h.icon} ${h.title}${tierBadge}${focusBadge}</span>${avoidHtml}<span class="habit-sub">${subText}</span>${h.benefit ? `<span class="habit-benefit">✨ 効能：${h.benefit}</span>` : ""}`;
+
+      label.appendChild(cb);
+      label.appendChild(textWrap);
+      list.appendChild(label);
+    });
+  };
+
+  renderGroup(groups.rec, "rec", `⭐ ${phaseMeta.short} の最優先（まずここだけでOK）`);
+  renderGroup(groups.daily, "daily", "🌿 フェーズ共通の日常習慣（できる範囲で）");
+  renderGroup(groups.avoid, "avoid", `⏸️ ${phaseMeta.short} は非推奨（無理にやらなくてOK）`);
+
+  els.habitProgressBadge.textContent = `推奨 ${recCheckedCount}/${groups.rec.length} ・ 全体 ${checkedCount}/${HABITS.length}`;
   els.habitReuteri.checked = Boolean(day.reuteri);
+
+  if (els.habitReuteriWrap && els.habitReuteriBadge && els.habitReuteriSub) {
+    const isAvoidReuteri = phaseMeta.reuteriStatus === "avoid";
+    els.habitReuteriWrap.classList.toggle("is-tier-avoid", isAvoidReuteri);
+    els.habitReuteriWrap.classList.toggle("is-tier-rec", !isAvoidReuteri);
+    els.habitReuteriBadge.className = `habit-tier-pill ${isAvoidReuteri ? "is-avoid" : "is-rec"}`;
+    els.habitReuteriBadge.textContent = isAvoidReuteri ? "⏸️ 非推奨" : "⭐ Phase 4 推奨";
+    els.habitReuteriSub.textContent = isAvoidReuteri
+      ? `⏸️ ${phaseMeta.reuteriNote}`
+      : `✨ ${phaseMeta.reuteriNote}`;
+  }
+
   renderMorningRelay(day);
 }
 
@@ -260,7 +440,7 @@ function renderCalendar() {
     if (cellKey === currentDateKey) btn.classList.add("is-selected");
 
     const parts = [`${cellDate.getMonth() + 1}月${cellDate.getDate()}日`];
-    const cellScore = savedDay ? calcDayScore(savedDay) : null;
+    const cellScore = savedDay ? calcDayScore(savedDay, mode, cellKey) : null;
     const cellBaro = savedDay ? calcBarometer(savedDay) : null;
     if (mode === "schedule" && eventCount > 0) parts.push(`予定${eventCount}件`);
     if (mode === "simple" && habitCount > 0) parts.push(`習慣${habitCount}/${HABITS.length}`);
@@ -312,7 +492,15 @@ function hasRecordedActivity(saved) {
   const score = calcDayScore(saved);
   const hasWater = Boolean(saved.checkin && saved.checkin.water > 0);
   const hasDoneEvent = getAppMode() === "schedule" && Boolean(saved.events && saved.events.some((e) => e.done));
-  return Boolean(baro || score.checkedCount > 0 || hasWater || hasDoneEvent);
+  const hasSimpleMeals = Boolean(
+    saved.simpleMeals && (
+      saved.simpleMeals.breakfast ||
+      saved.simpleMeals.lunch ||
+      saved.simpleMeals.dinner ||
+      (Array.isArray(saved.simpleMeals.snacks) && saved.simpleMeals.snacks.some(Boolean))
+    )
+  );
+  return Boolean(baro || score.checkedCount > 0 || hasWater || hasDoneEvent || hasSimpleMeals);
 }
 
 function renderMonthStats() {
@@ -340,7 +528,7 @@ function renderMonthStats() {
     const b = calcBarometer(saved);
     if (b) baros.push(b.pct);
     if (hasRecordedActivity(saved)) {
-      scores.push(calcDayScore(saved).total);
+      scores.push(calcDayScore(saved, getAppMode(), key).total);
     }
   }
 
@@ -602,6 +790,7 @@ function renderTriggerInsight() {
 }
 
 function renderBalanceAndAdvice() {
+  renderPhaseSymptomGuide(getIbsPhase());
   const day = getDayData();
   const mode = getAppMode();
   const tips = [];
@@ -753,9 +942,9 @@ function renderBalanceAndAdvice() {
   }
 
   if (day.checkin.bloating === "strong") {
-    tips.unshift("<strong>お腹の張り</strong>が強めのようです。玉ねぎ・きのこ・ごぼう・冷たい飲み物を控え、温かい白湯やほうじ茶＋深呼吸で腸を緩めましょう。");
+    tips.unshift("<strong>お腹の張り</strong>が強めのようです。食前の3呼吸とよく噛むケア（上流の消化力）を意識し、玉ねぎ・きのこ・ごぼう・冷たい飲み物や食事中のがぶ飲みを控え、温かい白湯やほうじ茶＋深呼吸で腸を緩めましょう。");
   } else if (day.checkin.bloating === "mild") {
-    tips.push("お腹が少し張っているようです。早食いや汁物のすすり飲みを避け、食後に軽く歩くとガスが抜けやすくなります。");
+    tips.push("お腹が少し張っているようです。食前の深呼吸・よく噛む・食事中のがぶ飲み＆すすり飲み回避で消化力を助け、食後に軽く歩くとガスが抜けやすくなります。");
   }
 
   const normBowel = normalizeBowel(day.checkin.bowel);
@@ -777,7 +966,8 @@ function renderBalanceAndAdvice() {
   }
 
   // IBS type personalized baseline tip
-  const ibsMeta = IBS_TYPES[getIbsType()];
+  const ibsType = getIbsType();
+  const ibsMeta = IBS_TYPES[ibsType];
   if (ibsMeta && tips.length < 4) {
     tips.push(ibsMeta.advice);
   }
@@ -846,7 +1036,7 @@ function buildReportText(daysCount) {
     if (!saved) continue;
 
     const baro = calcBarometer(saved);
-    const score = calcDayScore(saved);
+    const score = calcDayScore(saved, getAppMode(), key);
     const c = saved.checkin || {};
     const hasInfo = baro || score.total > 0 || (c.memo && c.memo.trim()) || saved.reuteri || (Array.isArray(saved.tags) && saved.tags.length > 0);
     if (!hasInfo) continue;
@@ -914,11 +1104,14 @@ function buildReportText(daysCount) {
     }
   }
 
-  const ibsMeta = IBS_TYPES[getIbsType()];
+  const ibsType = getIbsType();
+  const ibsMeta = IBS_TYPES[ibsType];
+  const phaseMeta = IBS_PHASES[getIbsPhase()];
   const lines = [
     `【体調管理アプリ IBS体調・腸ケア振り返り／受診用メモ（直近${daysCount}日間）】`,
     `対象期間: ${startKey} 〜 ${currentDateKey}（記録日数: ${recordedDays}日）`,
     `ケアの方向性（IBSタイプ）: ${ibsMeta.label}`,
+    `現在の取り組みフェーズ: ${phaseMeta.label}`,
     ""
   ];
 
@@ -960,6 +1153,26 @@ function buildReportText(daysCount) {
     if (limitFoods.length > 0) {
       lines.push(`・少量OKの食材: ${limitFoods.slice(0, 10).join("、")}`);
     }
+
+    // Consultation checklist based on IBS type & logged patterns
+    const consultItems = [];
+    if (bloatDays >= 2 || ibsType === "gas") {
+      consultItems.push("SIBO/IMO（小腸内細菌・メタン産生菌）や糖質不耐症の可能性・呼気試験の適応、消泡剤（ジメチコン）や漢方（大建中湯等）の相談");
+    }
+    if (bowelConstip >= 2 || ibsType === "ibs_c" || ibsType === "ibs_m") {
+      consultItems.push("骨盤底筋協調運動障害（出口の詰まり）の有無、粘膜上皮機能変容薬や消化管運動機能調節薬・漢方（桂枝加芍薬湯等）の相談");
+    }
+    if (bowelLoose >= 2 || ibsType === "ibs_d" || ibsType === "ibs_m") {
+      consultItems.push("胆汁酸下痢症（BAD）や顕微鏡的大腸炎などIBSミミックの除外、高分子重合体・セロトニン受容体拮抗薬等の相談");
+    }
+    if (highStressDays >= 2) {
+      consultItems.push("脳腸相関へのアプローチ（腸指向性催眠療法・IBS特化CBTや低用量神経調節薬の適応など）");
+    }
+    if (consultItems.length === 0) {
+      consultItems.push("現在のIBSタイプに合う薬物療法・漢方や、必要に応じた鑑別検査（SIBO・糖質不耐症等）の相談");
+    }
+    lines.push("", "【医師に相談・確認したいポイント（メモ）】");
+    consultItems.forEach((item) => lines.push(`□ ${item}`));
 
     lines.push("", "【日別の記録】", ...dailyLines);
   } else {

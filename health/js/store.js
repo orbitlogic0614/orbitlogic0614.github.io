@@ -10,6 +10,13 @@ function getIbsType() {
   return store.ibsType;
 }
 
+function getIbsPhase() {
+  if (!store.ibsPhase || !IBS_PHASES[store.ibsPhase]) {
+    store.ibsPhase = "p1";
+  }
+  return store.ibsPhase;
+}
+
 function syncHabitsFromEvent(day, ev) {
   if (!ev || !ev.done) return [];
   const text = `${ev.title || ""} ${ev.note || ""}`;
@@ -67,6 +74,9 @@ function normalizeStoreObject(parsed) {
   if (!parsed.ibsType || !IBS_TYPES[parsed.ibsType]) {
     parsed.ibsType = "ibs_c";
   }
+  if (!parsed.ibsPhase || !IBS_PHASES[parsed.ibsPhase]) {
+    parsed.ibsPhase = "p1";
+  }
   if (!Array.isArray(parsed.customTemplates)) {
     parsed.customTemplates = [];
   }
@@ -107,6 +117,7 @@ function loadStore() {
   const today = formatDateKey(new Date());
   const seeded = {
     ibsType: "ibs_c",
+    ibsPhase: "p1",
     customTemplates: [],
     foodRatings: {},
     customFoods: [],
@@ -155,6 +166,13 @@ function getDayData(dateKey = currentDateKey) {
   if (day.checkin.posture === undefined) day.checkin.posture = "";
   if (day.checkin.sleepy === undefined) day.checkin.sleepy = "";
   if (day.checkin.sitting === undefined) day.checkin.sitting = "";
+  if (day.lastMealEnd === undefined) day.lastMealEnd = "";
+  if (!day.simpleMeals || typeof day.simpleMeals !== "object") {
+    day.simpleMeals = { breakfast: "", lunch: "", dinner: "", snacks: [] };
+  }
+  if (!Array.isArray(day.simpleMeals.snacks)) {
+    day.simpleMeals.snacks = [];
+  }
   if (!day.habits) day.habits = {};
   if (day.reuteri === undefined) day.reuteri = false;
   if (!Array.isArray(day.tags)) day.tags = [];
@@ -257,9 +275,24 @@ const els = {
 
   habitProgressBadge: document.getElementById("habitProgressBadge"),
   habitIbsPill: document.getElementById("habitIbsPill"),
+  habitPhaseBar: document.getElementById("habitPhaseBar"),
+  habitPhaseHint: document.getElementById("habitPhaseHint"),
+  habitPhaseSuggest: document.getElementById("habitPhaseSuggest"),
+  habitPhaseGuideList: document.getElementById("habitPhaseGuideList"),
   morningRelayBox: document.getElementById("morningRelayBox"),
   habitList: document.getElementById("habitList"),
   habitReuteri: document.getElementById("habitReuteri"),
+  habitReuteriWrap: document.getElementById("habitReuteriWrap"),
+  habitReuteriBadge: document.getElementById("habitReuteriBadge"),
+  habitReuteriSub: document.getElementById("habitReuteriSub"),
+  simpleMmcBox: document.getElementById("simpleMmcBox"),
+  simpleMmcStatus: document.getElementById("simpleMmcStatus"),
+  simpleBreakfastInput: document.getElementById("simpleBreakfastInput"),
+  simpleLunchInput: document.getElementById("simpleLunchInput"),
+  simpleDinnerInput: document.getElementById("simpleDinnerInput"),
+  simpleSnackList: document.getElementById("simpleSnackList"),
+  simpleAddSnackBtn: document.getElementById("simpleAddSnackBtn"),
+  simpleMmcGaps: document.getElementById("simpleMmcGaps"),
   ibsTypeSelect: document.getElementById("ibsTypeSelect"),
   ibsTypeHint: document.getElementById("ibsTypeHint"),
   openIbsGuideBtn: document.getElementById("openIbsGuideBtn"),
@@ -576,23 +609,109 @@ function calcBonusScore(day) {
   return Math.min(20, bonus);
 }
 
-function calcDayScore(day, mode = getAppMode()) {
+function getSortedMealTimesForScore(day, mode) {
+  if (!day) return [];
+  if (mode === "simple") {
+    const sm = day.simpleMeals || {};
+    const mins = [];
+    if (sm.breakfast) mins.push(timeToMins(sm.breakfast));
+    if (sm.lunch) mins.push(timeToMins(sm.lunch));
+    if (sm.dinner) mins.push(timeToMins(sm.dinner));
+    if (Array.isArray(sm.snacks)) {
+      sm.snacks.forEach((t) => {
+        if (t) mins.push(timeToMins(t));
+      });
+    }
+    return mins.sort((a, b) => a - b);
+  }
+  return (day.events || [])
+    .filter((ev) => ev.category === "meal" && ev.end)
+    .map((ev) => timeToMins(ev.end))
+    .sort((a, b) => a - b);
+}
+
+function calcMmcScore(day, dateKey = currentDateKey, mode = getAppMode()) {
+  if (!day) return { mmcPts: 0, mmcCount: 0, isFull: false };
+  const times = getSortedMealTimesForScore(day, mode);
+  if (times.length === 0) return { mmcPts: 0, mmcCount: 0, isFull: false };
+
+  let count = 0;
+  let hasShortGap = false;
+
+  // 1) Consecutive meal/snack intervals >= 4 hours (240 min)
+  for (let i = 0; i < times.length - 1; i++) {
+    const gap = times[i + 1] - times[i];
+    if (gap >= 240) {
+      count += 1;
+    } else {
+      hasShortGap = true;
+    }
+  }
+
+  // 2) Elapsed >= 4 hours after the last meal/snack (up to now if today, or 24:00 if past day)
+  const now = new Date();
+  const todayKey = formatDateKey(now);
+  const lastTime = times[times.length - 1];
+  let postLastAchieved = false;
+  if (dateKey === todayKey) {
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    if (nowMins - lastTime >= 240) {
+      count += 1;
+      postLastAchieved = true;
+    }
+  } else if (dateKey && dateKey < todayKey) {
+    if (1440 - lastTime >= 240) {
+      count += 1;
+      postLastAchieved = true;
+    }
+  }
+
+  // Detect snack within 4 hours after dinner (simple mode)
+  let snackWithin4hAfterDinner = false;
+  if (mode === "simple" && day.simpleMeals && day.simpleMeals.dinner) {
+    const dinnerMins = timeToMins(day.simpleMeals.dinner);
+    const snacks = Array.isArray(day.simpleMeals.snacks) ? day.simpleMeals.snacks : [];
+    snackWithin4hAfterDinner = snacks.some((t) => {
+      if (!t) return false;
+      const sm = timeToMins(t);
+      return sm >= dinnerMins && sm - dinnerMins < 240;
+    });
+  }
+
+  // Base points: 5 pts per 4h+ interval, up to 3 intervals = 15 pts
+  const baseCount = Math.min(3, count);
+  let pts = baseCount * 5;
+
+  // Full achievement (+5 bonus => 20 pts):
+  // Achieved 3+ intervals (e.g. 朝→昼, 昼→夜, 夜後4h+) with NO short gaps and NO snack within 4h after dinner
+  const isFull = count >= 3 && postLastAchieved && !hasShortGap && !snackWithin4hAfterDinner;
+  if (isFull) {
+    pts = 20;
+  } else if (snackWithin4hAfterDinner) {
+    pts = Math.min(15, pts);
+  }
+
+  return { mmcPts: pts, mmcCount: baseCount, isFull };
+}
+
+function calcDayScore(day, mode = getAppMode(), dateKey = currentDateKey) {
   if (!day) {
-    return { total: 0, habitPts: 0, schedulePts: 0, rhythmPts: 0, bonusPts: 0, checkedCount: 0, mode };
+    return { total: 0, habitPts: 0, schedulePts: 0, rhythmPts: 0, bonusPts: 0, mmcPts: 0, mmcCount: 0, checkedCount: 0, mode };
   }
   const habits = day.habits || {};
   const checkedCount = HABITS.filter((h) => Boolean(habits[h.id])).length;
   const water = day.checkin?.water || 0;
   const sleepQ = Number(day.checkin?.sleepQuality || 0);
   const bonusPts = calcBonusScore(day);
+  const { mmcPts, mmcCount } = calcMmcScore(day, dateKey, mode);
 
   if (mode === "simple") {
     const habitPts = Math.round((checkedCount / HABITS.length) * 70);
     const waterPts = Math.min(15, Math.round((water / 6) * 15));
     const sleepPts = sleepQ > 0 ? Math.round((sleepQ / 5) * 15) : 0;
     const rhythmPts = waterPts + sleepPts;
-    const total = Math.min(120, habitPts + rhythmPts + bonusPts);
-    return { total, habitPts, schedulePts: 0, rhythmPts, bonusPts, checkedCount, mode: "simple" };
+    const total = Math.min(140, habitPts + rhythmPts + bonusPts + mmcPts);
+    return { total, habitPts, schedulePts: 0, rhythmPts, bonusPts, mmcPts, mmcCount, checkedCount, mode: "simple" };
   }
 
   const habitPts = Math.round((checkedCount / HABITS.length) * 50);
@@ -615,8 +734,8 @@ function calcDayScore(day, mode = getAppMode()) {
   else if (sleepQ > 0) sleepPts = Math.round((sleepQ / 5) * 10);
 
   const rhythmPts = waterPts + sleepPts;
-  const total = Math.min(120, habitPts + schedulePts + rhythmPts + bonusPts);
-  return { total, habitPts, schedulePts, rhythmPts, bonusPts, checkedCount, mode: "schedule" };
+  const total = Math.min(140, habitPts + schedulePts + rhythmPts + bonusPts + mmcPts);
+  return { total, habitPts, schedulePts, rhythmPts, bonusPts, mmcPts, mmcCount, checkedCount, mode: "schedule" };
 }
 
 function calcBarometer(day) {

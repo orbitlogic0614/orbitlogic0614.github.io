@@ -333,6 +333,170 @@ function updateMmcLivePill(day, nowMins) {
   }
 }
 
+function getSimpleMealEntries(day) {
+  const sm = day.simpleMeals || { breakfast: "", lunch: "", dinner: "", snacks: [] };
+  const entries = [];
+  if (sm.breakfast) entries.push({ label: "朝", time: sm.breakfast, mins: timeToMins(sm.breakfast), isSnack: false });
+  if (sm.lunch) entries.push({ label: "昼", time: sm.lunch, mins: timeToMins(sm.lunch), isSnack: false });
+  if (sm.dinner) entries.push({ label: "夜", time: sm.dinner, mins: timeToMins(sm.dinner), isSnack: false });
+  (sm.snacks || []).forEach((t, idx) => {
+    if (t) entries.push({ label: `間食${idx + 1}`, time: t, mins: timeToMins(t), isSnack: true });
+  });
+  return entries.sort((a, b) => a.mins - b.mins);
+}
+
+function renderSimpleSnackInputs(day, force = false) {
+  const wrap = els.simpleSnackList;
+  if (!wrap) return;
+  const sm = day.simpleMeals;
+  // Avoid rebuilding DOM while user is actively typing in a snack time input
+  if (
+    !force &&
+    document.activeElement &&
+    wrap.contains(document.activeElement) &&
+    document.activeElement.tagName === "INPUT"
+  ) {
+    return;
+  }
+  wrap.innerHTML = "";
+  (sm.snacks || []).forEach((val, idx) => {
+    const row = document.createElement("div");
+    row.className = "simple-snack-item";
+
+    const tag = document.createElement("span");
+    tag.className = "simple-snack-tag";
+    tag.textContent = `間食${idx + 1}`;
+
+    const inp = document.createElement("input");
+    inp.type = "time";
+    inp.className = "simple-mmc-time-input";
+    inp.value = val || "";
+    inp.setAttribute("aria-label", `間食${idx + 1}の時刻`);
+    inp.addEventListener("change", (e) => {
+      day.simpleMeals.snacks[idx] = e.target.value || "";
+      saveStore();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderNowBanner();
+    });
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "simple-time-clear-btn";
+    del.title = `間食${idx + 1}を削除`;
+    del.setAttribute("aria-label", `間食${idx + 1}を削除`);
+    del.textContent = "✕";
+    del.addEventListener("click", () => {
+      del.blur();
+      day.simpleMeals.snacks.splice(idx, 1);
+      saveStore();
+      renderSimpleSnackInputs(day, true);
+      renderBarometerAndScore();
+      renderCalendar();
+      renderNowBanner();
+      showToast(`🍪 間食${idx + 1}を削除しました`);
+    });
+
+    row.append(tag, inp, del);
+    wrap.appendChild(row);
+  });
+}
+
+function updateSimpleMmcUi(day, nowMins, isToday) {
+  const pill = els.mmcLivePill;
+  const statusEl = els.simpleMmcStatus;
+  const gapsEl = els.simpleMmcGaps;
+  const sm = day.simpleMeals || { breakfast: "", lunch: "", dinner: "", snacks: [] };
+
+  if (els.simpleBreakfastInput && document.activeElement !== els.simpleBreakfastInput) {
+    els.simpleBreakfastInput.value = sm.breakfast || "";
+  }
+  if (els.simpleLunchInput && document.activeElement !== els.simpleLunchInput) {
+    els.simpleLunchInput.value = sm.lunch || "";
+  }
+  if (els.simpleDinnerInput && document.activeElement !== els.simpleDinnerInput) {
+    els.simpleDinnerInput.value = sm.dinner || "";
+  }
+  renderSimpleSnackInputs(day);
+
+  const entries = getSimpleMealEntries(day);
+
+  // Render intervals between consecutive meals / snacks
+  if (gapsEl) {
+    if (entries.length >= 2) {
+      gapsEl.hidden = false;
+      gapsEl.innerHTML = "";
+      for (let i = 0; i < entries.length - 1; i++) {
+        const a = entries[i];
+        const b = entries[i + 1];
+        const gap = b.mins - a.mins;
+        const chip = document.createElement("span");
+        const isGood = gap >= 240;
+        const isOk = gap >= 180;
+        chip.className = `mmc-gap-chip ${isGood ? "is-good" : isOk ? "" : "is-short"}`;
+        const mark = isGood ? "◎MMC十分" : isOk ? "○お掃除中" : "△短め";
+        chip.textContent = `${a.label}(${a.time})→${b.label}(${b.time}): ${formatDuration(gap)} ${mark}`;
+        gapsEl.appendChild(chip);
+      }
+    } else {
+      gapsEl.hidden = true;
+      gapsEl.innerHTML = "";
+    }
+  }
+
+  if (entries.length === 0) {
+    if (pill) pill.hidden = true;
+    if (statusEl) {
+      statusEl.className = "simple-mmc-status";
+      statusEl.textContent = "朝・昼・夜や間食の時刻を入力すると自動計算";
+    }
+    return;
+  }
+
+  if (!isToday) {
+    if (pill) pill.hidden = true;
+    if (statusEl) {
+      statusEl.className = "simple-mmc-status";
+      const last = entries[entries.length - 1];
+      statusEl.textContent = `記録済み ${entries.length}件（最終：${last.label} ${last.time}）`;
+    }
+    return;
+  }
+
+  const pastEntries = entries.filter((e) => e.mins <= nowMins);
+  let stateClass = "is-done";
+  let text = "";
+
+  if (pastEntries.length === 0) {
+    const first = entries[0];
+    stateClass = "is-done";
+    text = `🧹 朝の空腹MMC中（次は ${first.label} ${first.time}）`;
+  } else {
+    const last = pastEntries[pastEntries.length - 1];
+    const elapsed = nowMins - last.mins;
+    if (elapsed < 90) {
+      stateClass = "is-digesting";
+      text = `🍽️ 消化中（${last.label} ${last.time}から${formatDuration(elapsed)}｜あと${formatDuration(90 - elapsed)}でMMC開始）`;
+    } else if (elapsed < 240) {
+      stateClass = "is-active";
+      text = `🧹 MMCお掃除稼働中（${last.label} ${last.time}から${formatDuration(elapsed)}｜4時間まであと${formatDuration(240 - elapsed)}）`;
+    } else {
+      stateClass = "is-done";
+      text = `✨ MMCお掃除完了（${last.label} ${last.time}から${formatDuration(elapsed)}・次の食事OK）`;
+    }
+  }
+
+  if (pill) {
+    pill.hidden = false;
+    pill.className = `mmc-live-pill ${stateClass}`;
+    pill.textContent = text;
+  }
+  if (statusEl) {
+    statusEl.className = `simple-mmc-status ${stateClass}`;
+    statusEl.textContent = text;
+  }
+}
+
 function renderNowBanner() {
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, "0");
@@ -344,7 +508,8 @@ function renderNowBanner() {
 
   // Simple Mode Banner: Habit progress & today's condition summary
   if (getAppMode() === "simple") {
-    els.mmcLivePill.hidden = true;
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    updateSimpleMmcUi(day, nowMins, currentDateKey === todayKey);
     const score = calcDayScore(day, "simple");
     const baro = calcBarometer(day);
     const totalHabits = HABITS.length;

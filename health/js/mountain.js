@@ -42,6 +42,8 @@ const mountainState = {
   prevScore: 0,
   prevChecked: 0,
   prevMorningDone: false,
+  prevPhaseRecDone: false,
+  prevMmcPts: 0,
   rafId: null,
   lastTs: 0,
   collapsed: false
@@ -50,7 +52,7 @@ const mountainState = {
 function calcMountainMetrics() {
   const day = typeof getDayData === "function" ? getDayData() : null;
   const baro = day && typeof calcBarometer === "function" ? calcBarometer(day) : null;
-  const score = day && typeof calcDayScore === "function" ? calcDayScore(day) : { total: 0, checkedCount: 0 };
+  const score = day && typeof calcDayScore === "function" ? calcDayScore(day) : { total: 0, checkedCount: 0, mmcPts: 0, mmcCount: 0 };
   const c = day?.checkin || {};
   const h = day?.habits || {};
 
@@ -95,13 +97,26 @@ function calcMountainMetrics() {
     mood >= 4 ||
     score.total >= 85;
 
+  // Current phase & recommended habits progress
+  const phaseKey = typeof getIbsPhase === "function" ? getIbsPhase() : "p1";
+  const phaseMeta = typeof IBS_PHASES !== "undefined" && IBS_PHASES[phaseKey] ? IBS_PHASES[phaseKey] : { short: "Phase 1", recommended: [] };
+  const recIds = Array.isArray(phaseMeta.recommended) ? phaseMeta.recommended : [];
+  const recDoneCount = recIds.filter((id) => Boolean(h[id])).length;
+  const phaseRecDone = recIds.length > 0 && recDoneCount === recIds.length;
+
+  // MMC achievement from unified score (1x=5pt, 2x=10pt, 3x=15pt, 4x=20pt)
+  const mmcPts = score.mmcPts || 0;
+  const mmcCount = score.mmcCount || 0;
+  const mmcAchieved = mmcPts > 0;
+  const mmcFull = mmcPts >= 20;
+
   // Daily-action linked scenery & rewards
   const morningDone = ["self_wake", "electrolyte", "misoshiru", "toilet"].every((id) => Boolean(h[id]));
   const didMove = Boolean(h.tibet || h.workout || h.neck_posture || h.posture_walk || h.sit_break);
   const didRelax = Boolean(h.relax || h.private_time || c.stress === "low");
   const hydrated = (c.water || 0) >= 6 || Boolean(h.warmtea);
-  const gutHappy = (nb === "b4" && c.bloating === "none") || Boolean(h.mmc && score.total >= 65) || score.total >= 85;
-  const superStar = score.total >= 100 || (score.total >= 80 && streak >= 7);
+  const gutHappy = (nb === "b4" && c.bloating === "none") || mmcAchieved || Boolean(h.mmc && score.total >= 65) || score.total >= 85;
+  const superStar = score.total >= 120 || score.total >= 100 || (score.total >= 80 && streak >= 7) || (phaseRecDone && morningDone) || (mmcFull && score.total >= 80);
 
   const rewards = {
     sunrise: morningDone,
@@ -192,8 +207,16 @@ function calcMountainMetrics() {
 
   // 6. Quiet encouraging / celebratory message
   let note = "今日も自分のペースで、黙々と一歩ずつ前へ。";
-  if (superStar) {
+  if (score.total >= 120) {
+    note = "🏆 120点超えの完璧マスター！MMCのお掃除と毎日の習慣が最高の景色を作っています！";
+  } else if (superStar) {
     note = "🎉 すばらしい頑張り！虹と小鳥とご褒美ステップで絶景の稜線を進んでいます！";
+  } else if (mmcFull && !isFatigued) {
+    note = "🌈 MMCフル達成（+20点）で空に大きな虹！小腸のお掃除リズムが完璧です。";
+  } else if (phaseRecDone) {
+    note = `🧭 ${phaseMeta.short} の最優先習慣をコンプリート！今の段階をしっかり固めて前進中です✨`;
+  } else if (mmcAchieved && !isFatigued) {
+    note = `🌈 MMC ${mmcCount}回達成（+${mmcPts}点）で空に虹が！小腸のお掃除がしっかり働いています。`;
   } else if (morningDone && score.total >= 60) {
     note = "🌅 朝のルーティン達成のご来光！毎日の積み重ねが確かな一歩になっています。";
   } else if (terrain === "valley") {
@@ -226,6 +249,10 @@ function calcMountainMetrics() {
     scoreTotal: score.total,
     checkedCount: score.checkedCount || 0,
     morningDone,
+    phaseShort: phaseMeta.short,
+    phaseRecDone,
+    mmcPts,
+    mmcCount,
     rewards,
     rewardIcons,
     note
@@ -643,10 +670,14 @@ function updateMountainClimber() {
   if (isSameDay) {
     const hitBigMilestone =
       (m.morningDone && !mountainState.prevMorningDone) ||
+      (m.phaseRecDone && !mountainState.prevPhaseRecDone) ||
+      (m.mmcPts >= 20 && mountainState.prevMmcPts < 20) ||
+      (m.scoreTotal >= 120 && mountainState.prevScore < 120) ||
       (m.scoreTotal >= 100 && mountainState.prevScore < 100) ||
       (m.scoreTotal >= 80 && mountainState.prevScore < 80);
     const madeProgress =
       m.checkedCount > mountainState.prevChecked ||
+      m.mmcPts > mountainState.prevMmcPts ||
       m.scoreTotal > mountainState.prevScore;
 
     if (hitBigMilestone) {
@@ -660,6 +691,8 @@ function updateMountainClimber() {
   mountainState.prevScore = m.scoreTotal;
   mountainState.prevChecked = m.checkedCount;
   mountainState.prevMorningDone = m.morningDone;
+  mountainState.prevPhaseRecDone = m.phaseRecDone;
+  mountainState.prevMmcPts = m.mmcPts;
 
   mountainState.terrain = m.terrain;
   mountainState.targetSlopeDeg = m.targetSlopeDeg;
@@ -678,7 +711,7 @@ function updateMountainClimber() {
     els.mountainStatusPill.textContent = `${m.terrainLabel}・${m.paceLabel}${rewardSuffix}`;
   }
   if (els.mountainMetaPill) {
-    els.mountainMetaPill.textContent = `標高 ${m.elevationM}m ｜ 継続 ${m.streak}日 ｜ 🎒 Lv.${m.gearLevel} ${m.gearName}`;
+    els.mountainMetaPill.textContent = `🧭 ${m.phaseShort} ｜ 標高 ${m.elevationM}m ｜ 継続 ${m.streak}日 ｜ 🎒 Lv.${m.gearLevel} ${m.gearName}`;
   }
   if (els.mountainNoteText) {
     els.mountainNoteText.textContent = m.note;
