@@ -168,7 +168,7 @@ const FODMAP_FOODS = [
   { id: "oil",       name: "エキストラバージンオリーブオイル", category: "油・調味料", level: "low", note: "便の滑りを良くする良質な脂。味噌汁に小さじ1が定番", keywords: "おりーぶおいる 油 オイル" },
   { id: "mochi",     name: "お餅・米粉パン・塩おにぎり", category: "主食・コンビニ", level: "low", note: "お米ベースで外出先やコンビニでも選びやすい安心食材", keywords: "もち こめこ おにぎり コンビニ" },
   { id: "yakizakana", name: "焼き魚定食・ゆで卵（外食/コンビニ）", category: "外食・コンビニ", level: "low", note: "素材そのままの和食は隠れFODMAPを避けやすい", keywords: "やきざかな ていしょく ゆでたまご コンビニ 外食" },
-  { id: "reuteri",   name: "ロイテリ36時間ヨーグルト", category: "乳製品",    level: "low",  note: "乳糖が分解されやすいが、常温・小さじ1〜2から食後に様子見", keywords: "よーぐると ロイテリ 発酵" },
+  { id: "reuteri",   name: "イヌリンなし・ロイテリヨーグルト36時間", category: "乳製品",    level: "low",  note: "イヌリン不使用でSIBO・ガス腹にやさしく、36時間発酵で乳糖・カゼインが分解されやすい。腸内環境・便通・口腔ケアをサポート（常温・小さじ1〜2を食後に様子見）", keywords: "よーぐると ロイテリ 発酵 イヌリンなし 36時間" },
   { id: "cheese",    name: "硬質チーズ（チェダー・パルメザン）", category: "乳製品", level: "low", note: "熟成により乳糖がほぼ抜けており比較的安心", keywords: "ちーず 乳製品" },
   { id: "sauce_mix", name: "市販のめんつゆ・焼肉のタレ・カレールー", category: "調味料・外食", level: "high", note: "隠れFODMAPの代表！玉ねぎ・にんにくエキスや果糖ブドウ糖液糖に注意", keywords: "めんつゆ たれ カレー ドレッシング 調味料" },
   { id: "honey_hfcs", name: "はちみつ・果糖ブドウ糖液糖", category: "甘味料", level: "high", note: "過剰な果糖（フルクトース）でガスや下痢の原因になりやすい", keywords: "はちみつ 蜂蜜 ジュース 甘い" },
@@ -212,7 +212,8 @@ const IBS_PHASES = {
       workout: "自律神経や消化力が弱っている時期は、強い筋トレ負荷より呼吸・姿勢・睡眠の回復を優先"
     },
     reuteriStatus: "avoid",
-    reuteriNote: "消化力や出口が整う前に乳酸菌を足すと、かえってガスや張りが増えやすいためPhase 4までお休み推奨"
+    reuteriBadge: "⏸️ まだお休み推奨",
+    reuteriNote: "イヌリンなし・乳糖分解済みでも、まずは上流の消化力（噛む・食前呼吸・睡眠）を優先。最初から菌を足すと不調の原因が見えにくくなるためPhase 2以降が安心"
   },
   p2: {
     id: "p2",
@@ -228,8 +229,9 @@ const IBS_PHASES = {
     avoid: {
       workout: "出口とMMCのリズム作りが最優先。負荷の高い筋トレはお休みし、軽い歩行やチベット体操を優先"
     },
-    reuteriStatus: "avoid",
-    reuteriNote: "出口の詰まりやMMCが安定する前に菌を足すと小腸で発酵しやすいため、Phase 4までお休み推奨"
+    reuteriStatus: "caution",
+    reuteriBadge: "🧪 少量様子見OK",
+    reuteriNote: "イヌリン不使用＆乳糖分解済みのため、便通が動き始めたら常温・小さじ1〜2を食後にテストOK（強い詰まりや張りが出る日はお休み）"
   },
   p3: {
     id: "p3",
@@ -245,15 +247,16 @@ const IBS_PHASES = {
     avoid: {
       workout: "制限期はエネルギー不足や交感神経の緊張を避けるため、強い筋トレはお休みし軽い歩行・ストレッチに留める"
     },
-    reuteriStatus: "avoid",
-    reuteriNote: "ガス鎮静期は発酵を一時的に抑える段階のため、プロバイオティクスはお休み推奨（Phase 4で少量から）"
+    reuteriStatus: "caution",
+    reuteriBadge: "🧪 少量テストOK",
+    reuteriNote: "通常のヨーグルトと違い高FODMAP（イヌリン・乳糖）を抑えているため、SIBO鎮静期でも常温・小さじ1〜2を食後に相性テスト可（ロイテリ菌で楽になる人もいれば一時的に張る人もいるため、2〜3日様子見して悪化するなら中止）"
   },
   p4: {
     id: "p4",
     short: "Phase 4",
     label: "Phase 4：再導入・菌活・維持",
     symptoms: "強い張り・腹痛・便通の乱れが落ち着き（体調70%以上の日が増えた）、食事制限を緩めて食べられる食材や体力・ストレス耐性を広げたい段階",
-    actions: "控えていたFODMAP食材を1品ずつ少量からテストして『◎OK／△少量／✕NG』を特定。水溶性食物繊維（PHGG・サイリウム）や菌株指定プロバイオティクス・ロイテリ36hを極少量から相性確認。有酸素運動・チベット体操・自律神経筋トレを週数回プラス",
+    actions: "控えていたFODMAP食材を1品ずつ少量からテストして『◎OK／△少量／✕NG』を特定。水溶性食物繊維（PHGG・サイリウム）や菌株指定プロバイオティクス・イヌリンなしロイテリヨーグルト36時間を極少量から相性確認。有酸素運動・チベット体操・自律神経筋トレを週数回プラス",
     mechanism: "出口と小腸が落ち着いた状態で多様な食材と水溶性食物繊維を戻すことで、腸内細菌の多様性が回復し短鎖脂肪酸（酪酸など）が増えて腸粘膜のバリア機能が強化される → 運動でぜん動・血流・副交感神経が底上げされ、多少のストレスや外食でもぶり返しにくい『強い腸（寛解維持）』が定着する",
     nextSign: "体調が揺れた数日だけ Phase 1（消化力・呼吸）や Phase 2（MMC・トイレ）に戻してリセットすればOKです",
     desc: "張りが落ち着いたら1品ずつ再導入して食べられる食材を広げ、筋トレ・菌活（少量から）で強い腸を育てます。",
@@ -261,7 +264,8 @@ const IBS_PHASES = {
     daily: ["self_wake", "electrolyte", "misoshiru", "toilet", "warmtea", "glucose_order", "posture_walk", "sit_break", "neck_posture", "private_time", "relax"],
     avoid: {},
     reuteriStatus: "recommended",
-    reuteriNote: "張りが落ち着いていれば、常温・小さじ1〜2を食後に試して相性を確認できるタイミングです"
+    reuteriBadge: "⭐ Phase 4 推奨",
+    reuteriNote: "張りが落ち着いたベストタイミング。常温・小さじ1〜2から食後に続け、問題なければ大さじ1〜2程度まで増やして腸内環境・便通・口腔ケアの維持に活用"
   }
 };
 
@@ -579,12 +583,12 @@ const TEMPLATES = {
     { title: "午前の集中タイム①（MMC中）",  category: "focus",    start: "09:00", end: "10:30", note: "食後90〜120分でMMCお掃除開始。間食なしでキープ" },
     { title: "小休憩・温かい白湯／麦茶",    category: "relax",    start: "10:30", end: "10:45", note: "無糖の温かい飲み物のみ（MMCを止めない）＋伸び・深呼吸" },
     { title: "午前の集中タイム②",           category: "focus",    start: "10:45", end: "12:00", note: "朝食から4時間15分あけて昼食へ" },
-    { title: "昼食（お米＋低FODMAP中心）",  category: "meal",     start: "12:00", end: "12:45", note: "よく噛んでゆっくり。ロイテリ36hを食べるなら食後すぐ少量で" },
+    { title: "昼食（お米＋低FODMAP中心）",  category: "meal",     start: "12:00", end: "12:45", note: "よく噛んでゆっくり。食後は軽く歩くとガスが抜けやすい" },
     { title: "食後の軽い散歩・目休め",      category: "exercise", start: "12:50", end: "13:10", note: "軽く歩くとガスが抜けやすい" },
     { title: "午後の作業タイム①（MMC中）",  category: "focus",    start: "13:30", end: "15:00", note: "食後90分〜お掃除タイム。間食は控える" },
     { title: "温かいほうじ茶休憩（無糖）",   category: "relax",    start: "15:00", end: "15:15", note: "無糖のほうじ茶や白湯でひと息（おやつなしでMMC維持）" },
     { title: "午後の作業タイム②",           category: "focus",    start: "15:15", end: "17:15", note: "昼食から5時間15分あけて夕食へ" },
-    { title: "夕食（お米＋温かい汁物）",    category: "meal",     start: "18:00", end: "18:45", note: "腹八分目。翌朝07:15まで約12.5時間の夜間MMCを確保" },
+    { title: "夕食（お米＋温かい汁物）",    category: "meal",     start: "18:00", end: "18:45", note: "腹八分目。イヌリンなし・ロイテリ36hを食べるなら食後すぐ常温・小さじ1〜2で（就寝3〜4時間前までに終えて夜間MMC確保）" },
     { title: "入浴（お腹を温める）",        category: "relax",    start: "21:00", end: "21:40", note: "ぬるめのお湯で副交感神経を優位に" },
     { title: "深呼吸・就寝準備",           category: "relax",    start: "22:00", end: "22:45", note: "照明を落としスマホを控える" },
     { title: "就寝",                       category: "sleep",    start: "23:00", end: "24:00", note: "おやすみなさい" }

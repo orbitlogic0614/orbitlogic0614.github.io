@@ -31,6 +31,19 @@ function syncHabitsFromEvent(day, ev) {
   return syncedNames;
 }
 
+const HABIT_DETAILS_KEY = "totonou_time_habit_details";
+let habitDetailsExpanded = false;
+const expandedHabitIds = new Set();
+
+function initHabitDetailsPref() {
+  habitDetailsExpanded = safeGetStorage(HABIT_DETAILS_KEY, "0") === "1";
+}
+
+function setHabitDetailsExpanded(expanded) {
+  habitDetailsExpanded = Boolean(expanded);
+  safeSetStorage(HABIT_DETAILS_KEY, habitDetailsExpanded ? "1" : "0");
+}
+
 // --- State ---
 let store = loadStore();
 let currentDateKey = formatDateKey(new Date());
@@ -86,6 +99,22 @@ function normalizeStoreObject(parsed) {
   if (!Array.isArray(parsed.customFoods)) {
     parsed.customFoods = [];
   }
+  if (!Array.isArray(parsed.ibsSssHistory)) {
+    parsed.ibsSssHistory = [];
+  }
+  if (!parsed.fodmapChallenge || typeof parsed.fodmapChallenge !== "object") {
+    parsed.fodmapChallenge = null;
+  }
+  if (!Array.isArray(parsed.medsList)) {
+    parsed.medsList = [
+      { id: "daikenchuto", name: "大建中湯（漢方）" },
+      { id: "keishikashakuyakuto", name: "桂枝加芍薬湯（漢方）" },
+      { id: "trimebutine", name: "トリメブチン" },
+      { id: "polycarbophil", name: "ポリフル／コロネル" },
+      { id: "miyabm", name: "ミヤBM・整腸剤" },
+      { id: "dimethicone", name: "ジメチコン（ガスコン）" }
+    ];
+  }
   return parsed;
 }
 
@@ -121,6 +150,16 @@ function loadStore() {
     customTemplates: [],
     foodRatings: {},
     customFoods: [],
+    ibsSssHistory: [],
+    fodmapChallenge: null,
+    medsList: [
+      { id: "daikenchuto", name: "大建中湯（漢方）" },
+      { id: "keishikashakuyakuto", name: "桂枝加芍薬湯（漢方）" },
+      { id: "trimebutine", name: "トリメブチン" },
+      { id: "polycarbophil", name: "ポリフル／コロネル" },
+      { id: "miyabm", name: "ミヤBM・整腸剤" },
+      { id: "dimethicone", name: "ジメチコン（ガスコン）" }
+    ],
     days: {
       [today]: {
         events: TEMPLATES.ibs_care.map((t) => ({
@@ -136,7 +175,8 @@ function loadStore() {
         habits: {},
         reuteri: false,
         tags: [],
-        sittingActions: []
+        sittingActions: [],
+        medsTaken: []
       }
     }
   };
@@ -144,8 +184,17 @@ function loadStore() {
   return seeded;
 }
 
+let storageWriteWarned = false;
+
 function saveStore(data = store) {
-  safeSetStorage(STORAGE_KEY, JSON.stringify(data));
+  const ok = safeSetStorage(STORAGE_KEY, JSON.stringify(data));
+  if (!ok && !storageWriteWarned) {
+    storageWriteWarned = true;
+    if (typeof els !== "undefined" && els.toast) {
+      showToast("⚠️ ブラウザ設定や容量上限のため記録を保存できませんでした");
+    }
+  }
+  return ok;
 }
 
 function getDayData(dateKey = currentDateKey) {
@@ -175,6 +224,7 @@ function getDayData(dateKey = currentDateKey) {
   }
   if (!day.habits) day.habits = {};
   if (day.reuteri === undefined) day.reuteri = false;
+  if (!Array.isArray(day.medsTaken)) day.medsTaken = [];
   if (!Array.isArray(day.tags)) day.tags = [];
   if (!Array.isArray(day.sittingActions)) day.sittingActions = [];
   return day;
@@ -274,7 +324,11 @@ const els = {
   trendChart: document.getElementById("trendChart"),
 
   habitProgressBadge: document.getElementById("habitProgressBadge"),
+  habitDetailsToggleBtn: document.getElementById("habitDetailsToggleBtn"),
   habitIbsPill: document.getElementById("habitIbsPill"),
+  postureSitSummaryBadge: document.getElementById("postureSitSummaryBadge"),
+  symptomTagCountBadge: document.getElementById("symptomTagCountBadge"),
+  medsCountBadge: document.getElementById("medsCountBadge"),
   habitPhaseBar: document.getElementById("habitPhaseBar"),
   habitPhaseHint: document.getElementById("habitPhaseHint"),
   habitPhaseSuggest: document.getElementById("habitPhaseSuggest"),
@@ -490,6 +544,10 @@ function initTheme() {
 
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.setAttribute("content", theme === "dark" ? "#18201c" : "#34714e");
+  }
   if (els.themeToggleBtn) {
     els.themeToggleBtn.textContent = theme === "dark" ? "☀️ ライトへ" : "🌙 ダークへ";
   }
@@ -866,6 +924,7 @@ function importData(file) {
       store = parsed;
       saveStore();
       renderAll();
+      if (typeof resetIbsToolsAfterImport === "function") resetIbsToolsAfterImport();
       showToast("バックアップを復元しました");
     } catch {
       showToast("ファイルの読み込みに失敗しました");

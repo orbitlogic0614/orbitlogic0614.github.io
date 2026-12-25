@@ -19,6 +19,8 @@ function openToolsTab(tabName = "breathe") {
   if (tabName !== "workout") stopWorkoutTimer();
   if (tabName !== "pelvic") stopPelvicTimer();
   if (tabName !== "tibet") stopTibetTimer();
+  if (tabName !== "toilet") stopToiletTimer();
+  if (tabName !== "guthypno" && typeof stopGutHypno === "function") stopGutHypno();
   const body = els.toolsModal?.querySelector(".modal-body");
   if (body) body.scrollTop = 0;
   els.toolsModal.hidden = false;
@@ -33,6 +35,8 @@ function stopAllToolTimers() {
   stopWorkoutTimer();
   stopPelvicTimer();
   stopTibetTimer();
+  stopToiletTimer();
+  if (typeof stopGutHypno === "function") stopGutHypno();
 }
 
 function openGuideTab(tabName) {
@@ -45,6 +49,10 @@ function openGuideTab(tabName) {
   if (tabName === "ibstype") {
     activeIbsDetailTab = getIbsType();
     renderIbsGuidePanel();
+  } else if (tabName === "ibssss" && typeof renderIbsSssPanel === "function") {
+    renderIbsSssPanel();
+  } else if (tabName === "fodmap" && typeof renderFodmapChallenge === "function") {
+    renderFodmapChallenge();
   }
   const body = els.guideModal?.querySelector(".modal-body");
   if (body) body.scrollTop = 0;
@@ -914,19 +922,21 @@ function checkReminders() {
 
   const nowMins = now.getHours() * 60 + now.getMinutes();
 
-  // Event start reminders
+  // Event start reminders (allow 0–3 min catch-up window if tab was throttled)
   todayData.events.forEach((ev) => {
     if (ev.done) return;
-    if (timeToMins(ev.start) === nowMins) {
+    const diff = nowMins - timeToMins(ev.start);
+    if (diff >= 0 && diff <= 3) {
       fireGentleReminder(`ev_${todayKey}_${ev.id}`, `⏰ ${ev.start} の予定`, ev.title);
     }
   });
 
-  // MMC start reminder (90 mins after meal end)
+  // MMC start reminder (90 mins after meal end, 0–3 min catch-up window)
   todayData.events
     .filter((ev) => ev.category === "meal")
     .forEach((meal) => {
-      if (timeToMins(meal.end) + 90 === nowMins) {
+      const diff = nowMins - (timeToMins(meal.end) + 90);
+      if (diff >= 0 && diff <= 3) {
         fireGentleReminder(
           `mmc_${todayKey}_${meal.id}`,
           "🧹 MMCお掃除スタート",
@@ -2450,6 +2460,11 @@ function renderSosPanel() {
   document.querySelectorAll("[data-sosmode]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.sosmode === activeSosMode);
   });
+  if (activeSosMode === "cbt" && typeof renderSosCbtPanel === "function") {
+    renderSosCbtPanel();
+    return;
+  }
+  if (typeof stopCbtExhale === "function") stopCbtExhale();
   const guide = SOS_GUIDES[activeSosMode] || SOS_GUIDES.bloat;
   els.sosStepsWrap.innerHTML = guide.steps.map((st, idx) => `
     <div class="sos-step-card">

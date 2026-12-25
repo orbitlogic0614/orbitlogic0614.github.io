@@ -18,7 +18,7 @@ function renderBarometerAndScore() {
     els.barometerValue.textContent = "--%";
     els.barometerFill.style.width = "0%";
     els.barometerFill.className = "barometer-fill";
-    els.barometerStatus.textContent = "体調・お腹を記録すると表示されます（最大120%）";
+    els.barometerStatus.textContent = "体調を記録すると表示（最大120%）";
   }
 
   // Score UI (max 140 pts: base 100 + bonus 20 + MMC 20)
@@ -55,6 +55,9 @@ function renderBarometerAndScore() {
   renderTrendChart();
   renderTopHabitsInsight();
   renderTriggerInsight();
+  if (typeof renderMedsTracker === "function") {
+    renderMedsTracker();
+  }
   if (typeof updateMountainClimber === "function") {
     updateMountainClimber();
   }
@@ -246,6 +249,13 @@ function renderHabits() {
 
   const list = els.habitList;
   list.innerHTML = "";
+  list.classList.toggle("is-compact-habits", !habitDetailsExpanded);
+
+  if (els.habitDetailsToggleBtn) {
+    els.habitDetailsToggleBtn.textContent = habitDetailsExpanded ? "✨ スッキリ表示" : "📖 効能を表示";
+    els.habitDetailsToggleBtn.setAttribute("aria-pressed", String(habitDetailsExpanded));
+    els.habitDetailsToggleBtn.classList.toggle("is-active", habitDetailsExpanded);
+  }
 
   let checkedCount = 0;
   let recCheckedCount = 0;
@@ -269,79 +279,128 @@ function renderHabits() {
     }
   });
 
+  const buildHabitRow = (h, tier) => {
+    const checked = Boolean(day.habits[h.id]);
+    const isFocus = ibsMeta.focusHabits.includes(h.id);
+    const avoidReason = tier === "avoid" ? phaseMeta.avoid[h.id] : "";
+    const isItemExpanded = expandedHabitIds.has(h.id);
+
+    const row = document.createElement("div");
+    row.className = `habit-item is-tier-${tier}${checked ? " is-checked" : ""}${isItemExpanded ? " is-expanded" : ""}`;
+
+    const label = document.createElement("label");
+    label.className = "habit-item-main";
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = checked;
+    cb.addEventListener("change", () => {
+      day.habits[h.id] = cb.checked;
+      saveStore();
+      renderHabits();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+    });
+
+    let subText = h.sub;
+    if (ibsType === "ibs_d" && h.id === "electrolyte") {
+      subText = "下痢型・ゆるい日はにがり抜き（常温水・人肌の白湯のみ／冷たすぎ注意）でOK";
+    } else if (ibsType === "ibs_d" && h.id === "misoshiru") {
+      subText = "昆布だし・低FODMAP具材（油でゆるくなる場合はオイル抜き／数滴から）";
+    } else if (ibsType === "gas" && h.id === "sloweat") {
+      subText = "食前3呼吸・1口20〜30回よく噛む・食事中のがぶ飲み＆すすり飲みを避ける（胃酸を守り呑気症・未消化ガスを防止）";
+    }
+
+    const tierBadge =
+      tier === "rec"
+        ? `<span class="habit-tier-pill is-rec">⭐ 推奨</span>`
+        : tier === "daily"
+        ? `<span class="habit-tier-pill is-daily">🌿 日常</span>`
+        : `<span class="habit-tier-pill is-avoid">⏸️ 非推奨</span>`;
+    const focusBadge = tier !== "avoid" && isFocus ? `<span class="habit-focus-pill">タイプ重視</span>` : "";
+    const avoidHtml = avoidReason ? `<span class="habit-avoid-reason">⏸️ 今はお休みOK：${escapeHtml(avoidReason)}</span>` : "";
+
+    const textWrap = document.createElement("span");
+    textWrap.className = "habit-text";
+    textWrap.innerHTML = `<span class="habit-title">${h.icon} ${h.title}${tierBadge}${focusBadge}</span>${avoidHtml}<span class="habit-sub">${subText}</span>${h.benefit ? `<span class="habit-benefit">✨ 効能：${h.benefit}</span>` : ""}`;
+
+    label.appendChild(cb);
+    label.appendChild(textWrap);
+    row.appendChild(label);
+
+    if (h.benefit || subText) {
+      const infoBtn = document.createElement("button");
+      infoBtn.type = "button";
+      infoBtn.className = "habit-info-btn";
+      infoBtn.title = isItemExpanded ? "詳細を閉じる" : "ポイント・効能を見る";
+      infoBtn.setAttribute("aria-expanded", String(isItemExpanded));
+      infoBtn.textContent = isItemExpanded ? "▲" : "詳細";
+      infoBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (expandedHabitIds.has(h.id)) expandedHabitIds.delete(h.id);
+        else expandedHabitIds.add(h.id);
+        row.classList.toggle("is-expanded", expandedHabitIds.has(h.id));
+        infoBtn.textContent = expandedHabitIds.has(h.id) ? "▲" : "詳細";
+        infoBtn.setAttribute("aria-expanded", String(expandedHabitIds.has(h.id)));
+      });
+      row.appendChild(infoBtn);
+    }
+
+    return row;
+  };
+
   const renderGroup = (items, tier, headingText) => {
     if (items.length === 0) return;
     const doneInGroup = items.filter((h) => Boolean(day.habits[h.id])).length;
+
+    if (tier === "avoid") {
+      const details = document.createElement("details");
+      details.className = "habit-avoid-details";
+      const summary = document.createElement("summary");
+      summary.className = "habit-group-header is-avoid";
+      summary.innerHTML = `<span>${headingText}</span><span>${items.length}件 ▾</span>`;
+      details.appendChild(summary);
+      const body = document.createElement("div");
+      body.className = "habit-avoid-list";
+      items.forEach((h) => body.appendChild(buildHabitRow(h, tier)));
+      details.appendChild(body);
+      list.appendChild(details);
+      return;
+    }
+
     const header = document.createElement("div");
     header.className = `habit-group-header is-${tier}`;
     header.innerHTML = `<span>${headingText}</span><span>${doneInGroup} / ${items.length}</span>`;
     list.appendChild(header);
 
     items.forEach((h) => {
-      const checked = Boolean(day.habits[h.id]);
-      const isFocus = ibsMeta.focusHabits.includes(h.id);
-      const avoidReason = tier === "avoid" ? phaseMeta.avoid[h.id] : "";
-
-      const label = document.createElement("label");
-      label.className = `habit-item is-tier-${tier}${checked ? " is-checked" : ""}`;
-
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.checked = checked;
-      cb.addEventListener("change", () => {
-        day.habits[h.id] = cb.checked;
-        saveStore();
-        renderHabits();
-        renderBarometerAndScore();
-        renderCalendar();
-        renderBalanceAndAdvice();
-        renderNowBanner();
-      });
-
-      let subText = h.sub;
-      if (ibsType === "ibs_d" && h.id === "electrolyte") {
-        subText = "下痢型・ゆるい日はにがり抜き（常温水・人肌の白湯のみ／冷たすぎ注意）でOK";
-      } else if (ibsType === "ibs_d" && h.id === "misoshiru") {
-        subText = "昆布だし・低FODMAP具材（油でゆるくなる場合はオイル抜き／数滴から）";
-      } else if (ibsType === "gas" && h.id === "sloweat") {
-        subText = "食前3呼吸・1口20〜30回よく噛む・食事中のがぶ飲み＆すすり飲みを避ける（胃酸を守り呑気症・未消化ガスを防止）";
-      }
-
-      const tierBadge =
-        tier === "rec"
-          ? `<span class="habit-tier-pill is-rec">⭐ 推奨</span>`
-          : tier === "daily"
-          ? `<span class="habit-tier-pill is-daily">🌿 日常</span>`
-          : `<span class="habit-tier-pill is-avoid">⏸️ 非推奨</span>`;
-      const focusBadge = tier !== "avoid" && isFocus ? `<span class="habit-focus-pill">タイプ重視</span>` : "";
-      const avoidHtml = avoidReason ? `<span class="habit-avoid-reason">⏸️ 今はお休みOK：${escapeHtml(avoidReason)}</span>` : "";
-
-      const textWrap = document.createElement("span");
-      textWrap.className = "habit-text";
-      textWrap.innerHTML = `<span class="habit-title">${h.icon} ${h.title}${tierBadge}${focusBadge}</span>${avoidHtml}<span class="habit-sub">${subText}</span>${h.benefit ? `<span class="habit-benefit">✨ 効能：${h.benefit}</span>` : ""}`;
-
-      label.appendChild(cb);
-      label.appendChild(textWrap);
-      list.appendChild(label);
+      list.appendChild(buildHabitRow(h, tier));
     });
   };
 
   renderGroup(groups.rec, "rec", `⭐ ${phaseMeta.short} の最優先（まずここだけでOK）`);
   renderGroup(groups.daily, "daily", "🌿 フェーズ共通の日常習慣（できる範囲で）");
-  renderGroup(groups.avoid, "avoid", `⏸️ ${phaseMeta.short} は非推奨（無理にやらなくてOK）`);
+  renderGroup(groups.avoid, "avoid", `⏸️ ${phaseMeta.short} は非推奨（今はお休みOK）`);
 
   els.habitProgressBadge.textContent = `推奨 ${recCheckedCount}/${groups.rec.length} ・ 全体 ${checkedCount}/${HABITS.length}`;
   els.habitReuteri.checked = Boolean(day.reuteri);
 
   if (els.habitReuteriWrap && els.habitReuteriBadge && els.habitReuteriSub) {
-    const isAvoidReuteri = phaseMeta.reuteriStatus === "avoid";
-    els.habitReuteriWrap.classList.toggle("is-tier-avoid", isAvoidReuteri);
-    els.habitReuteriWrap.classList.toggle("is-tier-rec", !isAvoidReuteri);
-    els.habitReuteriBadge.className = `habit-tier-pill ${isAvoidReuteri ? "is-avoid" : "is-rec"}`;
-    els.habitReuteriBadge.textContent = isAvoidReuteri ? "⏸️ 非推奨" : "⭐ Phase 4 推奨";
-    els.habitReuteriSub.textContent = isAvoidReuteri
-      ? `⏸️ ${phaseMeta.reuteriNote}`
-      : `✨ ${phaseMeta.reuteriNote}`;
+    const status = phaseMeta.reuteriStatus || "avoid";
+    const isAvoid = status === "avoid";
+    const isCaution = status === "caution";
+    const isRec = status === "recommended";
+    els.habitReuteriWrap.classList.toggle("is-tier-avoid", isAvoid);
+    els.habitReuteriWrap.classList.toggle("is-tier-caution", isCaution);
+    els.habitReuteriWrap.classList.toggle("is-tier-rec", isRec);
+    els.habitReuteriBadge.className = `habit-tier-pill ${isAvoid ? "is-avoid" : isCaution ? "is-caution" : "is-rec"}`;
+    els.habitReuteriBadge.textContent =
+      phaseMeta.reuteriBadge || (isAvoid ? "⏸️ 非推奨" : isCaution ? "🧪 少量様子見OK" : "⭐ Phase 4 推奨");
+    const prefix = isAvoid ? "⏸️ " : isCaution ? "🧪 " : "✨ ";
+    els.habitReuteriSub.textContent = `${prefix}${phaseMeta.reuteriNote}`;
   }
 
   renderMorningRelay(day);
@@ -500,7 +559,8 @@ function hasRecordedActivity(saved) {
       (Array.isArray(saved.simpleMeals.snacks) && saved.simpleMeals.snacks.some(Boolean))
     )
   );
-  return Boolean(baro || score.checkedCount > 0 || hasWater || hasDoneEvent || hasSimpleMeals);
+  const hasMedsOrReuteri = Boolean(saved.reuteri || (Array.isArray(saved.medsTaken) && saved.medsTaken.length > 0));
+  return Boolean(baro || score.checkedCount > 0 || hasWater || hasDoneEvent || hasSimpleMeals || hasMedsOrReuteri);
 }
 
 function renderMonthStats() {
@@ -570,6 +630,27 @@ function copyFromPreviousDay() {
   showToast(`前日（${prevDate.getMonth() + 1}/${prevDate.getDate()}）の予定をコピーしました`);
 }
 
+function updateCheckinAccordionBadges() {
+  const day = getDayData();
+  const c = day.checkin || {};
+  if (els.postureSitSummaryBadge) {
+    const sitCount = Array.isArray(day.sittingActions) ? day.sittingActions.length : 0;
+    const filled = [c.posture, c.sleepy, c.sitting].filter(Boolean).length + (sitCount > 0 ? 1 : 0);
+    els.postureSitSummaryBadge.textContent = filled > 0 ? `${filled}項目記録済` : "任意";
+    els.postureSitSummaryBadge.classList.toggle("is-filled", filled > 0);
+  }
+  if (els.symptomTagCountBadge) {
+    const tagCount = Array.isArray(day.tags) ? day.tags.length : 0;
+    els.symptomTagCountBadge.textContent = tagCount > 0 ? `${tagCount}件選択中` : "0件";
+    els.symptomTagCountBadge.classList.toggle("is-filled", tagCount > 0);
+  }
+  if (els.medsCountBadge) {
+    const medCount = (Array.isArray(day.medsTaken) ? day.medsTaken.length : 0) + (day.reuteri ? 1 : 0);
+    els.medsCountBadge.textContent = medCount > 0 ? `${medCount}件記録` : "0件";
+    els.medsCountBadge.classList.toggle("is-filled", medCount > 0);
+  }
+}
+
 function renderCheckin() {
   const { checkin } = getDayData();
 
@@ -592,6 +673,7 @@ function renderCheckin() {
   els.dailyMemo.value = checkin.memo || "";
   renderSittingActions();
   renderSymptomTags();
+  updateCheckinAccordionBadges();
 }
 
 function renderSittingActions() {
@@ -616,6 +698,7 @@ function renderSittingActions() {
       day.habits.sit_break = day.sittingActions.length > 0;
       saveStore();
       renderSittingActions();
+      updateCheckinAccordionBadges();
       renderHabits();
       renderBarometerAndScore();
       renderCalendar();
@@ -648,6 +731,7 @@ function renderSymptomTags() {
       }
       saveStore();
       renderSymptomTags();
+      updateCheckinAccordionBadges();
       renderBarometerAndScore();
       renderTriggerInsight();
       renderBalanceAndAdvice();
@@ -684,26 +768,48 @@ function renderTopHabitsInsight() {
   const stats = HABITS.map((h) => {
     const withHabit = recordedDays.filter((r) => Boolean(r.habits[h.id]));
     if (withHabit.length === 0) return null;
+    const withoutHabit = recordedDays.filter((r) => !r.habits[h.id]);
     const avg = Math.round(withHabit.reduce((sum, r) => sum + r.baro, 0) / withHabit.length);
+    const withoutAvg = withoutHabit.length > 0
+      ? Math.round(withoutHabit.reduce((sum, r) => sum + r.baro, 0) / withoutHabit.length)
+      : null;
+    const diff = withoutAvg !== null ? avg - withoutAvg : null;
     const goodDays = withHabit.filter((r) => r.baro >= 65).length;
-    return { habit: h, avg, count: withHabit.length, goodDays };
-  }).filter(Boolean).sort((a, b) => b.avg - a.avg || b.count - a.count);
+    const reliable = withHabit.length >= 2;
+    const rankScore = diff !== null ? avg + diff * 0.5 : avg;
+    return { habit: h, avg, withoutAvg, diff, count: withHabit.length, goodDays, reliable, rankScore };
+  }).filter(Boolean).sort((a, b) => {
+    if (a.reliable !== b.reliable) return a.reliable ? -1 : 1;
+    return b.rankScore - a.rankScore || b.avg - a.avg || b.count - a.count;
+  });
 
   if (stats.length === 0) {
     els.insightDesc.textContent = "習慣チェックをONにすると、体調バロメーターとの相性を自動で分析します。";
     return;
   }
 
-  els.insightDesc.textContent = "直近30日で、実践した日の平均体調バロメーターが高かった習慣トップ3です。";
+  const hasReliable = stats.some((s) => s.reliable);
+  els.insightDesc.textContent = hasReliable
+    ? "直近30日で2日以上実践し、未実施日との比較でも体調が高かった習慣トップ3です。"
+    : "直近30日で体調が高かった習慣です（2日以上実践すると未実施日との比較精度が上がります）。";
 
   stats.slice(0, 3).forEach((st, idx) => {
     const row = document.createElement("div");
     row.className = "insight-row";
+    const metaParts = [`実践 ${st.count}日（良好以上 ${st.goodDays}日）`];
+    if (st.diff !== null) {
+      metaParts.push(`未実施比 ${st.diff >= 0 ? "+" : ""}${st.diff}%`);
+    } else if (st.count === recordedDays.length && st.count >= 2) {
+      metaParts.push("毎日継続");
+    }
+    if (!st.reliable) {
+      metaParts.push("参考値");
+    }
     row.innerHTML = `
       <span class="insight-rank">${idx + 1}</span>
       <div class="insight-info">
         <div class="insight-title">${st.habit.icon} ${st.habit.title}</div>
-        <div class="insight-meta">実践 ${st.count}日（良好以上 ${st.goodDays}日）</div>
+        <div class="insight-meta">${metaParts.join(" ／ ")}</div>
       </div>
       <span class="insight-score">平均 ${st.avg}%</span>
     `;
@@ -1025,6 +1131,12 @@ function buildReportText(daysCount) {
   let bowelIdeal = 0;
   let bowelConstip = 0;
   let bowelLoose = 0;
+  let reuteriDays = 0;
+  let reuteriNextDays = 0;
+  const reuteriNextBaros = [];
+  let reuteriNextBloat = 0;
+  let reuteriNextStrongBloat = 0;
+  let reuteriNextIdealBowel = 0;
   const triggerCounts = {};
   const habitGoodCounts = {};
 
@@ -1038,7 +1150,7 @@ function buildReportText(daysCount) {
     const baro = calcBarometer(saved);
     const score = calcDayScore(saved, getAppMode(), key);
     const c = saved.checkin || {};
-    const hasInfo = baro || score.total > 0 || (c.memo && c.memo.trim()) || saved.reuteri || (Array.isArray(saved.tags) && saved.tags.length > 0);
+    const hasInfo = baro || score.total > 0 || (c.memo && c.memo.trim()) || saved.reuteri || (Array.isArray(saved.tags) && saved.tags.length > 0) || (Array.isArray(saved.medsTaken) && saved.medsTaken.length > 0);
     if (!hasInfo) continue;
 
     recordedDays += 1;
@@ -1056,6 +1168,26 @@ function buildReportText(daysCount) {
     if (nb === "b3" || nb === "b4" || nb === "b5") bowelIdeal += 1;
     else if (nb === "none" || nb === "b1" || nb === "b2") bowelConstip += 1;
     else if (nb === "b6" || nb === "b7") bowelLoose += 1;
+
+    if (saved.reuteri) {
+      reuteriDays += 1;
+      const nextDate = new Date(d);
+      nextDate.setDate(nextDate.getDate() + 1);
+      const nextSaved = store.days[formatDateKey(nextDate)];
+      if (nextSaved) {
+        const nextBaro = calcBarometer(nextSaved);
+        const nc = nextSaved.checkin || {};
+        const nextBloat = nc.bloating === "mild" || nc.bloating === "strong";
+        const nextNb = normalizeBowel(nc.bowel);
+        if (nextBaro || nc.bloating || nc.bowel) {
+          reuteriNextDays += 1;
+          if (nextBaro) reuteriNextBaros.push(nextBaro.pct);
+          if (nextBloat) reuteriNextBloat += 1;
+          if (nc.bloating === "strong") reuteriNextStrongBloat += 1;
+          if (nextNb === "b3" || nextNb === "b4" || nextNb === "b5") reuteriNextIdealBowel += 1;
+        }
+      }
+    }
 
     if (Array.isArray(saved.tags)) {
       saved.tags.forEach((tid) => {
@@ -1083,7 +1215,12 @@ function buildReportText(daysCount) {
     if (c.sitting) summaryParts.push(`着席:${SITTING_LABELS[c.sitting] || c.sitting}`);
     if (c.water) summaryParts.push(`水分:${c.water}杯`);
     summaryParts.push(`採点:${score.total}点(習慣${score.checkedCount}/${HABITS.length})`);
-    if (saved.reuteri) summaryParts.push(`ロイテリ36h:済`);
+    if (saved.reuteri) summaryParts.push(`イヌリンなしロイテリ36h:済`);
+    if (Array.isArray(saved.medsTaken) && saved.medsTaken.length > 0 && typeof getMedsList === "function") {
+      const medsMap = getMedsList();
+      const medNames = saved.medsTaken.map((id) => medsMap.find((m) => m.id === id)?.name).filter(Boolean);
+      if (medNames.length > 0) summaryParts.push(`服薬/漢方:${medNames.join("・")}`);
+    }
 
     dailyLines.push(`■ ${formatDateJapanese(key)}`);
     dailyLines.push(`  ${summaryParts.join(" / ")}`);
@@ -1136,7 +1273,42 @@ function buildReportText(daysCount) {
       lines.push(`・調子が良かった日の習慣: ${topHabits.map(([k, v]) => `${k}(${v}日)`).join("、")}`);
     }
 
-    // Personal FODMAP NG / Limit summary
+    if (reuteriDays > 0) {
+      if (reuteriNextDays > 0) {
+        const nextAvg = reuteriNextBaros.length > 0
+          ? `${Math.round(reuteriNextBaros.reduce((a, b) => a + b, 0) / reuteriNextBaros.length)}%`
+          : "--";
+        const strongTxt = reuteriNextStrongBloat > 0 ? `・うち強い張り${reuteriNextStrongBloat}日` : "";
+        lines.push(`・イヌリンなしロイテリ36h: 摂取 ${reuteriDays}日（翌日の記録 ${reuteriNextDays}日：平均体調 ${nextAvg} ／ 張りあり ${reuteriNextBloat}日${strongTxt} ／ 理想便通 ${reuteriNextIdealBowel}日）`);
+      } else {
+        lines.push(`・イヌリンなしロイテリ36h: 摂取 ${reuteriDays}日（翌日の体調記録はまだなし）`);
+      }
+    }
+
+    // IBS-SSS severity trend summary
+    if (typeof getIbsSssHistory === "function") {
+      const sssHist = getIbsSssHistory().slice().sort((a, b) => a.date.localeCompare(b.date));
+      if (sssHist.length > 0) {
+        const latestSss = sssHist[sssHist.length - 1];
+        const firstSss = sssHist[0];
+        const diffSss = sssHist.length >= 2 ? `（初回${firstSss.total}点から ${latestSss.total - firstSss.total >= 0 ? "+" : ""}${latestSss.total - firstSss.total}点）` : "";
+        lines.push(`・IBS-SSS（国際重症度スコア）: 最新 ${latestSss.total}/500点（${latestSss.severity}・${latestSss.date}）${diffSss}`);
+      }
+    }
+
+    // Meds / Kampo next-day efficacy summary
+    if (typeof computeNextDayEfficacy === "function") {
+      const medRows = computeNextDayEfficacy(daysCount).filter((r) => !r.isReuteri);
+      if (medRows.length > 0) {
+        const medSummaries = medRows.map((r) => {
+          const avgTxt = r.nextAvg !== null ? `翌日平均${r.nextAvg}%` : `服用${r.takenDays}日`;
+          return `${r.name.replace(/^💊\s*/, "")}(${r.takenDays}日・${avgTxt}・${r.verdict.label})`;
+        });
+        lines.push(`・処方薬・漢方の服用と翌日傾向: ${medSummaries.join("、")}`);
+      }
+    }
+
+    // Personal FODMAP NG / Limit / OK summary
     const ratings = getFoodRatings();
     const customFoods = getCustomFoods();
     const ngFoods = [
@@ -1147,17 +1319,30 @@ function buildReportText(daysCount) {
       ...customFoods.filter((c) => c.rating === "limit").map((c) => c.name),
       ...FODMAP_FOODS.filter((f) => ratings[f.id] === "limit").map((f) => f.name)
     ];
+    const okFoods = [
+      ...customFoods.filter((c) => c.rating === "ok").map((c) => c.name),
+      ...FODMAP_FOODS.filter((f) => ratings[f.id] === "ok").map((f) => f.name)
+    ];
     if (ngFoods.length > 0) {
-      lines.push(`・合わない食材（NG記録）: ${ngFoods.slice(0, 10).join("、")}`);
+      const extraNg = ngFoods.length > 10 ? ` ほか${ngFoods.length - 10}品` : "";
+      lines.push(`・合わない食材（NG記録）: ${ngFoods.slice(0, 10).join("、")}${extraNg}`);
     }
     if (limitFoods.length > 0) {
-      lines.push(`・少量OKの食材: ${limitFoods.slice(0, 10).join("、")}`);
+      const extraLimit = limitFoods.length > 10 ? ` ほか${limitFoods.length - 10}品` : "";
+      lines.push(`・少量OKの食材: ${limitFoods.slice(0, 10).join("、")}${extraLimit}`);
+    }
+    if (okFoods.length > 0) {
+      const extraOk = okFoods.length > 8 ? ` ほか${okFoods.length - 8}品` : "";
+      lines.push(`・安心だった食材（◎OK記録）: ${okFoods.slice(0, 8).join("、")}${extraOk}`);
     }
 
     // Consultation checklist based on IBS type & logged patterns
     const consultItems = [];
     if (bloatDays >= 2 || ibsType === "gas") {
       consultItems.push("SIBO/IMO（小腸内細菌・メタン産生菌）や糖質不耐症の可能性・呼気試験の適応、消泡剤（ジメチコン）や漢方（大建中湯等）の相談");
+    }
+    if (reuteriNextBloat >= 2) {
+      consultItems.push("イヌリンなし・乳糖分解済みロイテリ36h摂取の翌日に張りが出やすいため、プロバイオティクスや乳タンパク（カゼイン）との相性について相談");
     }
     if (bowelConstip >= 2 || ibsType === "ibs_c" || ibsType === "ibs_m") {
       consultItems.push("骨盤底筋協調運動障害（出口の詰まり）の有無、粘膜上皮機能変容薬や消化管運動機能調節薬・漢方（桂枝加芍薬湯等）の相談");

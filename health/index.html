@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261224phase" />
+  <link rel="stylesheet" href="style.css?v=20261225refined" />
 </head>
 <body>
   <noscript>
@@ -248,6 +248,7 @@
           <div class="card-header">
             <h2>今日の整え習慣チェック</h2>
             <div class="card-header-right">
+              <button type="button" class="btn btn-ghost btn-xs habit-detail-toggle" id="habitDetailsToggleBtn" aria-pressed="false" title="各習慣の詳しい効能・ポイントの表示を切り替え">📖 効能を表示</button>
               <button type="button" class="ibs-pill-btn" id="habitIbsPill" title="クリックしてIBSタイプを変更">🩺 便秘型</button>
               <span class="badge" id="habitProgressBadge">0 / 15</span>
             </div>
@@ -285,19 +286,23 @@
             <button type="button" class="quick-tool-pill" data-qtool="workout">💪 筋トレ10種</button>
             <button type="button" class="quick-tool-pill" data-qtool="pelvic">🪑 骨盤/座位タイマー</button>
             <button type="button" class="quick-tool-pill" data-qtool="tibet">🧘 チベット</button>
+            <button type="button" class="quick-tool-pill" data-qtool="guthypno">🧠 腸リラックス5分</button>
             <button type="button" class="quick-tool-pill" data-qtool="toilet">🚽 トイレ5分</button>
           </div>
 
           <div class="habit-list" id="habitList">
             <!-- Checkboxes injected by JS -->
           </div>
-          <label class="habit-optional" id="habitReuteriWrap">
-            <input type="checkbox" id="habitReuteri" />
-            <span>
-              <span class="habit-title">🥄 ロイテリ36時間ヨーグルト（常温・小さじ1〜2を食後に様子見）<span class="habit-tier-pill is-avoid" id="habitReuteriBadge">⏸️ 非推奨</span></span>
-              <small id="habitReuteriSub">効能：人由来の乳酸菌で腸内フローラ・バリア機能をサポート（相性に個人差あり・任意）</small>
-            </span>
-          </label>
+          <div class="habit-optional" id="habitReuteriWrap">
+            <label class="habit-optional-main">
+              <input type="checkbox" id="habitReuteri" />
+              <span>
+                <span class="habit-title">🥄 イヌリンなし・ロイテリヨーグルト36時間（夕食後すぐ・常温・小さじ1〜2）<span class="habit-tier-pill is-avoid" id="habitReuteriBadge">⏸️ 非推奨</span></span>
+                <small id="habitReuteriSub">効能：イヌリン不使用（SIBO・ガス腹にやさしい）＋36時間発酵で乳糖・カゼイン分解＆腸内環境・便通・口腔ケアをサポート（相性に個人差あり・任意）</small>
+              </span>
+            </label>
+            <button type="button" class="btn btn-soft btn-xs habit-guide-btn" data-jump-gtab="reuteri">📖 ガイド</button>
+          </div>
         </section>
 
         <!-- Condition Check-in Card -->
@@ -305,12 +310,13 @@
           <div class="card-header">
             <h2>今日の体調チェック</h2>
             <div class="card-header-right">
+              <button type="button" class="btn btn-soft btn-xs sss-dash-btn" id="dashboardSssStatus" data-jump-gtab="ibssss">📊 IBS-SSS：未記録</button>
               <button type="button" class="btn btn-sos btn-xs" id="checkinSosBtn">🆘 つらい時ケア</button>
               <span class="badge" id="conditionBadge">未記録</span>
             </div>
           </div>
 
-          <p class="checkin-benefit-note">💡 <strong>記録の効能</strong>：便通・張り・ストレス・姿勢（猫背/首肩）・食後の眠気（血糖値サイン）・タグを続けることで、自分の「不調の引き金」と「効く習慣」がデータで見える化され、医師への相談もスムーズになります。</p>
+          <p class="checkin-benefit-note">💡 <strong>毎日の記録</strong>で「不調の引き金」と「効く習慣」が見え、受診時のメモも自動生成されます。</p>
 
           <div class="checkin-group">
             <label class="checkin-label">今のコンディション</label>
@@ -383,43 +389,51 @@
             </div>
           </div>
 
-          <div class="checkin-row">
-            <div class="metric-box">
-              <label for="postureLevel">🧍 姿勢・首肩のこり（猫背・スマホ首）</label>
-              <select id="postureLevel" class="select-sm full-width">
-                <option value="">未選択</option>
-                <option value="good">ラク（姿勢よし）</option>
-                <option value="mild">少しこる・猫背気味</option>
-                <option value="strong">つらい（首肩ガチガチ）</option>
-              </select>
-            </div>
-            <div class="metric-box">
-              <label for="sleepyLevel">🌫️ 食後の眠気・ブレインフォグ</label>
-              <select id="sleepyLevel" class="select-sm full-width">
-                <option value="">未選択</option>
-                <option value="none">なし（頭スッキリ）</option>
-                <option value="mild">少し眠い・ぼんやりする</option>
-                <option value="strong">強い眠気・ブレインフォグ</option>
-              </select>
-            </div>
-          </div>
+          <details class="checkin-accordion" id="postureSitAccordion">
+            <summary class="checkin-accordion-summary">
+              <span>🧍 姿勢・食後の眠気・着席時間対策</span>
+              <span class="accordion-meta-badge" id="postureSitSummaryBadge">任意</span>
+            </summary>
+            <div class="checkin-accordion-body">
+              <div class="checkin-row">
+                <div class="metric-box">
+                  <label for="postureLevel">🧍 姿勢・首肩のこり（猫背・スマホ首）</label>
+                  <select id="postureLevel" class="select-sm full-width">
+                    <option value="">未選択</option>
+                    <option value="good">ラク（姿勢よし）</option>
+                    <option value="mild">少しこる・猫背気味</option>
+                    <option value="strong">つらい（首肩ガチガチ）</option>
+                  </select>
+                </div>
+                <div class="metric-box">
+                  <label for="sleepyLevel">🌫️ 食後の眠気・ブレインフォグ</label>
+                  <select id="sleepyLevel" class="select-sm full-width">
+                    <option value="">未選択</option>
+                    <option value="none">なし（頭スッキリ）</option>
+                    <option value="mild">少し眠い・ぼんやりする</option>
+                    <option value="strong">強い眠気・ブレインフォグ</option>
+                  </select>
+                </div>
+              </div>
 
-          <div class="metric-box">
-            <label for="sittingHours">🪑 1日の着席時間（学校＋家勉強などの目安）</label>
-            <select id="sittingHours" class="select-sm full-width">
-              <option value="">未選択</option>
-              <option value="short">少なめ（6時間未満・よく動いた）</option>
-              <option value="mid">ふつう（6〜8時間）</option>
-              <option value="long">長め（8〜10時間）</option>
-              <option value="very_long">とても長い（10時間以上・座りっぱなし）</option>
-            </select>
-            <div class="sitting-actions-wrap">
-              <span class="metric-hint">実施した着席対策（複数タップOK）</span>
-              <div class="tag-selector" id="sittingActionSelector">
-                <!-- Sitting countermeasures injected by JS -->
+              <div class="metric-box">
+                <label for="sittingHours">🪑 1日の着席時間（学校＋家勉強などの目安）</label>
+                <select id="sittingHours" class="select-sm full-width">
+                  <option value="">未選択</option>
+                  <option value="short">少なめ（6時間未満・よく動いた）</option>
+                  <option value="mid">ふつう（6〜8時間）</option>
+                  <option value="long">長め（8〜10時間）</option>
+                  <option value="very_long">とても長い（10時間以上・座りっぱなし）</option>
+                </select>
+                <div class="sitting-actions-wrap">
+                  <span class="metric-hint">実施した着席対策（複数タップOK）</span>
+                  <div class="tag-selector" id="sittingActionSelector">
+                    <!-- Sitting countermeasures injected by JS -->
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          </details>
 
           <div class="metric-box water-metric-box">
             <div class="water-metric-top">
@@ -430,7 +444,7 @@
                 <button type="button" class="step-btn" id="waterPlus" aria-label="水分を増やす">＋</button>
               </div>
             </div>
-            <span class="metric-hint">効能：◎最も効果的なのは人肌〜温かい無糖飲料（白湯・ほうじ茶・麦茶・ルイボス・ミント・無糖生姜湯）のこまめな補給で、腸の血流・便の水分・MMC・自律神経を最大限に整えます（暑い日や外出先では常温〜やや冷たい水もひと口ずつならOK）</span>
+            <span class="metric-hint">◎ベスト：人肌〜温かい無糖飲料（白湯・ほうじ茶・麦茶・ルイボス・ミント・無糖生姜湯）をこまめに補給</span>
           </div>
 
           <!-- Simple Mode Meal & Snack Time MMC Tracker -->
@@ -479,12 +493,40 @@
             </div>
           </div>
 
-          <div class="checkin-group">
-            <label class="checkin-label">🏷️ 症状・きっかけタグ（ワンタップ）</label>
-            <div class="tag-selector" id="symptomTagSelector">
-              <!-- Quick tags injected by JS -->
+          <details class="checkin-accordion" id="symptomTagAccordion">
+            <summary class="checkin-accordion-summary">
+              <span>🏷️ 症状・きっかけタグ（ワンタップ）</span>
+              <span class="accordion-meta-badge" id="symptomTagCountBadge">0件</span>
+            </summary>
+            <div class="checkin-accordion-body">
+              <div class="tag-selector" id="symptomTagSelector">
+                <!-- Quick tags injected by JS -->
+              </div>
             </div>
-          </div>
+          </details>
+
+          <details class="checkin-accordion" id="medsAccordion">
+            <summary class="checkin-accordion-summary">
+              <span>💊 処方薬・漢方・ロイテリ36h 効き目チェック</span>
+              <span class="accordion-meta-badge" id="medsCountBadge">0件</span>
+            </summary>
+            <div class="checkin-accordion-body meds-tracker-group">
+              <div class="tag-selector" id="medsChipsWrap">
+                <!-- Med toggle chips injected by JS -->
+              </div>
+              <div class="meds-benefit-box" id="medsBenefitBox" hidden>
+                <!-- Selected meds benefits injected by JS -->
+              </div>
+              <form class="med-add-form" id="addMedForm">
+                <input type="text" id="customMedName" class="input" placeholder="自分の薬・漢方・サプリを追加（例：イリボー、リンゼス）" />
+                <input type="text" id="customMedBenefit" class="input med-benefit-input" placeholder="効能メモ（任意：例 便通・下痢止め）" />
+                <button type="submit" class="btn btn-soft btn-xs">＋ 追加</button>
+              </form>
+              <div class="meds-efficacy-list" id="medsEfficacyList">
+                <!-- Next-day efficacy comparison injected by JS -->
+              </div>
+            </div>
+          </details>
 
           <div class="checkin-group">
             <label class="checkin-label" for="dailyMemo">体調・食事メモ（気づき）</label>
@@ -734,6 +776,7 @@
           <button type="button" class="chip" data-ttab="workout">💪 自律神経筋トレ</button>
           <button type="button" class="chip" data-ttab="pelvic">🪑 骨盤底筋・座位リセット</button>
           <button type="button" class="chip" data-ttab="tibet">🧘 チベット体操</button>
+          <button type="button" class="chip" data-ttab="guthypno">🧠 腸リラックス5分</button>
           <button type="button" class="chip" data-ttab="toilet">🚽 朝のトイレ5分</button>
         </div>
 
@@ -1066,6 +1109,52 @@
           </div>
         </div>
 
+        <!-- Tool Tab 2.5: Gut-Directed Relaxation (5-min Guided Session) -->
+        <div class="guide-panel" data-tpanel="guthypno" hidden>
+          <div class="gut-hypno-box">
+            <div class="gut-hypno-head">
+              <div>
+                <h3 class="gut-hypno-title">🧠 腸指向性リラクゼーション（脳腸ケア）</h3>
+                <p class="subtle-text">国際ガイドラインで強く推奨される「腸指向性催眠療法」を応用し、内臓知覚過敏（痛みの音量）を静かに下げます。</p>
+              </div>
+              <div class="gut-hypno-mode-chips" role="group" aria-label="所要時間切替">
+                <button type="button" class="chip active" data-ghmode="5m">5分（標準）</button>
+                <button type="button" class="chip" data-ghmode="2m">2分（時短）</button>
+              </div>
+            </div>
+
+            <div class="gut-hypno-stage-wrap">
+              <div class="gut-hypno-orb" id="gutHypnoOrb">
+                <span class="gut-hypno-clock" id="gutHypnoClock">01:00</span>
+              </div>
+              <div class="gut-hypno-dots" id="gutHypnoDots"></div>
+              <h4 class="gut-hypno-stage-title" id="gutHypnoStageTitle">① 横隔膜呼吸・肩の脱力</h4>
+              <p class="gut-hypno-cue" id="gutHypnoCue"></p>
+              <div class="gut-hypno-image" id="gutHypnoImage"></div>
+            </div>
+
+            <div class="barometer-track" style="margin: 10px 0;">
+              <div class="barometer-fill" id="gutHypnoBar" style="width: 0%"></div>
+            </div>
+
+            <div class="toilet-timer-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="gutHypnoStartBtn">▶️ スタート</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="gutHypnoSkipBtn">⏭️ 次のステップ</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="gutHypnoResetBtn">🔄 リセット</button>
+              <div class="spacer"></div>
+              <button type="button" class="btn btn-soft btn-sm" id="gutHypnoMarkHabitBtn">✅ リラックス習慣を完了</button>
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <h3>🌿 効果を高めるコツ（就寝前・緊張時がおすすめ）</h3>
+            <ul>
+              <li><strong>「上手にイメージしよう」と力まない</strong>：ぼんやり温かさを感じるだけで十分、副交感神経が優位になります。</li>
+              <li><strong>週3〜5回・2〜4週間続ける</strong>：1回でも落ち着きますが、繰り返すことで脳から腸への過敏な警報回路そのものが静まりやすくなります。</li>
+            </ul>
+          </div>
+        </div>
+
         <!-- Tool Tab 3: Morning Toilet 5-min Timer -->
         <div class="guide-panel" data-tpanel="toilet" hidden>
           <div class="toilet-timer-box">
@@ -1190,6 +1279,8 @@
           <button type="button" class="chip" data-gtab="schoolgas">🏫 学校・ガス漏れ対策</button>
           <button type="button" class="chip" data-gtab="fodmap">🥗 FODMAP食材検索</button>
           <button type="button" class="chip" data-gtab="recipes">🥣 レシピ・飲み物</button>
+          <button type="button" class="chip" data-gtab="reuteri">🥄 ロイテリ36h徹底ガイド</button>
+          <button type="button" class="chip" data-gtab="ibssss">📊 IBS-SSS重症度</button>
           <button type="button" class="chip" data-gtab="mmc">🧹 MMC（腸のお掃除）</button>
         </div>
 
@@ -1334,7 +1425,7 @@
                 </div>
                 <p class="roadmap-why"><strong>🩺 症状の目安：</strong>食後すぐ〜2時間以内にお腹がパンパンに張る・ゴロゴロ鳴る・おならや学校でのガス漏れ不安が強い・ヨーグルトや食物繊維や玉ねぎで逆に悪化する。</p>
                 <ul>
-                  <li><strong>🛠️ 対策：</strong>2〜4週間限定で高FODMAP（玉ねぎ・にんにく・きのこ・小麦・豆類・乳糖・人工甘味料）を控え、白米・卵・魚肉・低FODMAP野菜中心に。食間はペパーミントティーや無糖の薄め生姜湯＋MMC徹底。改善が乏しければ消化器内科でSIBO呼気試験・消泡剤・漢方（大建中湯等）を相談。</li>
+                  <li><strong>🛠️ 対策：</strong>2〜4週間限定で高FODMAP（玉ねぎ・にんにく・きのこ・小麦・豆類・乳糖・人工甘味料）を控え、白米・卵・魚肉・低FODMAP野菜中心に。食間はペパーミントティーや無糖の薄め生姜湯＋MMC徹底（※イヌリンなし・ロイテリヨーグルト36時間は乳糖分解済みのため、希望すれば小さじ1〜2を食後に相性テスト可。張りが増えるなら中止）。改善が乏しければ消化器内科でSIBO呼気試験・消泡剤・漢方（大建中湯等）を相談。</li>
                   <li><strong>✨ どのように改善するか：</strong>小腸に増えた細菌・古細菌（SIBO/IMO）の「エサ」を一時的に断つことで、小腸内での急激な水素・メタン・硫化水素ガスの産生と浸透圧による水分引き込みが急減 → パンパンに引き伸ばされていた腸壁の炎症と「内臓知覚過敏（痛みの音量）」が静まり、食後の張り・下痢・ガス漏れ不安が鎮静化する。</li>
                   <li><strong>➡ 次へ進むサイン：</strong>2〜4週間で張りやガスが明らかに軽くなったら Phase 4（再導入）へ（※変化が乏しい時は受診用メモで消化器内科へ相談）。</li>
                 </ul>
@@ -1342,6 +1433,7 @@
                   <button type="button" class="btn btn-primary btn-xs" data-set-phase="p3">🧭 今のフェーズを Phase 3 に設定</button>
                   <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="fodmap">🥗 FODMAP食材検索</button>
                   <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="recipes">🍵 飲み物・レシピ</button>
+                  <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="reuteri">🥄 ロイテリ36hガイド</button>
                 </div>
               </div>
 
@@ -1352,13 +1444,14 @@
                 </div>
                 <p class="roadmap-why"><strong>🩺 症状の目安：</strong>強い張り・腹痛・便通の乱れが落ち着き（体調70%以上の日が増えた）、食事制限を緩めて食べられる食材や体力・ストレス耐性を広げたい段階。</p>
                 <ul>
-                  <li><strong>🛠️ 対策：</strong>控えていたFODMAP食材を1品ずつ少量からテストして「◎OK／△少量／✕NG」を特定。水溶性食物繊維（PHGG・サイリウム）や菌株指定プロバイオティクス・ロイテリ36hを極少量から相性確認。有酸素運動・チベット体操・自律神経筋トレを週数回プラス。</li>
+                  <li><strong>🛠️ 対策：</strong>控えていたFODMAP食材を1品ずつ少量からテストして「◎OK／△少量／✕NG」を特定。水溶性食物繊維（PHGG・サイリウム）や菌株指定プロバイオティクス・イヌリンなしロイテリヨーグルト36時間を極少量から相性確認。有酸素運動・チベット体操・自律神経筋トレを週数回プラス。</li>
                   <li><strong>✨ どのように改善するか：</strong>出口と小腸が落ち着いた状態で多様な食材と水溶性食物繊維を戻すことで、腸内細菌の多様性が回復し短鎖脂肪酸（酪酸など）が増えて腸粘膜のバリア機能が強化される → 運動でぜん動・血流・副交感神経が底上げされ、多少のストレスや外食でもぶり返しにくい「強い腸（寛解維持）」が定着する。</li>
                   <li><strong>➡ 次へ進むサイン：</strong>体調が揺れた数日だけ Phase 1（消化力・呼吸）や Phase 2（MMC・トイレ）に戻してリセットすればOK。</li>
                 </ul>
                 <div class="roadmap-actions">
                   <button type="button" class="btn btn-primary btn-xs" data-set-phase="p4">🧭 今のフェーズを Phase 4 に設定</button>
                   <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="fodmap">📝 マイ相性リストを作る</button>
+                  <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="reuteri">🥄 ロイテリ36h徹底ガイド</button>
                 </div>
               </div>
             </div>
@@ -1368,7 +1461,7 @@
           <div class="guide-card fodmap-avoid">
             <h3>⚠️ やってはいけない順番（よくある落とし穴）</h3>
             <ul>
-              <li><strong>張り・便秘が強いまま、ヨーグルト・納豆・食物繊維・オリゴ糖を増やす</strong> → SIBOや停滞があると善玉菌のエサが小腸で急激に発酵し、ガスが爆発しやすい（Phase 2〜3で落ち着かせてから少量ずつ）。</li>
+              <li><strong>張り・便秘が強いまま、通常のヨーグルト・イヌリン・納豆・食物繊維・オリゴ糖を増やす</strong> → SIBOや停滞があると乳糖や善玉菌のエサが小腸で急激に発酵し、ガスが爆発しやすい（イヌリンなし・ロイテリ36時間でも、強い詰まりや張りがある間は無理せず、落ち着いてから小さじ1〜2で様子見）。</li>
               <li><strong>早食い・緊張・食事中のがぶ飲みのまま、低FODMAPだけ厳格にやる</strong> → 消化力が落ちたままだとタンパク質が未消化になり、悪玉菌が腐敗ガスを作る（まずPhase 1を土台に）。</li>
               <li><strong>低FODMAPの制限期を何ヶ月も続ける</strong> → 腸内細菌の多様性が失われ、少しの刺激で反応しやすい腸になる（2〜4週間を目安にPhase 4へ）。</li>
               <li><strong>初日から100点満点を目指して頑張りすぎる</strong> → プレッシャーで交感神経が優位になり、胃腸の動きと消化力がさらに落ちる（6〜7割の力で継続がベスト）。</li>
@@ -1423,14 +1516,35 @@
             </div>
 
             <div class="guide-card">
-              <h3>💊 ② 医療機関の薬・漢方を「悪循環のブレーキ」として使う</h3>
-              <p class="ibs-sub-note">日本消化器病学会 IBS診療ガイドラインに基づく段階的治療。セルフケアだけで耐え続けるより、薬を補助輪にして悪循環を断つと回復が早くなります。</p>
+              <h3>💊 ② 医療機関で処方される主な薬・漢方（知識リファレンス）</h3>
+              <p class="ibs-sub-note">日本消化器病学会 IBS診療ガイドラインに基づく代表的な処方薬です。薬は医師が診断・処方するものですが、名前と働きを知っておくと診察時の相談や服薬記録がスムーズになります。</p>
               <ul>
-                <li><strong>ベースとなる薬</strong>：<strong>消化管運動機能調節薬</strong>（トリメブチン等：動きすぎ・停滞を調整）、<strong>高分子重合体</strong>（ポリカルボフィルカルシウム：便の水分調整）、<strong>消泡剤</strong>（ジメチコン：ガスの泡をつぶす）。</li>
-                <li><strong>便秘型（IBS-C）</strong>：粘膜上皮機能変容薬（ルビプロストン、リナクロチド）、胆汁酸トランスポーター阻害薬（エロビキシバット）などで水分分泌と動きを自然に促す。</li>
-                <li><strong>下痢型（IBS-D）</strong>：セロトニン受容体拮抗薬（ラモセトロン：急な下痢・腹痛を強力に抑制）。海外ガイドラインでは非吸収性抗菌薬（リファキシミン）も強い推奨（※日本国内では専門外来で相談）。</li>
-                <li><strong>漢方薬（体質に合わせて）</strong>：<strong>桂枝加芍薬湯</strong>（IBSの基本）、<strong>大建中湯</strong>（冷え・強い張り・ガス）、<strong>桂枝加芍薬大黄湯</strong>（便秘＋腹痛）、<strong>半夏瀉心湯</strong>（ストレス性下痢・みぞおちのつかえ）。</li>
-                <li><strong>神経調節薬（低用量）</strong>：難治例では「うつ治療」ではなく、<strong>腸の知覚過敏（痛みの音量設定）を直接下げる</strong>目的で少量使われることがあります。</li>
+                <li><strong>全タイプ共通のベース薬</strong>：
+                  <strong>ポリフル／コロネル</strong>（ポリカルボフィルカルシウム：下痢は固め、便秘は柔らかくする水分調整薬）、
+                  <strong>セレキノン</strong>（トリメブチン：腸の動きすぎ・停滞を調整）、
+                  <strong>ガスコン</strong>（ジメチコン：ガスの泡をつぶして張りを和らげる）、
+                  整腸剤（<strong>ミヤBM</strong>・ビオフェルミン等）。
+                </li>
+                <li><strong>便秘型（IBS-C）の主な処方薬</strong>：
+                  <strong>リンゼス</strong>（リナクロチド：水分分泌＋大腸の痛みの過敏さも和らげる第一選択）、
+                  <strong>アミティーザ</strong>（ルビプロストン）、
+                  <strong>グーフィス</strong>（エロビキシバット）、
+                  <strong>モビコール</strong>（マクロゴール：便を自然に柔らかくする）。
+                </li>
+                <li><strong>下痢型（IBS-D）の主な処方薬</strong>：
+                  <strong>イリボー</strong>（ラモセトロン：急な下痢・便意切迫・腹痛を抑える第一選択／女性は低用量から慎重投与）。
+                </li>
+                <li><strong>急な腹痛の頓用</strong>：
+                  <strong>ブスコパン／チアトン</strong>（腸のけいれんによる差し込み痛を抑える ※便秘時は常用を避ける）。
+                </li>
+                <li><strong>漢方薬（体質・症状に合わせて）</strong>：
+                  <strong>桂枝加芍薬湯</strong>（IBSの基本：腹痛・張り・しぶり腹）、
+                  <strong>大建中湯</strong>（冷え・強い張り・ガス・便秘傾向）、
+                  <strong>桂枝加芍薬大黄湯</strong>（腹痛＋強めの便秘）、
+                  <strong>半夏瀉心湯</strong>（ストレス性下痢・みぞおちのつかえ・ゴロゴロ音）、
+                  <strong>柴胡桂枝湯／半夏厚朴湯</strong>（緊張・予期不安・自律神経の揺れが強い時）。
+                </li>
+                <li><strong>神経調節薬（低用量）</strong>：難治例では「うつ治療」ではなく、<strong>腸の知覚過敏（痛みの音量設定）を直接下げる</strong>目的で少量処方されることがあります。</li>
               </ul>
               <div class="roadmap-actions" style="margin-top:10px;">
                 <button type="button" class="btn btn-primary btn-xs" data-open-report="true">📋 受診用メモ（相談チェック付き）を作成</button>
@@ -1457,6 +1571,7 @@
               <ul>
                 <li><strong><em>Bifidobacterium infantis</em> 35624</strong>：IBS全般の症状・腹痛・張り・ガスの軽減で強い臨床データ。</li>
                 <li><strong><em>Lactobacillus plantarum</em> 299v</strong>：腹痛の頻度・強さと膨満感の軽減。</li>
+                <li><strong><em>Limosilactobacillus reuteri</em> DSM 17938（イヌリンなし・36時間発酵など）</strong>：ヒト由来の乳酸菌。イヌリンを使わず乳糖を分解する36時間発酵ならSIBO・ガス腹にも比較的試しやすいが、相性差やダイオフ反応もあるため常温・小さじ1〜2を食後から確認。</li>
                 <li><strong><em>Saccharomyces boulardii</em> 等</strong>：感染後IBSや下痢型での研究例あり。</li>
               </ul>
             </div>
@@ -2143,8 +2258,137 @@
               <li><strong>タイムティー／オレガノティー（無糖・薄め）</strong>：<br>✨ <strong>効能</strong>：チモール・カルバクロール等の穏やかな抗菌成分を含み、SIBO時の食間サポートに向きます（※濃縮オイルやサプリは刺激が強いため自己判断は避け、薄めのお茶で少量から）。</li>
               <li><strong>カモミールティー（無糖・薄め少量）</strong>：<br>✨ <strong>効能</strong>：やさしい香りと鎮静作用で交感神経の高ぶり・胃腸の緊張をゆるめます（※濃いめ・多量は高FODMAP寄りで張る人もいるため少量で相性確認を）。</li>
               <li><strong>⚠️ 避けたい飲み物</strong>：甘い飲料・はちみつ入り・果汁・人工甘味料入り（ゼロカロリー）、炭酸・冷たい飲料（菌のエサ・血糖値スパイク・腸の冷えの原因に）。</li>
-              <li><strong>ロイテリ36時間ヨーグルト（プロバイオティクス）</strong>：<br>✨ <strong>効能</strong>：人由来の乳酸菌で腸内フローラ・バリア機能をサポート（相性に個人差あり。イヌリンやオリゴ糖は入れず、常温で<strong>小さじ1〜2杯を食後</strong>に試して様子見）。</li>
+              <li><strong>イヌリンなし・ロイテリヨーグルト36時間（プロバイオティクス）</strong>：<br>✨ <strong>効能</strong>：高FODMAPのイヌリンを入れず牛乳の乳糖のみで36時間発酵させるため、SIBO・ガス腹を悪化させにくく、乳糖・カゼインが分解されてお腹にやさしいのが特長。ヒト由来のロイテリ菌（DSM 17938等）が腸内環境・便通・口腔ケア・免疫バランスをサポートします（相性に個人差あり。<strong>夕食の食後すぐ</strong>に常温で<strong>小さじ1〜2杯</strong>から様子見。衛生管理を徹底し、妊娠中の方は控えてください）。 <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="reuteri">🥄 徹底ガイドを見る</button></li>
             </ul>
+          </div>
+        </div>
+
+        <!-- Tab 1.5: 36-Hour Inulin-Free L. Reuteri Yogurt Complete Guide -->
+        <div class="guide-panel" data-gpanel="reuteri" hidden>
+          <div class="ibs-record-trend-box">
+            <strong>🥄 イヌリンなし・36時間ロイテリヨーグルト徹底ガイド（小伝馬子さん式）</strong><br>
+            高FODMAPのイヌリンを使わず、成分無調整牛乳の<strong>乳糖のみをエサに36時間じっくり発酵</strong>させることで、SIBO・ガス腹を悪化させにくく、乳糖・カゼインが分解されたお腹にやさしい高密度ヨーグルトを作る実践ガイドです。
+          </div>
+
+          <div class="guide-card">
+            <h3>✨ 1. 期待される効能と「イヌリンなし」のメリット</h3>
+            <ul>
+              <li><strong>SIBO・ガス腹を悪化させにくい</strong>：原典レシピで使うイヌリンは高FODMAP（水溶性食物繊維）のため、SIBOやIBSの人はかえってガス・張りが爆発しやすい傾向があります。イヌリンを抜くことで<strong>お腹を張らせずに善玉菌を補給</strong>できます。</li>
+              <li><strong>乳糖・カゼインの分解でお腹にやさしい</strong>：36時間の発酵で牛乳中の乳糖の大部分が消費され、カゼイン（乳タンパク）も変性・分解が進むため、普通の牛乳やヨーグルトで不調が出やすい人でも試しやすいのが特長です。</li>
+              <li><strong>腸内環境・悪玉菌抑制・便通サポート</strong>：ヒト由来のロイテリ菌（オハヨー製は主に <strong>DSM 17938株</strong>）は小腸で抗菌物質（ロイテリン等）を産生し、悪玉菌の抑制や便通リズムのサポートに役立ちます。</li>
+              <li><strong>口腔ケア・免疫バランスのサポート</strong>：DSM 17938株は、歯ぐき・口内の菌バランス維持や腸管免疫の調整作用でも広く研究されています。</li>
+              <li><strong>※ 原典（デイビス博士・イヌリンあり）との違い</strong>：オキシトシン分泌・肌・骨密度などで注目されるのは主に別株（ATCC PTA 6475株）や動物実験の知見が中心です。<strong>「ガス腹・SIBO・便通・口腔ケア」</strong>が目的なら、このイヌリンなしレシピが安全で続けやすい選択です。</li>
+            </ul>
+          </div>
+
+          <div class="guide-card">
+            <h3>⏰ 2. 食べるタイミング徹底分析（いつ食べるのがベスト？）</h3>
+            <p>結論：<strong>「夕食の食後すぐ（就寝3〜4時間前まで）」に、常温で小さじ1〜2杯から</strong>が最も安全で効果的です。</p>
+            <div class="fodmap-grid">
+              <div class="guide-card fodmap-good">
+                <h3>◎ ベスト〜OKなタイミング</h3>
+                <ul>
+                  <li><strong>夕食の食後すぐ（◎ 総合1位）</strong>：食事で胃酸が薄まり（pH 3〜4）生菌が届きやすい＋夜間12時間MMCも守れる＋万が一の張りやガスが出ても<strong>自宅なので安心</strong>（睡眠・口腔ケアとも好相性）。</li>
+                  <li><strong>昼食の食後すぐ（〇 2位）</strong>：1日で最も消化力が高い時間帯。在宅ワーク・休日・夕食が遅くなりがちな人におすすめ。</li>
+                  <li><strong>朝食の食後すぐ（△ 条件付き）</strong>：すでに相性OK確認済みの便秘型なら朝の排便リズム作りに可（※冷えやすく、午前中の外出中に張るリスクあり）。</li>
+                </ul>
+              </div>
+              <div class="guide-card fodmap-avoid">
+                <h3>✕ 避けたいタイミング</h3>
+                <ul>
+                  <li><strong>食間・おやつ・就寝直前（空腹時）</strong>：カロリー・脂質で<strong>MMC（小腸のお掃除波）が即リセット</strong>される上、空腹時は胃酸が最も強く（pH 1〜2）菌が弱りやすい。</li>
+                  <li><strong>食前（食事の最初）</strong>：胃酸が強く、温かい汁物から始める「消化力・血糖値ケア」の流れも崩れやすい。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <h3>🧭 3. フェーズ別の評価と「失敗しない3日間テスト」</h3>
+            <ul>
+              <li><strong>Phase 1（消化力・自律神経）</strong>：<strong>⏸️ まだお休み推奨</strong>（まずは噛む・食前呼吸・睡眠の土台づくりを優先）。</li>
+              <li><strong>Phase 2（出口開通・MMC）</strong>：<strong>🧪 少量様子見OK</strong>（便通が動き始めたら夕食後に小さじ1〜2で相性確認。強い詰まりの日はお休み）。</li>
+              <li><strong>Phase 3（SIBO・ガス鎮静）</strong>：<strong>🧪 少量テストOK</strong>（イヌリンなし・乳糖分解済みのため少量テスト可。合う人もいれば一時的に張る人もいるため2〜3日で判断）。</li>
+              <li><strong>Phase 4（再導入・菌活・維持）</strong>：<strong>⭐ 推奨</strong>（張りが落ち着いたベストタイミング。問題なければ大さじ1〜2程度まで増やして習慣化）。</li>
+            </ul>
+            <div class="fodmap-hidden-tip">
+              <strong>📝 初回3日間テストの手順：</strong>① 休日や翌日に予定がない日の<strong>夕食後すぐ</strong>に、常温で<strong>小さじ1杯</strong>からスタート → ② 翌朝の便通・張り・ガス・眠気をアプリに記録 → ③ 2〜3日問題なければ小さじ2 → 大さじ1〜2（30〜50g）へ。強い張り・腹痛・下痢が続く場合は無理せず中止してください。
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <h3>🥛 4. 基本レシピ（イヌリンなし・36時間発酵）</h3>
+            <ul>
+              <li><strong>材料</strong>：成分無調整の普通の牛乳 <strong>1000ml</strong>（※低温殺菌牛乳・加工乳はNG）＋ オハヨー「<strong>ロイテリ乳酸菌ヨーグルト</strong>」1個（約80〜100g）※イヌリンは入れません。</li>
+              <li><strong>① 室温に戻す</strong>：牛乳とヨーグルトを冷蔵庫から出し、約1時間おいて室温になじませます。</li>
+              <li><strong>② 混ぜる</strong>：牛乳パックから100mlほど減らし、ヨーグルト1個を投入。熱湯消毒したスプーンで混ぜるか、パックの口をしっかり押さえて上下左右に30秒ほど振ります。</li>
+              <li><strong>③ 36時間発酵</strong>：パックの口を閉じ、ヨーグルトメーカーで <strong>40℃・36時間</strong> にセットします。</li>
+              <li><strong>④ 冷却して完成</strong>：36時間後に取り出し、粗熱をとってから冷蔵庫でしっかり冷やすと落ち着いて固まります。</li>
+            </ul>
+          </div>
+
+          <div class="guide-card fodmap-avoid">
+            <h3>⚠️ 5. 効果を引き出すコツ &amp; 安全・衛生の注意点</h3>
+            <ul>
+              <li><strong>必ず「常温」で食べる</strong>：冷蔵庫から出して15〜30分置くのがベスト。冷たいままだと腸のけいれん・張りを招き、電子レンジ加熱は菌が死ぬためNGです。</li>
+              <li><strong>熱い飲み物・抗菌ハーブはずらす</strong>：60℃以上の熱いお茶を直後に飲むと菌が弱ります。ペパーミント・タイム等の抗菌ハーブティーは食後すぐを避け、<strong>食間（90分以降）のMMCタイム</strong>に飲みましょう。</li>
+              <li><strong>高FODMAPを足さない</strong>：はちみつ・オリゴ糖・りんご等をトッピングするとイヌリンなしの意味が薄れるため、基本は<strong>プレーンのまま</strong>が安全です。</li>
+              <li><strong>衛生管理を徹底する</strong>：36時間の保温は雑菌リスクもあるため、牛乳パックのまま調理し器具は熱湯消毒を。種菌の使い回しは<strong>3〜4回まで</strong>にとどめ、異臭・変色・カビがあれば必ず廃棄してください。</li>
+              <li><strong>妊娠中・持病のある方</strong>：妊娠中は36時間発酵ロイテリヨーグルトを控えるよう注意喚起されています。免疫力が低下している方や基礎疾患のある方は事前に医師へご相談ください。</li>
+            </ul>
+          </div>
+
+          <div class="roadmap-actions">
+            <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="roadmap">🗺️ 改善ロードマップ</button>
+            <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="mmc">🧹 MMCガイド</button>
+            <button type="button" class="btn btn-soft btn-xs" data-jump-gtab="fodmap">🥗 FODMAP食材検索</button>
+          </div>
+        </div>
+
+        <!-- Tab 1.8: IBS-SSS International Severity Score -->
+        <div class="guide-panel" data-gpanel="ibssss" hidden>
+          <div class="ibs-record-trend-box">
+            <strong>📊 国際標準 IBS-SSS（IBS重症度スコア・500点満点）</strong><br>
+            世界中の消化器内科・臨床試験で使われる客観指標です。<strong>週1回</strong>記録すると、<strong>重症(300〜) → 中等症(175〜299) → 軽症(75〜174) → 寛解域(〜74)</strong>への回復が一目で分かり、受診レポートにも自動反映されます（<strong>50点以上の低下</strong>が臨床的な有意改善の目安）。
+          </div>
+
+          <form class="guide-card sss-form" id="ibsSssForm">
+            <h3>📝 現在の状態を5問でチェック（直近10日間の振り返り）</h3>
+            <div class="sss-q">
+              <label for="sssPainSeverity">1. 腹痛の強さ（0=なし 〜 100=耐えがたい）<strong id="sssPainSeverityVal">0点</strong></label>
+              <input type="range" id="sssPainSeverity" min="0" max="100" step="5" value="20" />
+            </div>
+            <div class="sss-q">
+              <label for="sssPainDays">2. 過去10日間で腹痛があった日数（0〜10日 × 10点）<strong id="sssPainDaysVal">0日（0点）</strong></label>
+              <input type="range" id="sssPainDays" min="0" max="10" step="1" value="2" />
+            </div>
+            <div class="sss-q">
+              <label for="sssBloatSeverity">3. お腹の張り（膨満感）の強さ（0=なし 〜 100=非常に強い）<strong id="sssBloatSeverityVal">0点</strong></label>
+              <input type="range" id="sssBloatSeverity" min="0" max="100" step="5" value="30" />
+            </div>
+            <div class="sss-q">
+              <label for="sssBowelDissat">4. 排便習慣への不満度（0=とても満足 〜 100=とても不満）<strong id="sssBowelDissatVal">0点</strong></label>
+              <input type="range" id="sssBowelDissat" min="0" max="100" step="5" value="40" />
+            </div>
+            <div class="sss-q">
+              <label for="sssLifeImpact">5. IBSによる日常生活・仕事/学校への支障度（0=なし 〜 100=非常に支障）<strong id="sssLifeImpactVal">0点</strong></label>
+              <input type="range" id="sssLifeImpact" min="0" max="100" step="5" value="30" />
+            </div>
+
+            <div class="sss-preview-bar">
+              <div>
+                <span class="subtle-text">合計スコア：</span>
+                <strong id="sssTotalPreview">140 / 500点</strong>
+                <span class="sss-level-pill is-mild" id="sssLevelPreview">🌿 軽症</span>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">💾 この日のスコアを記録</button>
+            </div>
+          </form>
+
+          <div class="guide-card">
+            <h3>📈 回復の推移（IBS-SSS 履歴）</h3>
+            <p class="subtle-text" id="sssTrendSummary"></p>
+            <div class="sss-history-list" id="sssHistoryList"></div>
           </div>
         </div>
 
@@ -2206,6 +2450,10 @@
             <div class="fodmap-hidden-tip">
               <strong>🍜 日本食・外食の「隠れFODMAP」に注意：</strong>市販のめんつゆ・焼肉のタレ・カレールー・ドレッシングには玉ねぎ／にんにくエキスや果糖ブドウ糖液糖が多く含まれます。外食やコンビニは<strong>「焼き魚定食」「塩おにぎり＋ゆで卵」</strong>などシンプルな素材が安心です。
             </div>
+          </div>
+
+          <div class="fodmap-challenge-box" id="fodmapChallengeBox">
+            <!-- 3-day single-food reintroduction challenge injected by JS -->
           </div>
 
           <div class="fodmap-toolbar">
@@ -2285,6 +2533,7 @@
           <button type="button" class="chip" data-sosmode="school">🏫 学校・静かな場所でガス不安</button>
           <button type="button" class="chip" data-sosmode="pain">🩹 腹痛・キリキリ／下痢</button>
           <button type="button" class="chip" data-sosmode="constip">🪨 出ない・重だるい</button>
+          <button type="button" class="chip" data-sosmode="cbt">💭 予期不安リセット(CBT)</button>
         </div>
 
         <div class="sos-steps-wrap" id="sosStepsWrap">
@@ -2292,6 +2541,7 @@
         </div>
 
         <div class="sos-quick-actions">
+          <button type="button" class="btn btn-soft btn-sm" id="sosOpenGutHypnoBtn">🧠 5分・腸リラックス</button>
           <button type="button" class="btn btn-soft btn-sm" id="sosOpenBreatheBtn">🫧 4-7-8 深呼吸タイマー</button>
           <button type="button" class="btn btn-soft btn-sm" id="sosOpenPelvicBtn">🪑 骨盤底筋・脱力タイマー</button>
           <button type="button" class="btn btn-soft btn-sm" id="sosOpenPostureBtn">🧍 姿勢リセット体操</button>
@@ -2308,13 +2558,14 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=20261224phase"></script>
-  <script src="js/store.js?v=20261224phase"></script>
-  <script src="js/timeline.js?v=20261224phase"></script>
-  <script src="js/dashboard.js?v=20261224phase"></script>
-  <script src="js/animations.js?v=20261224phase"></script>
-  <script src="js/mountain.js?v=20261224phase"></script>
-  <script src="js/modals.js?v=20261224phase"></script>
-  <script src="js/app.js?v=20261224phase"></script>
+  <script src="js/data.js?v=20261225refined"></script>
+  <script src="js/store.js?v=20261225refined"></script>
+  <script src="js/timeline.js?v=20261225refined"></script>
+  <script src="js/dashboard.js?v=20261225refined"></script>
+  <script src="js/animations.js?v=20261225refined"></script>
+  <script src="js/mountain.js?v=20261225refined"></script>
+  <script src="js/modals.js?v=20261225refined"></script>
+  <script src="js/ibs_tools.js?v=20261225refined"></script>
+  <script src="js/app.js?v=20261225refined"></script>
 </body>
 </html>

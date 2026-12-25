@@ -18,6 +18,9 @@ function renderAll() {
   renderTemplateModalLists();
   renderFodmapPanel();
   renderIbsGuidePanel();
+  if (typeof renderDashboardSssPill === "function") renderDashboardSssPill();
+  if (typeof renderMedsTracker === "function") renderMedsTracker();
+  if (typeof renderFodmapChallenge === "function") renderFodmapChallenge();
 }
 
 // --- Event Listeners ---
@@ -121,6 +124,12 @@ function bindEvents() {
       els.settingsModal.hidden = false;
     });
   }
+  if (els.habitDetailsToggleBtn) {
+    els.habitDetailsToggleBtn.addEventListener("click", () => {
+      setHabitDetailsExpanded(!habitDetailsExpanded);
+      renderHabits();
+    });
+  }
   if (els.habitIbsPill) {
     els.habitIbsPill.addEventListener("click", () => {
       els.settingsModal.hidden = false;
@@ -196,14 +205,16 @@ function bindEvents() {
   if (els.checkinSosBtn) {
     els.checkinSosBtn.addEventListener("click", openSosModal);
   }
+  const closeSos = () => {
+    if (typeof stopCbtExhale === "function") stopCbtExhale();
+    if (els.sosModal) els.sosModal.hidden = true;
+  };
   if (els.closeSosModal) {
-    els.closeSosModal.addEventListener("click", () => {
-      els.sosModal.hidden = true;
-    });
+    els.closeSosModal.addEventListener("click", closeSos);
   }
   if (els.sosModal) {
     els.sosModal.addEventListener("click", (e) => {
-      if (e.target === els.sosModal) els.sosModal.hidden = true;
+      if (e.target === els.sosModal) closeSos();
     });
   }
   document.querySelectorAll("[data-sosmode]").forEach((btn) => {
@@ -214,19 +225,19 @@ function bindEvents() {
   });
   if (els.sosOpenBreatheBtn) {
     els.sosOpenBreatheBtn.addEventListener("click", () => {
-      els.sosModal.hidden = true;
+      closeSos();
       openToolsTab("breathe");
     });
   }
   if (els.sosOpenPelvicBtn) {
     els.sosOpenPelvicBtn.addEventListener("click", () => {
-      els.sosModal.hidden = true;
+      closeSos();
       openToolsTab("pelvic");
     });
   }
   if (els.sosOpenPostureBtn) {
     els.sosOpenPostureBtn.addEventListener("click", () => {
-      els.sosModal.hidden = true;
+      closeSos();
       openToolsTab("posture");
     });
   }
@@ -327,6 +338,7 @@ function bindEvents() {
       renderCalendar();
       renderBalanceAndAdvice();
       renderNowBanner();
+      if (typeof updateCheckinAccordionBadges === "function") updateCheckinAccordionBadges();
     });
   }
 
@@ -339,6 +351,7 @@ function bindEvents() {
       renderCalendar();
       renderBalanceAndAdvice();
       renderNowBanner();
+      if (typeof updateCheckinAccordionBadges === "function") updateCheckinAccordionBadges();
     });
   }
 
@@ -350,6 +363,7 @@ function bindEvents() {
       renderCalendar();
       renderBalanceAndAdvice();
       renderNowBanner();
+      if (typeof updateCheckinAccordionBadges === "function") updateCheckinAccordionBadges();
     });
   }
 
@@ -359,6 +373,7 @@ function bindEvents() {
     saveStore();
     renderBarometerAndScore();
     renderNowBanner();
+    if (typeof renderMedsTracker === "function") renderMedsTracker();
   });
 
   if (els.ibsTypeSelect) {
@@ -534,6 +549,10 @@ function bindEvents() {
       if (target === "ibstype") {
         activeIbsDetailTab = getIbsType();
         renderIbsGuidePanel();
+      } else if (target === "ibssss" && typeof renderIbsSssPanel === "function") {
+        renderIbsSssPanel();
+      } else if (target === "fodmap" && typeof renderFodmapChallenge === "function") {
+        renderFodmapChallenge();
       }
       const body = els.guideModal?.querySelector(".modal-body");
       if (body) body.scrollTop = 0;
@@ -930,7 +949,10 @@ function bindEvents() {
       els.templateModal.hidden = true;
       els.guideModal.hidden = true;
       els.reportModal.hidden = true;
-      if (els.sosModal) els.sosModal.hidden = true;
+      if (els.sosModal && !els.sosModal.hidden) {
+        if (typeof stopCbtExhale === "function") stopCbtExhale();
+        els.sosModal.hidden = true;
+      }
       if (els.settingsModal) els.settingsModal.hidden = true;
       if (els.toolsModal && !els.toolsModal.hidden) {
         stopAllToolTimers();
@@ -975,6 +997,7 @@ function bindEvents() {
 
 // --- Init ---
 initTheme();
+initHabitDetailsPref();
 initAppMode();
 updateNotifyUI();
 syncPostureCfgInputs();
@@ -991,12 +1014,25 @@ renderTibetCounters();
 renderTibetTimer();
 renderToiletTimer();
 bindEvents();
+if (typeof bindIbsToolsEvents === "function") bindIbsToolsEvents();
 initMountainClimber();
 renderAll();
 scrollToNow(false);
 
-// Update clock, current-time line & gentle reminders every 30s
+// Update clock, current-time line, midnight rollover & gentle reminders every 30s
+let lastObservedTodayKey = formatDateKey(new Date());
 setInterval(() => {
-  renderNowBanner();
+  const newTodayKey = formatDateKey(new Date());
+  if (newTodayKey !== lastObservedTodayKey) {
+    const wasViewingToday = currentDateKey === lastObservedTodayKey;
+    lastObservedTodayKey = newTodayKey;
+    if (wasViewingToday) {
+      currentDateKey = newTodayKey;
+      syncCalendarToDate(currentDateKey);
+    }
+    renderAll();
+  } else {
+    renderNowBanner();
+  }
   checkReminders();
 }, 30000);
