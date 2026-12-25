@@ -389,51 +389,43 @@
             </div>
           </div>
 
-          <details class="checkin-accordion" id="postureSitAccordion">
-            <summary class="checkin-accordion-summary">
-              <span>🧍 姿勢・食後の眠気・着席時間対策</span>
-              <span class="accordion-meta-badge" id="postureSitSummaryBadge">任意</span>
-            </summary>
-            <div class="checkin-accordion-body">
-              <div class="checkin-row">
-                <div class="metric-box">
-                  <label for="postureLevel">🧍 姿勢・首肩のこり（猫背・スマホ首）</label>
-                  <select id="postureLevel" class="select-sm full-width">
-                    <option value="">未選択</option>
-                    <option value="good">ラク（姿勢よし）</option>
-                    <option value="mild">少しこる・猫背気味</option>
-                    <option value="strong">つらい（首肩ガチガチ）</option>
-                  </select>
-                </div>
-                <div class="metric-box">
-                  <label for="sleepyLevel">🌫️ 食後の眠気・ブレインフォグ</label>
-                  <select id="sleepyLevel" class="select-sm full-width">
-                    <option value="">未選択</option>
-                    <option value="none">なし（頭スッキリ）</option>
-                    <option value="mild">少し眠い・ぼんやりする</option>
-                    <option value="strong">強い眠気・ブレインフォグ</option>
-                  </select>
-                </div>
-              </div>
+          <div class="checkin-row">
+            <div class="metric-box">
+              <label for="postureLevel">🧍 姿勢・首肩のこり（猫背・スマホ首）</label>
+              <select id="postureLevel" class="select-sm full-width">
+                <option value="">未選択</option>
+                <option value="good">ラク（姿勢よし）</option>
+                <option value="mild">少しこる・猫背気味</option>
+                <option value="strong">つらい（首肩ガチガチ）</option>
+              </select>
+            </div>
+            <div class="metric-box">
+              <label for="sleepyLevel">🌫️ 食後の眠気・ブレインフォグ</label>
+              <select id="sleepyLevel" class="select-sm full-width">
+                <option value="">未選択</option>
+                <option value="none">なし（頭スッキリ）</option>
+                <option value="mild">少し眠い・ぼんやりする</option>
+                <option value="strong">強い眠気・ブレインフォグ</option>
+              </select>
+            </div>
+          </div>
 
-              <div class="metric-box">
-                <label for="sittingHours">🪑 1日の着席時間（学校＋家勉強などの目安）</label>
-                <select id="sittingHours" class="select-sm full-width">
-                  <option value="">未選択</option>
-                  <option value="short">少なめ（6時間未満・よく動いた）</option>
-                  <option value="mid">ふつう（6〜8時間）</option>
-                  <option value="long">長め（8〜10時間）</option>
-                  <option value="very_long">とても長い（10時間以上・座りっぱなし）</option>
-                </select>
-                <div class="sitting-actions-wrap">
-                  <span class="metric-hint">実施した着席対策（複数タップOK）</span>
-                  <div class="tag-selector" id="sittingActionSelector">
-                    <!-- Sitting countermeasures injected by JS -->
-                  </div>
-                </div>
+          <div class="metric-box">
+            <label for="sittingHours">🪑 1日の着席時間（学校＋家勉強などの目安）</label>
+            <select id="sittingHours" class="select-sm full-width">
+              <option value="">未選択</option>
+              <option value="short">少なめ（6時間未満・よく動いた）</option>
+              <option value="mid">ふつう（6〜8時間）</option>
+              <option value="long">長め（8〜10時間）</option>
+              <option value="very_long">とても長い（10時間以上・座りっぱなし）</option>
+            </select>
+            <div class="sitting-actions-wrap">
+              <span class="metric-hint">実施した着席対策（複数タップOK）</span>
+              <div class="tag-selector" id="sittingActionSelector">
+                <!-- Sitting countermeasures injected by JS -->
               </div>
             </div>
-          </details>
+          </div>
 
           <div class="metric-box water-metric-box">
             <div class="water-metric-top">
@@ -493,40 +485,32 @@
             </div>
           </div>
 
-          <details class="checkin-accordion" id="symptomTagAccordion">
-            <summary class="checkin-accordion-summary">
-              <span>🏷️ 症状・きっかけタグ（ワンタップ）</span>
-              <span class="accordion-meta-badge" id="symptomTagCountBadge">0件</span>
-            </summary>
-            <div class="checkin-accordion-body">
-              <div class="tag-selector" id="symptomTagSelector">
-                <!-- Quick tags injected by JS -->
-              </div>
+          <div class="checkin-group">
+            <label class="checkin-label">🏷️ 症状・きっかけタグ（ワンタップ）</label>
+            <div class="tag-selector" id="symptomTagSelector">
+              <!-- Quick tags injected by JS -->
             </div>
-          </details>
+          </div>
 
-          <details class="checkin-accordion" id="medsAccordion">
-            <summary class="checkin-accordion-summary">
-              <span>💊 処方薬・漢方・ロイテリ36h 効き目チェック</span>
-              <span class="accordion-meta-badge" id="medsCountBadge">0件</span>
-            </summary>
-            <div class="checkin-accordion-body meds-tracker-group">
-              <div class="tag-selector" id="medsChipsWrap">
-                <!-- Med toggle chips injected by JS -->
-              </div>
-              <div class="meds-benefit-box" id="medsBenefitBox" hidden>
-                <!-- Selected meds benefits injected by JS -->
-              </div>
-              <form class="med-add-form" id="addMedForm">
-                <input type="text" id="customMedName" class="input" placeholder="自分の薬・漢方・サプリを追加（例：イリボー、リンゼス）" />
-                <input type="text" id="customMedBenefit" class="input med-benefit-input" placeholder="効能メモ（任意：例 便通・下痢止め）" />
-                <button type="submit" class="btn btn-soft btn-xs">＋ 追加</button>
-              </form>
-              <div class="meds-efficacy-list" id="medsEfficacyList">
-                <!-- Next-day efficacy comparison injected by JS -->
-              </div>
+          <div class="checkin-group meds-tracker-group">
+            <label class="checkin-label">💊 処方薬・漢方 効き目チェック</label>
+            <div class="tag-selector" id="medsChipsWrap">
+              <!-- Med toggle chips injected by JS -->
             </div>
-          </details>
+            <div class="meds-benefit-box" id="medsBenefitBox" hidden>
+              <!-- Selected meds benefits injected by JS -->
+            </div>
+            <form class="med-add-form" id="addMedForm">
+              <input type="text" id="customMedName" class="input med-name-input" placeholder="自分の薬・漢方・サプリを追加（例：イリボー、リンゼス）" />
+              <div class="med-add-row">
+                <input type="text" id="customMedBenefit" class="input med-benefit-input" placeholder="効能メモ（任意：例 便通・下痢止め）" />
+                <button type="submit" class="btn btn-soft btn-xs med-add-btn">＋ 追加</button>
+              </div>
+            </form>
+            <div class="meds-efficacy-list" id="medsEfficacyList">
+              <!-- Next-day efficacy comparison injected by JS -->
+            </div>
+          </div>
 
           <div class="checkin-group">
             <label class="checkin-label" for="dailyMemo">体調・食事メモ（気づき）</label>

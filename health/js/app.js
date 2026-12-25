@@ -338,7 +338,6 @@ function bindEvents() {
       renderCalendar();
       renderBalanceAndAdvice();
       renderNowBanner();
-      if (typeof updateCheckinAccordionBadges === "function") updateCheckinAccordionBadges();
     });
   }
 
@@ -351,7 +350,6 @@ function bindEvents() {
       renderCalendar();
       renderBalanceAndAdvice();
       renderNowBanner();
-      if (typeof updateCheckinAccordionBadges === "function") updateCheckinAccordionBadges();
     });
   }
 
@@ -363,7 +361,6 @@ function bindEvents() {
       renderCalendar();
       renderBalanceAndAdvice();
       renderNowBanner();
-      if (typeof updateCheckinAccordionBadges === "function") updateCheckinAccordionBadges();
     });
   }
 
@@ -373,7 +370,6 @@ function bindEvents() {
     saveStore();
     renderBarometerAndScore();
     renderNowBanner();
-    if (typeof renderMedsTracker === "function") renderMedsTracker();
   });
 
   if (els.ibsTypeSelect) {

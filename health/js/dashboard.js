@@ -630,27 +630,6 @@ function copyFromPreviousDay() {
   showToast(`前日（${prevDate.getMonth() + 1}/${prevDate.getDate()}）の予定をコピーしました`);
 }
 
-function updateCheckinAccordionBadges() {
-  const day = getDayData();
-  const c = day.checkin || {};
-  if (els.postureSitSummaryBadge) {
-    const sitCount = Array.isArray(day.sittingActions) ? day.sittingActions.length : 0;
-    const filled = [c.posture, c.sleepy, c.sitting].filter(Boolean).length + (sitCount > 0 ? 1 : 0);
-    els.postureSitSummaryBadge.textContent = filled > 0 ? `${filled}項目記録済` : "任意";
-    els.postureSitSummaryBadge.classList.toggle("is-filled", filled > 0);
-  }
-  if (els.symptomTagCountBadge) {
-    const tagCount = Array.isArray(day.tags) ? day.tags.length : 0;
-    els.symptomTagCountBadge.textContent = tagCount > 0 ? `${tagCount}件選択中` : "0件";
-    els.symptomTagCountBadge.classList.toggle("is-filled", tagCount > 0);
-  }
-  if (els.medsCountBadge) {
-    const medCount = (Array.isArray(day.medsTaken) ? day.medsTaken.length : 0) + (day.reuteri ? 1 : 0);
-    els.medsCountBadge.textContent = medCount > 0 ? `${medCount}件記録` : "0件";
-    els.medsCountBadge.classList.toggle("is-filled", medCount > 0);
-  }
-}
-
 function renderCheckin() {
   const { checkin } = getDayData();
 
@@ -673,7 +652,6 @@ function renderCheckin() {
   els.dailyMemo.value = checkin.memo || "";
   renderSittingActions();
   renderSymptomTags();
-  updateCheckinAccordionBadges();
 }
 
 function renderSittingActions() {
@@ -698,7 +676,6 @@ function renderSittingActions() {
       day.habits.sit_break = day.sittingActions.length > 0;
       saveStore();
       renderSittingActions();
-      updateCheckinAccordionBadges();
       renderHabits();
       renderBarometerAndScore();
       renderCalendar();
@@ -731,7 +708,6 @@ function renderSymptomTags() {
       }
       saveStore();
       renderSymptomTags();
-      updateCheckinAccordionBadges();
       renderBarometerAndScore();
       renderTriggerInsight();
       renderBalanceAndAdvice();
@@ -1298,7 +1274,7 @@ function buildReportText(daysCount) {
 
     // Meds / Kampo next-day efficacy summary
     if (typeof computeNextDayEfficacy === "function") {
-      const medRows = computeNextDayEfficacy(daysCount).filter((r) => !r.isReuteri);
+      const medRows = computeNextDayEfficacy(daysCount);
       if (medRows.length > 0) {
         const medSummaries = medRows.map((r) => {
           const avgTxt = r.nextAvg !== null ? `翌日平均${r.nextAvg}%` : `服用${r.takenDays}日`;

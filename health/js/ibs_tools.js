@@ -4,7 +4,7 @@
 // 2. 予期不安リセット（IBS特化CBTワーク）
 // 3. 国際標準 IBS-SSS（重症度スコア）記録・推移
 // 4. FODMAP 3日間・1品再導入チャレンジ
-// 5. 処方薬・漢方・ロイテリ36h 効き目（翌日比較）トラッカー
+// 5. 処方薬・漢方 効き目（翌日比較）トラッカー
 // ============================================================
 "use strict";
 
@@ -618,7 +618,7 @@ function renderFodmapChallenge() {
 }
 
 // ------------------------------------------------------------
-// 5. 処方薬・漢方・ロイテリ36h「効き目（翌日比較）」トラッカー
+// 5. 処方薬・漢方「効き目（翌日比較）」トラッカー
 // ------------------------------------------------------------
 function getMedsList() {
   if (!Array.isArray(store.medsList)) store.medsList = [];
@@ -627,10 +627,7 @@ function getMedsList() {
 
 function computeNextDayEfficacy(daysRange = 30) {
   const end = parseDateKey(currentDateKey);
-  const targets = [
-    { id: "__reuteri__", name: "🥄 イヌリンなしロイテリ36h", isReuteri: true },
-    ...getMedsList().map((m) => ({ id: m.id, name: `💊 ${m.name}`, isReuteri: false }))
-  ];
+  const targets = getMedsList().map((m) => ({ id: m.id, name: `💊 ${m.name}` }));
 
   // Overall baseline next-day barometer & bloat rate
   const allBaros = [];
@@ -665,9 +662,7 @@ function computeNextDayEfficacy(daysRange = 30) {
       d.setDate(d.getDate() + offset);
       const saved = store.days[formatDateKey(d)];
       if (!saved) continue;
-      const took = t.isReuteri
-        ? Boolean(saved.reuteri)
-        : Array.isArray(saved.medsTaken) && saved.medsTaken.includes(t.id);
+      const took = Array.isArray(saved.medsTaken) && saved.medsTaken.includes(t.id);
       if (!took) continue;
 
       takenDays += 1;
@@ -725,8 +720,7 @@ const MED_BENEFITS = {
   trimebutine: "消化管の動きを調整（弱すぎるときは促し、過剰なときは抑える）し、便秘型・下痢型・混合型のいずれにも使われます。",
   polycarbophil: "腸内で水分を吸収・保持して便の水分バランスを整え、硬い便はやわらかく・ゆるい便は適度にまとめます。",
   miyabm: "酪酸菌が腸内フローラと腸粘膜バリアを整え、ガスや便通の乱れを穏やかにサポートします（胃酸に強く届きやすい整腸剤）。",
-  dimethicone: "腸内にたまった細かい気泡（ガス）をまとまりやすくして排出を助け、お腹の張り・ゴロゴロ感をやわらげます。",
-  reuteri: "イヌリン不使用＆36時間発酵で乳糖・カゼインを抑え、腸内環境・便通・口腔ケアをやさしくサポートします（※相性に個人差あり）。"
+  dimethicone: "腸内にたまった細かい気泡（ガス）をまとまりやすくして排出を助け、お腹の張り・ゴロゴロ感をやわらげます。"
 };
 
 function getMedBenefitText(med) {
@@ -745,7 +739,6 @@ function renderMedsTracker() {
   const day = getDayData();
   const taken = Array.isArray(day.medsTaken) ? day.medsTaken : [];
   const meds = getMedsList();
-  if (typeof updateCheckinAccordionBadges === "function") updateCheckinAccordionBadges();
 
   chipsEl.innerHTML = meds.map((m) => {
     const active = taken.includes(m.id);
@@ -762,13 +755,6 @@ function renderMedsTracker() {
     const selectedItems = meds
       .filter((m) => taken.includes(m.id))
       .map((m) => ({ icon: "💊", name: m.name, benefit: getMedBenefitText(m) }));
-    if (day.reuteri) {
-      selectedItems.push({
-        icon: "🥄",
-        name: "ロイテリヨーグルト36時間（イヌリンなし）",
-        benefit: MED_BENEFITS.reuteri
-      });
-    }
     if (selectedItems.length === 0) {
       benefitEl.hidden = true;
       benefitEl.innerHTML = "";
@@ -805,6 +791,9 @@ function renderMedsTracker() {
   chipsEl.querySelectorAll("[data-meddel]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const id = btn.dataset.meddel;
+      const target = getMedsList().find((m) => m.id === id);
+      const label = target ? target.name : "この項目";
+      if (!window.confirm(`「${label}」を削除しますか？\n（これまでのチェック記録からも外れます）`)) return;
       store.medsList = getMedsList().filter((m) => m.id !== id);
       Object.values(store.days || {}).forEach((d) => {
         if (Array.isArray(d.medsTaken)) {
@@ -813,14 +802,16 @@ function renderMedsTracker() {
       });
       saveStore();
       renderMedsTracker();
-      showToast("追加した薬・漢方を削除しました");
+      renderCalendar();
+      renderNowBanner();
+      showToast(`「${label}」を削除しました`);
     });
   });
 
   if (!effEl) return;
   const rows = computeNextDayEfficacy(30);
   if (rows.length === 0) {
-    effEl.innerHTML = `<p class="subtle-text" style="margin:4px 0 0;">服用した薬・漢方やロイテリ36hをチェックすると、「翌日の体調・張り・便通」を自動で比較します。</p>`;
+    effEl.innerHTML = `<p class="subtle-text" style="margin:4px 0 0;">服用した薬・漢方をチェックすると、「翌日の体調・張り・便通」を自動で比較します。</p>`;
     return;
   }
 
