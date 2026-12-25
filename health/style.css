@@ -107,6 +107,7 @@ html, body {
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.5;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -378,6 +379,10 @@ button, input, select, textarea {
   align-items: start;
 }
 
+.main-grid > * {
+  min-width: 0;
+}
+
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -416,6 +421,7 @@ button, input, select, textarea {
 .timeline-controls {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -1778,14 +1784,22 @@ button, input, select, textarea {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  max-width: 100%;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 14px;
   font-size: 0.76rem;
   font-weight: 700;
+  line-height: 1.35;
   background: var(--primary-soft);
   color: var(--primary);
   border: 1px solid var(--border);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.mmc-live-pill[hidden] {
+  display: none;
 }
 
 .mmc-live-pill.is-digesting {
@@ -3570,6 +3584,12 @@ button, input, select, textarea {
   gap: 5px;
 }
 
+@media (max-width: 480px) {
+  .morning-relay-steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 .morning-step-pill {
   display: flex;
   flex-direction: column;
@@ -4059,7 +4079,10 @@ button, input, select, textarea {
 .simple-mmc-status {
   font-size: 0.73rem;
   font-weight: 600;
+  line-height: 1.4;
   color: var(--text-muted);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .simple-mmc-status.is-digesting {
@@ -4223,7 +4246,7 @@ button, input, select, textarea {
 
 @media (max-width: 960px) {
   [data-mode="simple"] .main-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -4276,16 +4299,19 @@ button, input, select, textarea {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  max-width: 100%;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 14px;
   border: 1px solid var(--primary);
   background: var(--primary-soft);
   color: var(--primary);
   font-size: 0.76rem;
   font-weight: 700;
+  line-height: 1.35;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .sit-live-pill[hidden] {
@@ -4342,7 +4368,7 @@ button, input, select, textarea {
 /* Responsive */
 @media (max-width: 960px) {
   .main-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .timeline-viewport {
     height: 540px;
@@ -4972,13 +4998,16 @@ button, input, select, textarea {
 .mountain-pill {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   padding: 2px 9px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 0.72rem;
   font-weight: 700;
+  line-height: 1.35;
   background: var(--surface-soft);
   color: var(--text);
   border: 1px solid var(--border);
+  overflow-wrap: anywhere;
 }
 
 .mountain-pill-status {
@@ -6068,9 +6097,9 @@ body:has(.modal-backdrop:not([hidden])) {
   }
   .header-actions {
     width: 100%;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 3px;
+    gap: 4px;
   }
   .header-actions .mode-btn {
     padding: 4px 6px;
@@ -6086,6 +6115,21 @@ body:has(.modal-backdrop:not([hidden])) {
     height: 30px;
     font-size: 0.88rem;
     flex-shrink: 0;
+  }
+  .now-banner {
+    padding: 8px 11px;
+    gap: 7px;
+  }
+  .now-status {
+    min-width: 0;
+    flex-basis: calc(100% - 80px);
+    font-size: 0.82rem;
+  }
+  .mmc-live-pill {
+    width: 100%;
+    font-size: 0.72rem;
+    padding: 4px 9px;
+    border-radius: 10px;
   }
   .mountain-scene-wrap {
     height: 88px;

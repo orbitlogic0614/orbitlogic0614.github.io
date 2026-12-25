@@ -305,7 +305,7 @@ function updateMmcLivePill(day, nowMins) {
   if (activeMeal) {
     pill.hidden = false;
     pill.className = "mmc-live-pill is-digesting";
-    pill.textContent = "🍽️ 食事中（よく噛んでゆっくり）";
+    pill.textContent = "🍽️ 食事中（よく噛んで）";
     return;
   }
 
@@ -313,7 +313,7 @@ function updateMmcLivePill(day, nowMins) {
   if (pastMeals.length === 0) {
     pill.hidden = false;
     pill.className = "mmc-live-pill is-done";
-    pill.textContent = "🧹 朝の空腹MMC中（白湯・電解質ウォーター◎）";
+    pill.textContent = "🧹 朝の空腹MMC中（白湯・水分◎）";
     return;
   }
 
@@ -323,13 +323,13 @@ function updateMmcLivePill(day, nowMins) {
 
   if (elapsed < 90) {
     pill.className = "mmc-live-pill is-digesting";
-    pill.textContent = `🍽️ 消化中（あと${formatDuration(90 - elapsed)}でMMC開始）`;
+    pill.textContent = `🍽️ 消化中（あと${formatDuration(90 - elapsed)}でMMC）`;
   } else if (elapsed < 240) {
     pill.className = "mmc-live-pill is-active";
-    pill.textContent = `🧹 MMCお掃除稼働中（食後${formatDuration(elapsed)}）`;
+    pill.textContent = `🧹 MMC稼働中（食後${formatDuration(elapsed)}）`;
   } else {
     pill.className = "mmc-live-pill is-done";
-    pill.textContent = `✨ MMCお掃除完了（食後${formatDuration(elapsed)}）`;
+    pill.textContent = `✨ MMC完了（食後${formatDuration(elapsed)}）`;
   }
 }
 
@@ -465,35 +465,40 @@ function updateSimpleMmcUi(day, nowMins, isToday) {
 
   const pastEntries = entries.filter((e) => e.mins <= nowMins);
   let stateClass = "is-done";
-  let text = "";
+  let pillText = "";
+  let detailText = "";
 
   if (pastEntries.length === 0) {
     const first = entries[0];
     stateClass = "is-done";
-    text = `🧹 朝の空腹MMC中（次は ${first.label} ${first.time}）`;
+    pillText = `🧹 空腹MMC中（次 ${first.label} ${first.time}）`;
+    detailText = `🧹 朝の空腹MMC中（次は ${first.label} ${first.time}）`;
   } else {
     const last = pastEntries[pastEntries.length - 1];
     const elapsed = nowMins - last.mins;
     if (elapsed < 90) {
       stateClass = "is-digesting";
-      text = `🍽️ 消化中（${last.label} ${last.time}から${formatDuration(elapsed)}｜あと${formatDuration(90 - elapsed)}でMMC開始）`;
+      pillText = `🍽️ 消化中（食後${formatDuration(elapsed)}・MMCまで${formatDuration(90 - elapsed)}）`;
+      detailText = `🍽️ 消化中（${last.label} ${last.time}から${formatDuration(elapsed)}｜あと${formatDuration(90 - elapsed)}でMMC開始）`;
     } else if (elapsed < 240) {
       stateClass = "is-active";
-      text = `🧹 MMCお掃除稼働中（${last.label} ${last.time}から${formatDuration(elapsed)}｜4時間まであと${formatDuration(240 - elapsed)}）`;
+      pillText = `🧹 MMC稼働中（食後${formatDuration(elapsed)}・残り${formatDuration(240 - elapsed)}）`;
+      detailText = `🧹 MMC稼働中（${last.label} ${last.time}から${formatDuration(elapsed)}｜4時間まであと${formatDuration(240 - elapsed)}）`;
     } else {
       stateClass = "is-done";
-      text = `✨ MMCお掃除完了（${last.label} ${last.time}から${formatDuration(elapsed)}・次の食事OK）`;
+      pillText = `✨ MMC完了（食後${formatDuration(elapsed)}・食事OK）`;
+      detailText = `✨ MMC完了（${last.label} ${last.time}から${formatDuration(elapsed)}・次の食事OK）`;
     }
   }
 
   if (pill) {
     pill.hidden = false;
     pill.className = `mmc-live-pill ${stateClass}`;
-    pill.textContent = text;
+    pill.textContent = pillText;
   }
   if (statusEl) {
     statusEl.className = `simple-mmc-status ${stateClass}`;
-    statusEl.textContent = text;
+    statusEl.textContent = detailText;
   }
 }
 
