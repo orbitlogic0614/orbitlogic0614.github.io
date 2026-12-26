@@ -626,6 +626,115 @@ function bindEvents() {
     });
   });
 
+  // Posture, Sitting & IBS Comprehensive Guide sub-tabs & interactive controls
+  document.querySelectorAll("[data-pssub]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.pssub;
+      document.querySelectorAll("[data-pssub]").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-pssubpanel]").forEach((p) => {
+        p.hidden = p.dataset.pssubpanel !== target;
+      });
+      const body = els.guideModal?.querySelector(".modal-body");
+      if (body) body.scrollTop = 0;
+    });
+  });
+
+  document.querySelectorAll("[data-psconcern]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activePsConcern = btn.dataset.psconcern;
+      renderPsConcernResult();
+    });
+  });
+
+  const psSimSitRange = document.getElementById("psSimSitRange");
+  const psSimMoveRange = document.getElementById("psSimMoveRange");
+  if (psSimSitRange) psSimSitRange.addEventListener("input", renderPsSitSimulator);
+  if (psSimMoveRange) psSimMoveRange.addEventListener("input", renderPsSitSimulator);
+
+  const postureSitPanel = document.querySelector('[data-gpanel="posturesit"]');
+  if (postureSitPanel) {
+    postureSitPanel.addEventListener("click", (e) => {
+      const jumpBtn = e.target.closest("[data-ps-jump-tool]");
+      if (!jumpBtn) return;
+      const toolName = jumpBtn.dataset.psJumpTool;
+      if (els.guideModal) els.guideModal.hidden = true;
+      if (toolName) openToolsTab(toolName);
+    });
+  }
+
+  const openPostureSitGuideFromToolBtn = document.getElementById("openPostureSitGuideFromToolBtn");
+  if (openPostureSitGuideFromToolBtn) {
+    openPostureSitGuideFromToolBtn.addEventListener("click", () => {
+      stopAllToolTimers();
+      if (els.toolsModal) els.toolsModal.hidden = true;
+      openGuideTab("posturesit");
+    });
+  }
+
+  const openPostureSimFromToolBtn = document.getElementById("openPostureSimFromToolBtn");
+  if (openPostureSimFromToolBtn) {
+    openPostureSimFromToolBtn.addEventListener("click", () => {
+      stopAllToolTimers();
+      if (els.toolsModal) els.toolsModal.hidden = true;
+      openGuideTab("posturesit");
+      const sittingBtn = document.querySelector('[data-pssub="sitting"]');
+      if (sittingBtn) sittingBtn.click();
+    });
+  }
+
+  // Real-time Posture Mastery Simulator events
+  const postureSimNeckRange = document.getElementById("postureSimNeckRange");
+  const postureSimPelvisRange = document.getElementById("postureSimPelvisRange");
+  const postureSimScreenRange = document.getElementById("postureSimScreenRange");
+  if (postureSimNeckRange) postureSimNeckRange.addEventListener("input", renderLivePostureSimulator);
+  if (postureSimPelvisRange) postureSimPelvisRange.addEventListener("input", renderLivePostureSimulator);
+  if (postureSimScreenRange) postureSimScreenRange.addEventListener("input", renderLivePostureSimulator);
+
+  document.querySelectorAll("[data-pssimmode]").forEach((btn) => {
+    btn.addEventListener("click", () => setPsSimMode(btn.dataset.pssimmode));
+  });
+
+  document.querySelectorAll("[data-psscene]").forEach((btn) => {
+    btn.addEventListener("click", () => setPsSimScene(btn.dataset.psscene));
+  });
+
+  // Interactive Seat Cushion Advisor events
+  document.querySelectorAll("[data-cgoal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeCushionGoal = btn.dataset.cgoal || "pelvic";
+      renderCushionAdvisor();
+    });
+  });
+  document.querySelectorAll("[data-cplace]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeCushionPlace = btn.dataset.cplace || "home_chair";
+      renderCushionAdvisor();
+    });
+  });
+
+  document.querySelectorAll("[data-psfoot]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      psFootState = btn.dataset.psfoot || "flat";
+      renderLivePostureSimulator();
+    });
+  });
+
+  document.querySelectorAll("[data-psdist]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      psDistState = btn.dataset.psdist || "just";
+      renderLivePostureSimulator();
+    });
+  });
+
+  document.querySelectorAll("[data-pspreset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pre = PS_POSTURE_PRESETS[btn.dataset.pspreset];
+      if (!pre) return;
+      applyPostureSimValues(pre);
+      renderLivePostureSimulator();
+    });
+  });
+
   // Interactive FODMAP Guide events
   if (els.fodmapSearchInput) {
     els.fodmapSearchInput.addEventListener("input", (e) => {
@@ -778,6 +887,32 @@ function bindEvents() {
       openToolsTab("pelvic");
     });
   }
+  const sgChairOpenPostureBtn = document.getElementById("sgChairOpenPostureBtn");
+  if (sgChairOpenPostureBtn) {
+    sgChairOpenPostureBtn.addEventListener("click", () => {
+      if (els.guideModal) els.guideModal.hidden = true;
+      openToolsTab("posture");
+    });
+  }
+  const ergoMarkActionBtn = document.getElementById("ergoMarkActionBtn");
+  if (ergoMarkActionBtn) {
+    ergoMarkActionBtn.addEventListener("click", () => {
+      const day = getDayData();
+      if (!Array.isArray(day.sittingActions)) day.sittingActions = [];
+      if (!day.sittingActions.includes("ergo_setup")) {
+        day.sittingActions.push("ergo_setup");
+      }
+      day.habits.sit_break = true;
+      saveStore();
+      renderSittingActions();
+      renderHabits();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+      showToast("着席対策「姿勢・モニター環境チェック」を記録しました📐");
+    });
+  }
   if (els.sgOpenBreatheBtn) {
     els.sgOpenBreatheBtn.addEventListener("click", () => {
       if (els.guideModal) els.guideModal.hidden = true;
@@ -836,6 +971,50 @@ function bindEvents() {
     });
   }
 
+  // Pelvic Floor & Hip Stretch Guided Timer
+  if (els.pelvicStretchTimerStartBtn) {
+    els.pelvicStretchTimerStartBtn.addEventListener("click", togglePelvicStretchTimer);
+  }
+  if (els.pelvicStretchTimerNextBtn) {
+    els.pelvicStretchTimerNextBtn.addEventListener("click", nextPelvicStretchStep);
+  }
+  if (els.pelvicStretchTimerResetBtn) {
+    els.pelvicStretchTimerResetBtn.addEventListener("click", resetPelvicStretchTimer);
+  }
+  if (els.pelvicStretchSecsInput) {
+    els.pelvicStretchSecsInput.addEventListener("change", (e) => updatePelvicStretchCfg({ secs: e.target.value }));
+  }
+  if (els.pelvicStretchSetsInput) {
+    els.pelvicStretchSetsInput.addEventListener("change", (e) => updatePelvicStretchCfg({ sets: e.target.value }));
+  }
+  if (els.pelvicStretchRestInput) {
+    els.pelvicStretchRestInput.addEventListener("change", (e) => updatePelvicStretchCfg({ rest: e.target.value }));
+  }
+  if (els.pelvicStretchResetBtn) {
+    els.pelvicStretchResetBtn.addEventListener("click", () => {
+      pelvicStretchDone.clear();
+      resetPelvicStretchTimer();
+    });
+  }
+  if (els.pelvicStretchMarkBtn) {
+    els.pelvicStretchMarkBtn.addEventListener("click", () => {
+      const day = getDayData();
+      if (!Array.isArray(day.sittingActions)) day.sittingActions = [];
+      if (!day.sittingActions.includes("pelvic_hip_stretch")) {
+        day.sittingActions.push("pelvic_hip_stretch");
+      }
+      day.habits.sit_break = true;
+      saveStore();
+      renderSittingActions();
+      renderHabits();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+      showToast("着席対策「骨盤底・股関節ストレッチ」を完了にしました🦵");
+    });
+  }
+
   // Pelvic Floor Rhythm Timer & Home Sit-Break Timer
   if (els.pelvicSetsInput) {
     els.pelvicSetsInput.addEventListener("change", (e) => {
@@ -852,14 +1031,19 @@ function bindEvents() {
   if (els.pelvicMarkHabitBtn) {
     els.pelvicMarkHabitBtn.addEventListener("click", () => {
       const day = getDayData();
+      if (!Array.isArray(day.sittingActions)) day.sittingActions = [];
+      if (!day.sittingActions.includes("pelvic_relax")) {
+        day.sittingActions.push("pelvic_relax");
+      }
       day.habits.sit_break = true;
       saveStore();
+      renderSittingActions();
       renderHabits();
       renderBarometerAndScore();
       renderCalendar();
       renderBalanceAndAdvice();
       renderNowBanner();
-      showToast("今日の習慣「着席時間対策」を完了にしました🪑");
+      showToast("今日の習慣「着席時間対策（骨盤底筋リラックス）」を完了にしました🪑");
     });
   }
   document.querySelectorAll("[data-sitmins]").forEach((btn) => {
@@ -874,6 +1058,16 @@ function bindEvents() {
   }
   if (els.sitResetBtn) {
     els.sitResetBtn.addEventListener("click", () => resetSitTimer());
+  }
+
+  // One-tap tool jump buttons inside Analysis & Advice cards
+  if (els.adviceList) {
+    els.adviceList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-advice-tool]");
+      if (!btn) return;
+      const toolTab = btn.dataset.adviceTool;
+      if (toolTab) openToolsTab(toolTab);
+    });
   }
 
   // Tibetan Rites Counter, Rhythm Timer & Toilet Timer
@@ -999,11 +1193,20 @@ updateNotifyUI();
 syncPostureCfgInputs();
 syncWorkoutCfgInputs();
 syncPelvicCfgInputs();
+syncPelvicStretchCfgInputs();
 syncTibetCfgInputs();
 renderPostureSteps();
 renderPostureTimer();
 renderWorkoutSteps();
 renderWorkoutTimer();
+renderPelvicStretchSteps();
+renderPelvicStretchTimer();
+renderErgoChecklist();
+setPsSimMode("challenge");
+renderCushionAdvisor();
+renderPsSitSimulator();
+renderPsConcernResult();
+renderPsRiskCheck();
 renderPelvicTimer();
 renderSitTimer();
 renderTibetCounters();

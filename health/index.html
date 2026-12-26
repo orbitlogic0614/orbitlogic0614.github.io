@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261225mobilefix" />
+  <link rel="stylesheet" href="style.css?v=20261226mobileok" />
 </head>
 <body>
   <noscript>
@@ -55,10 +55,10 @@
         <button type="button" class="btn btn-sos" id="sosBtn" title="いまお腹がつらい時の即効セルフケアを開く">
           <span>🆘</span><span class="hide-sm">お腹SOS</span>
         </button>
-        <button type="button" class="btn btn-soft" id="toolsBtn" title="深呼吸・姿勢リセット・自律神経筋トレ・骨盤底筋/座位リセット・チベット体操・トイレ5分を開く">
+        <button type="button" class="btn btn-soft" id="toolsBtn" title="深呼吸・姿勢リセット（6種）・自律神経筋トレ・骨盤底＆股関節ストレッチ/座位リセット・チベット体操・トイレ5分を開く">
           <span>🧰</span><span class="hide-sm">ケアツール</span>
         </button>
-        <button type="button" class="btn btn-soft" id="guideBtn" title="改善ロードマップ・消化力・IBSタイプ診断・自律神経・姿勢・血糖値・FODMAP食材・レシピ＆MMCガイドを開く">
+        <button type="button" class="btn btn-soft" id="guideBtn" title="改善ロードマップ・IBSタイプ診断・自律神経・姿勢＆着座マスターシミュレーター・FODMAP食材・レシピ＆MMCガイドを開く">
           <span>📖</span><span class="hide-sm">整えガイド</span>
         </button>
         <button type="button" class="btn btn-soft schedule-only" id="templateBtn" title="体調を整えるテンプレートを適用">
@@ -758,7 +758,7 @@
           <button type="button" class="chip active" data-ttab="breathe">🫧 深呼吸タイマー</button>
           <button type="button" class="chip" data-ttab="posture">🧍 姿勢リセット体操</button>
           <button type="button" class="chip" data-ttab="workout">💪 自律神経筋トレ</button>
-          <button type="button" class="chip" data-ttab="pelvic">🪑 骨盤底筋・座位リセット</button>
+          <button type="button" class="chip" data-ttab="pelvic">🪑 骨盤底・股関節＆座位</button>
           <button type="button" class="chip" data-ttab="tibet">🧘 チベット体操</button>
           <button type="button" class="chip" data-ttab="guthypno">🧠 腸リラックス5分</button>
           <button type="button" class="chip" data-ttab="toilet">🚽 朝のトイレ5分</button>
@@ -788,9 +788,10 @@
           <p class="guide-note"><strong>ねらい</strong>：猫背でつぶれた胸・横隔膜・首・お腹を1〜2分でリセットし、深い呼吸と副交感神経（リラックス）を取り戻します。できた項目をタップしてチェックしましょう。</p>
 
           <div class="tibet-toolbar">
-            <span class="quick-label" id="postureProgressText">姿勢リセット進捗：0 / 5</span>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn btn-soft btn-xs" id="openAutonomicGuideFromToolBtn">📖 仕組み・食べ物ガイド</button>
+            <span class="quick-label" id="postureProgressText">姿勢リセット進捗：0 / 6</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-soft btn-xs" id="openPostureSimFromToolBtn">🪑 姿勢シミュレーター</button>
+              <button type="button" class="btn btn-soft btn-xs" id="openAutonomicGuideFromToolBtn">📖 仕組みガイド</button>
               <button type="button" class="btn btn-ghost btn-xs" id="postureResetBtn">リセット</button>
             </div>
           </div>
@@ -822,8 +823,8 @@
           <div class="toilet-timer-box tool-guide-timer" id="postureTimerBox">
             <div class="toilet-timer-top">
               <div>
-                <h3 class="toilet-timer-title" id="postureTimerTitle">⏱️ 姿勢リセット自動ガイド（全5種・約2分40秒）</h3>
-                <p class="toilet-timer-sub" id="postureTimerMsg">スタートを押すと、①胸開きから⑤首の付け根ほぐしまで順番にチャイムで案内します。</p>
+                <h3 class="toilet-timer-title" id="postureTimerTitle">⏱️ 姿勢リセット自動ガイド（全6種・約3分15秒）</h3>
+                <p class="toilet-timer-sub" id="postureTimerMsg">スタートを押すと、①胸開きから⑥座位ドローインまで順番にチャイムで案内します。</p>
               </div>
               <div class="toilet-timer-display" id="postureTimerDisplay">00:30</div>
             </div>
@@ -922,9 +923,82 @@
           </div>
         </div>
 
-        <!-- Tool Tab 1d: Pelvic Floor Relaxation/Control + Home Sit-Break Timer -->
+        <!-- Tool Tab 1d: Pelvic Floor Relaxation/Control + Pelvic/Hip Stretch + Home Sit-Break Timer -->
         <div class="guide-panel" data-tpanel="pelvic" hidden>
-          <p class="guide-note"><strong>ねらい</strong>：椅子に座ると無意識にガスが漏れやすい方に向けて、①<strong>骨盤底筋の過緊張リセット（締める＋10秒完全脱力）</strong>と、②<strong>家の座りっぱなし防止（30/45分立ち上がりアラーム）</strong>の2つを実践できます。</p>
+          <p class="guide-note"><strong>ねらい</strong>：長時間の着座でうっ血・過緊張しやすい骨盤底と股関節を、①<strong>骨盤底・股関節ストレッチ（血流回復＆リラクセーション）</strong>、②<strong>骨盤底筋リズム（締める＋10秒完全脱力）</strong>、③<strong>座りっぱなし防止アラーム</strong>の3本柱でケアします。</p>
+
+          <div class="pelvic-relax-callout">
+            <strong>💡 緩める優先の目安</strong>：骨盤底の違和感・残便感・痛みや強い緊張がある日は、無理に締める運動を控え、まず下の<strong>「骨盤底・股関節ストレッチ」と腹式呼吸</strong>で血流を戻して緩めることを優先しましょう。
+          </div>
+
+          <!-- Pelvic Floor & Hip Stretch Guided Timer -->
+          <div class="pelvic-stretch-section" id="pelvicStretchSection">
+            <div class="tibet-toolbar">
+              <span class="quick-label" id="pelvicStretchProgressText">🦵 骨盤底・股関節ストレッチ進捗：0 / 5</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-soft btn-xs" id="openPostureSitGuideFromToolBtn">📖 姿勢・着座ガイド</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="pelvicStretchResetBtn">リセット</button>
+              </div>
+            </div>
+
+            <div class="tool-include-box">
+              <span class="tool-include-label">実施するストレッチ（チェックを外すとタイマーから省けます）</span>
+              <div class="tool-include-checks" id="pelvicStretchIncludeChecks">
+                <!-- Include checkboxes injected by JS -->
+              </div>
+              <div class="tool-config-row">
+                <label class="tool-cfg-item">
+                  <span>1種目</span>
+                  <input type="number" id="pelvicStretchSecsInput" class="tool-num-input" min="15" max="120" step="5" value="30" />
+                  <span>秒</span>
+                </label>
+                <label class="tool-cfg-item">
+                  <span>セット数</span>
+                  <input type="number" id="pelvicStretchSetsInput" class="tool-num-input" min="1" max="3" step="1" value="1" />
+                  <span>回</span>
+                </label>
+                <label class="tool-cfg-item">
+                  <span>休憩</span>
+                  <input type="number" id="pelvicStretchRestInput" class="tool-num-input" min="0" max="20" step="1" value="5" />
+                  <span>秒</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="toilet-timer-box tool-guide-timer" id="pelvicStretchTimerBox">
+              <div class="toilet-timer-top">
+                <div>
+                  <h3 class="toilet-timer-title" id="pelvicStretchTimerTitle">🦵 骨盤底・股関節ストレッチ自動ガイド（全5ステップ）</h3>
+                  <p class="toilet-timer-sub" id="pelvicStretchTimerMsg">スタートを押すと、4の字ストレッチ（左右）→ チャイルドポーズ呼吸 → 腸腰筋（左右）を順番に案内します。</p>
+                </div>
+                <div class="toilet-timer-display" id="pelvicStretchTimerDisplay">00:30</div>
+              </div>
+              <div class="barometer-track">
+                <div class="barometer-fill" id="pelvicStretchTimerBar" style="width: 100%"></div>
+              </div>
+              <div class="exercise-anim-stage" id="pelvicStretchAnimStage" data-state="preview">
+                <div class="ex-stage-figure" aria-hidden="true"></div>
+                <div class="ex-stage-info">
+                  <span class="ex-stage-badge">▶ 動きプレビュー</span>
+                  <strong class="ex-stage-title">4の字ストレッチ（右殿部）</strong>
+                  <span class="ex-stage-tip">右足首を左膝へ乗せ、背筋を伸ばして前傾</span>
+                </div>
+              </div>
+              <div class="toilet-timer-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="pelvicStretchTimerStartBtn">▶ スタート</button>
+                <button type="button" class="btn btn-soft btn-sm" id="pelvicStretchTimerNextBtn">次の種目へ ⏭</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="pelvicStretchTimerResetBtn">リセット</button>
+              </div>
+            </div>
+
+            <div class="posture-step-list" id="pelvicStretchStepList">
+              <!-- Interactive 5-step pelvic & hip stretches injected by JS -->
+            </div>
+
+            <div class="tibet-done-bar" style="margin-bottom:12px;">
+              <button type="button" class="btn btn-soft btn-sm full-width" id="pelvicStretchMarkBtn">✅ 着席対策「骨盤底・股関節ストレッチ」を完了にする</button>
+            </div>
+          </div>
 
           <!-- Pelvic Floor Rhythm Timer -->
           <div class="toilet-timer-box tool-guide-timer">
@@ -1260,6 +1334,7 @@
           <button type="button" class="chip active" data-gtab="roadmap">🗺️ 改善ロードマップ・消化力</button>
           <button type="button" class="chip" data-gtab="ibstype">🩺 IBSタイプ・SIBO/LIBO</button>
           <button type="button" class="chip" data-gtab="autonomic">🧠 自律神経・姿勢・血糖値</button>
+          <button type="button" class="chip" data-gtab="posturesit">🪑 姿勢・着座＆IBSガイド</button>
           <button type="button" class="chip" data-gtab="schoolgas">🏫 学校・ガス漏れ対策</button>
           <button type="button" class="chip" data-gtab="fodmap">🥗 FODMAP食材検索</button>
           <button type="button" class="chip" data-gtab="recipes">🥣 レシピ・飲み物</button>
@@ -1908,7 +1983,8 @@
                 <li><strong>⑤ 首の付け根ほぐし＆バスタオル首枕</strong>【首の緊張】：後頭部と首の境目のくぼみに指の腹を当て、頭を軽く預けて10秒ずつゆるめる（強く揉まない）。就寝前に丸めたバスタオルを首の下に3分置くのも◎。</li>
               </ul>
               <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" id="openPostureToolFromGuideBtn">🧍 ケアツール「姿勢リセット体操」を実践</button>
+                <button type="button" class="btn btn-primary btn-sm" id="openPostureToolFromGuideBtn">🧍 ケアツール「姿勢リセット体操（6種）」を実践</button>
+                <button type="button" class="btn btn-soft btn-sm" data-jump-gtab="posturesit">🎓 座り方マスター・シミュレーターへ</button>
                 <button type="button" class="btn btn-primary btn-sm" id="openWorkoutToolFromGuideBtn">💪 ケアツール「自律神経筋トレ」を実践</button>
                 <button type="button" class="btn btn-soft btn-sm" id="openBreatheToolFromGuideBtn">🫧 4-7-8 深呼吸タイマーを開く</button>
               </div>
@@ -1932,6 +2008,385 @@
           </div>
 
           <p class="guide-disclaimer">※ 強い首・腰の痛みやしびれがある場合は無理に反らさず、痛みの出ない範囲で呼吸と軽い脱力だけ行ってください（しびれが続く場合は整形外科へ）。</p>
+        </div>
+
+        <!-- Tab 1a: Posture, Sitting & IBS Comprehensive Interactive Guide -->
+        <div class="guide-panel" data-gpanel="posturesit" hidden>
+          <p class="guide-note"><strong>このガイドの目的</strong>：姿勢・長時間着座・排便姿勢が過敏性腸症候群（IBS）や骨盤底・首にどう影響するかを科学的知見から整理し、<strong>ストレートネック予防・骨盤底の保護・症状別の対処ルート</strong>をまとめて実践できるガイドツールです。</p>
+
+          <div class="autonomic-subtabs" role="tablist" aria-label="姿勢・着座＆IBSガイドの切替">
+            <button type="button" class="chip active" data-pssub="mechanism">🧬 IBSとの関係（根拠）</button>
+            <button type="button" class="chip" data-pssub="sitting">🪑 姿勢シミュレーター＆座り方</button>
+            <button type="button" class="chip" data-pssub="routine">🤸 悩み別トレ＆ストレッチ</button>
+            <button type="button" class="chip" data-pssub="check">🩺 姿勢診断＆受診目安</button>
+          </div>
+
+          <!-- Sub-panel 1: Scientific Mechanisms & Sit-Replacement Simulator -->
+          <div class="autonomic-subpanel" data-pssubpanel="mechanism">
+            <div class="guide-card">
+              <h3>🧬 姿勢・着座と過敏性腸症候群（IBS）をつなぐ4つの仕組み</h3>
+              <p class="ibs-sub-note">姿勢や長時間の着座はIBSの単独の直接原因ではありませんが、<strong>発症リスクの上昇</strong>および<strong>腹痛・膨満感・便通異常を悪化させる増悪因子</strong>として、疫学・生理学・解剖学の3側面から関連が示されています。</p>
+
+              <div class="ps-mech-grid">
+                <div class="ps-mech-card">
+                  <span class="ps-mech-badge">① 疫学知見</span>
+                  <h4>長時間着座とIBSリスク</h4>
+                  <p>UK Biobank等の大規模コホート研究で、座位時間が長い人ほどIBSリスクが有意に高い（約20〜24%上昇の報告あり）ことが示されています。1日1時間の座位を軽い歩行等に置き換えるだけでもリスク低下が推定されています。</p>
+                </div>
+                <div class="ps-mech-card">
+                  <span class="ps-mech-badge">② 物理・知覚過敏</span>
+                  <h4>腹腔の圧迫と内臓知覚過敏</h4>
+                  <p>猫背・仙骨座りで腹腔が折り畳まれると腹圧が上昇します。IBSはわずかな刺激を強い痛みや張りとして感じる「内臓知覚過敏」があるため、通常量のガスや便でも症状のスイッチが入りやすくなります。</p>
+                </div>
+                <div class="ps-mech-card">
+                  <span class="ps-mech-badge">③ 生理学（APD）</span>
+                  <h4>日中に張り、横になると楽な理由</h4>
+                  <p>ガスの排出自体は仰向けより立位の方が速い（Daineseら）にもかかわらず、IBSでは姿勢疲労や浅い呼吸から<strong>横隔膜が下がり前腹壁が前に出る反射（APD：腹壁横隔膜協調運動障害）</strong>が起きやすいことがわかっています。</p>
+                </div>
+                <div class="ps-mech-card">
+                  <span class="ps-mech-badge">④ 解剖学・排便</span>
+                  <h4>排便姿勢と恥骨直腸筋・直腸肛門角</h4>
+                  <p>洋式トイレ（股関節90度）では直腸を後ろから支える<strong>恥骨直腸筋</strong>が完全に緩みにくく、直腸にカーブが残ります。足台で膝を少し高くし上体を30〜45度前傾させると直線に近づき、いきみや残便感を減らせます。</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Sit-Replacement Simulator -->
+            <div class="guide-card ps-sim-card">
+              <h3>⏱️ 座位時間の置き換えシミュレーター</h3>
+              <p class="ibs-sub-note">1日の総着座時間と、そのうち「立ち上がり・軽い歩行」に置き換えられそうな時間を選ぶと、今日からできる現実的な対策プランを表示します。</p>
+              <div class="ps-sim-controls">
+                <label class="ps-sim-field">
+                  <span>1日の着座時間：<strong id="psSimSitVal">8時間</strong></span>
+                  <input type="range" id="psSimSitRange" min="3" max="14" step="1" value="8" />
+                </label>
+                <label class="ps-sim-field">
+                  <span>立ち上がり・歩行へ置換：<strong id="psSimMoveVal">45分</strong></span>
+                  <input type="range" id="psSimMoveRange" min="10" max="120" step="5" value="45" />
+                </label>
+              </div>
+              <div class="ps-sim-result" id="psSimResult">
+                <!-- Dynamic simulation result injected by JS -->
+              </div>
+              <div class="roadmap-actions" style="margin-top:10px;">
+                <button type="button" class="btn btn-primary btn-xs" data-ps-jump-tool="pelvic">⏰ 30/45分 立ち上がりタイマーを開く</button>
+                <button type="button" class="btn btn-soft btn-xs" data-ps-jump-tool="posture">🧍 姿勢リセット体操（6種）を開く</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 2: Real-Time Posture Simulator + Safe Sitting Guide -->
+          <div class="autonomic-subpanel" data-pssubpanel="sitting" hidden>
+            <div class="guide-card ps-live-sim-card">
+              <div class="ps-master-header">
+                <h3>🎓 適切な座り方マスター・シミュレーター</h3>
+                <span class="badge" id="postureMasterBadge">🏅 習得 0 / 5</span>
+              </div>
+              <p class="ibs-sub-note"><strong>「モニター作業」</strong>と<strong>「勉強・ノート記入」</strong>では適切な体勢が異なります。4要素を動かして、首への負荷・腹腔圧迫・骨盤底うっ血を抑える座り方を体験しながらマスターしましょう。</p>
+
+              <div class="ps-mode-bar">
+                <div class="ps-mode-tabs" role="tablist" aria-label="シミュレーターモード">
+                  <button type="button" class="chip active" data-pssimmode="challenge">🎯 マスター実践チャレンジ（全5問）</button>
+                  <button type="button" class="chip" data-pssimmode="free">🔍 自由シミュレーション</button>
+                </div>
+                <div class="ps-scene-switch" role="group" aria-label="作業シーン切替">
+                  <button type="button" class="chip active" data-psscene="monitor">💻 モニター作業</button>
+                  <button type="button" class="chip" data-psscene="study">✏️ 勉強・ノート記入</button>
+                </div>
+              </div>
+
+              <!-- Challenge Mode Header Strip -->
+              <div id="psChallengeBanner" class="ps-challenge-banner">
+                <div class="ps-stage-pills" id="psStagePills" role="tablist" aria-label="チャレンジステージ"></div>
+                <div class="ps-challenge-task" id="psChallengeTask"></div>
+              </div>
+
+              <!-- Free Mode Preset Row -->
+              <div class="ps-preset-row" id="psFreePresetRow" role="group" aria-label="姿勢プリセット" hidden>
+                <button type="button" class="chip active" data-pspreset="ideal">◎ 理想の坐骨座り</button>
+                <button type="button" class="chip" data-pspreset="laptop">💻 ノートPC見下ろし</button>
+                <button type="button" class="chip" data-pspreset="study_good">✏️ 理想のノート記入</button>
+                <button type="button" class="chip" data-pspreset="study_bad">📝 平置き猫背で記入</button>
+                <button type="button" class="chip" data-pspreset="slouch">📱 スマホ猫背＋仙骨座り</button>
+              </div>
+
+              <div class="ps-live-layout">
+                <div class="ps-live-stage">
+                  <div class="ps-score-strip">
+                    <span class="ps-score-label">座り方マスター度</span>
+                    <strong id="postureSimScore" class="ps-score-val">0点</strong>
+                  </div>
+                  <div id="postureSimSvgWrap" class="ps-live-svg-wrap" role="img" aria-label="リアルタイム着座姿勢シミュレーション図"></div>
+                  <div id="postureSimChecklist" class="ps-master-checklist"></div>
+                </div>
+                <div class="ps-live-panel">
+                  <div class="ps-live-sliders">
+                    <label class="ps-sim-field">
+                      <span id="postureSimPelvisLabel">① 骨盤の後傾（仙骨座り度）：<strong id="postureSimPelvisVal">0%</strong></span>
+                      <input type="range" id="postureSimPelvisRange" min="0" max="100" step="5" value="0" />
+                    </label>
+                    <label class="ps-sim-field">
+                      <span id="postureSimNeckLabel">② 首の前傾角度：<strong id="postureSimNeckVal">0°</strong></span>
+                      <input type="range" id="postureSimNeckRange" min="0" max="60" step="5" value="0" />
+                    </label>
+                    <label class="ps-sim-field">
+                      <span id="postureSimScreenLabel">③ 画面・目線の高さ：<strong id="postureSimScreenVal">目線と同じ</strong></span>
+                      <input type="range" id="postureSimScreenRange" min="0" max="100" step="10" value="100" />
+                    </label>
+                    <div class="ps-sim-field">
+                      <span id="postureSimFootLabel">④ 足裏・脚の姿勢：<strong id="postureSimFootVal">両足裏全面・90°</strong></span>
+                      <div class="ps-foot-btns" role="group" aria-label="足裏の姿勢">
+                        <button type="button" class="chip" data-psfoot="crossed">足組み</button>
+                        <button type="button" class="chip" data-psfoot="dangling">足浮き</button>
+                        <button type="button" class="chip active" data-psfoot="flat">両足90°◎</button>
+                      </div>
+                    </div>
+                    <div class="ps-sim-field ps-sim-field-wide">
+                      <span id="postureSimDistLabel">⑤ 椅子の引き方（机との距離）：<strong id="postureSimDistVal">こぶし1個分◎</strong></span>
+                      <div class="ps-foot-btns" role="group" aria-label="椅子の引き方">
+                        <button type="button" class="chip" data-psdist="far">遠すぎ（引き不足）</button>
+                        <button type="button" class="chip active" data-psdist="just">こぶし1個分◎</button>
+                        <button type="button" class="chip" data-psdist="close">近すぎ（お腹圧迫）</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div id="postureSimMetrics" class="ps-live-metrics"></div>
+                </div>
+              </div>
+
+              <div id="postureSimAdvice" class="ps-live-advice"></div>
+            </div>
+
+            <div class="guide-card">
+              <h3>🪑 良い座り方 vs 負担がかかる座り方（視覚比較）</h3>
+              <p class="ibs-sub-note">ストレートネック予防と骨盤底の保護は、どちらも<strong>「骨盤を立てて坐骨で座る」</strong>という共通の土台で両立できます。</p>
+
+              <div class="ps-compare-grid">
+                <div class="ps-diagram-card is-good">
+                  <span class="snack-scene-badge is-best">◎ 理想の「坐骨座り」</span>
+                  <svg viewBox="0 0 240 160" class="ps-diagram-svg" role="img" aria-label="良い座り方：耳・肩・骨盤が一直線、足裏90度">
+                    <line x1="18" y1="142" x2="222" y2="142" class="psd-floor" />
+                    <path d="M 60 106 L 122 106 M 66 106 L 66 142 M 116 106 L 116 142 M 60 54 L 60 106" class="psd-chair" />
+                    <rect x="172" y="34" width="10" height="44" rx="2" class="psd-monitor" />
+                    <line x1="168" y1="78" x2="188" y2="78" class="psd-chair" />
+                    <line x1="94" y1="22" x2="94" y2="106" class="psd-axis-good" />
+                    <line x1="106" y1="38" x2="172" y2="38" class="psd-sight" />
+                    <path d="M 94 102 Q 96 80 94 58" class="psd-body-good" />
+                    <path d="M 94 102 L 138 102 L 142 140 L 154 140" class="psd-leg" />
+                    <path d="M 94 64 L 114 84 L 138 86" class="psd-arm" />
+                    <circle cx="94" cy="38" r="13" class="psd-head-good" />
+                    <ellipse cx="94" cy="104" rx="14" ry="5" class="psd-pelvis-good" />
+                    <text x="108" y="31" class="psd-label-good">目線＝画面上端</text>
+                    <text x="14" y="36" class="psd-label">耳・肩・骨盤</text>
+                    <text x="14" y="48" class="psd-label">が一直線</text>
+                    <text x="12" y="122" class="psd-label-good">坐骨で均等支持</text>
+                    <text x="148" y="132" class="psd-label">足裏全面・90°</text>
+                  </svg>
+                  <ul class="ps-mini-list">
+                    <li><strong>耳の穴が肩の真上</strong>（あごは軽く引く）</li>
+                    <li><strong>左右の坐骨</strong>で体重を均等に支える</li>
+                    <li>お腹が縦に伸び、<strong>横隔膜が深く動く</strong></li>
+                  </ul>
+                </div>
+
+                <div class="ps-diagram-card is-bad">
+                  <span class="snack-scene-badge is-avoid">⚠️ 仙骨座り＋スマホ首</span>
+                  <svg viewBox="0 0 240 160" class="ps-diagram-svg" role="img" aria-label="悪い座り方：骨盤後傾・猫背・前方頭位・腹腔圧迫">
+                    <line x1="18" y1="142" x2="222" y2="142" class="psd-floor" />
+                    <path d="M 52 106 L 118 106 M 58 106 L 58 142 M 112 106 L 112 142 M 52 54 L 52 106" class="psd-chair" />
+                    <rect x="172" y="64" width="10" height="36" rx="2" class="psd-monitor" />
+                    <line x1="168" y1="100" x2="188" y2="100" class="psd-chair" />
+                    <line x1="126" y1="54" x2="172" y2="74" class="psd-sight-bad" />
+                    <path d="M 98 104 Q 76 82 102 62" class="psd-body-bad" />
+                    <path d="M 98 104 L 142 108 L 154 140 L 166 140" class="psd-leg" />
+                    <path d="M 102 66 L 122 88 L 146 92" class="psd-arm" />
+                    <circle cx="118" cy="48" r="13" class="psd-head-bad" />
+                    <ellipse cx="96" cy="105" rx="16" ry="6" class="psd-pelvis-bad" />
+                    <circle cx="96" cy="84" r="10" class="psd-pressure" />
+                    <text x="132" y="42" class="psd-label-bad">頭が前方へ</text>
+                    <text x="132" y="54" class="psd-label-bad">(負荷2〜3倍)</text>
+                    <text x="10" y="84" class="psd-label-bad">腹腔圧迫</text>
+                    <text x="10" y="122" class="psd-label-bad">骨盤底うっ血</text>
+                  </svg>
+                  <ul class="ps-mini-list">
+                    <li>頭が前に出て首に<strong>12〜20kgの負荷</strong></li>
+                    <li>腹腔が折り畳まれ<strong>腹圧・膨満感が悪化</strong></li>
+                    <li>骨盤底・会陰部に圧が集中し<strong>うっ血</strong></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>📍 シーン別：負担をかけない座り方ルール</h3>
+              <div class="ps-scene-grid">
+                <div class="ps-scene-box">
+                  <h4>💻 デスク・モニター</h4>
+                  <ul>
+                    <li>画面の<strong>上端を目線の高さ（〜やや下）</strong>へ</li>
+                    <li>ノートPCは<strong>スタンド＋外付けキーボード／マウス</strong></li>
+                    <li>椅子は奥まで深く座り、<strong>お腹と机の間は「こぶし1個分（約8〜10cm）」</strong>まで引く</li>
+                  </ul>
+                </div>
+                <div class="ps-scene-box">
+                  <h4>✏️ 勉強・ノート記入</h4>
+                  <ul>
+                    <li>首だけを深く折らず、<strong>坐骨で骨盤を立てたまま股関節から軽く10〜15°前傾</strong></li>
+                    <li><strong>傾斜ボード（15〜20°）や書見台</strong>を活用し、ノートと目の距離（約30〜40cm）を保つ</li>
+                    <li>両前腕を机に軽く預けて上半身を支え、お腹を潰さない</li>
+                  </ul>
+                </div>
+                <div class="ps-scene-box">
+                  <h4>📱 スマホ・読書</h4>
+                  <ul>
+                    <li>胸の前で見下ろさず<strong>目線に近づけて持つ</strong></li>
+                    <li>長時間のうつむきを避け、20〜30分ごとに視線を遠くへ</li>
+                    <li>肘の下にクッションを置くと腕が疲れにくい</li>
+                  </ul>
+                </div>
+                <div class="ps-scene-box">
+                  <h4>🛋️ クッション・床座り</h4>
+                  <ul>
+                    <li>椅子クッションは<strong>後ろが開いたU字型・体圧分散型</strong>を優先（丸穴円座は縁の圧迫に注意）</li>
+                    <li>床座りは<strong>あぐら・横座り・ぺたんこ座りNG</strong></li>
+                    <li>床に座るなら座布団を敷いた<strong>短時間の正座</strong></li>
+                  </ul>
+                </div>
+                <div class="ps-scene-box">
+                  <h4>🚽 トイレ（排便姿勢）</h4>
+                  <ul>
+                    <li>足台（15〜20cm目安）で<strong>膝を股関節より少し高く</strong></li>
+                    <li>上体を30〜45度前傾（「考える人」の姿勢）</li>
+                    <li>スマホ持ち込み・5分以上の長居と強いいきみを避ける</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Seat Cushion Advisor -->
+            <div class="guide-card ps-cushion-card">
+              <h3>🛋️ あなたに合う「お尻用クッション」提案ツール</h3>
+              <p class="ibs-sub-note">いちばんの悩みと使う場所を選ぶと、骨盤底のうっ血・仙骨座り・猫背を防ぐおすすめクッション形状と、避けたい選び方を提案します。</p>
+
+              <div class="ps-cushion-qwrap">
+                <div class="ps-cushion-q">
+                  <span class="ps-cushion-qlabel">Q1. いちばんの悩み</span>
+                  <div class="ps-cushion-chips" role="group" aria-label="クッション選びの悩み">
+                    <button type="button" class="chip active" data-cgoal="pelvic">🪑 骨盤底の圧迫・うっ血</button>
+                    <button type="button" class="chip" data-cgoal="posture">🧍 猫背・スマホ首予防</button>
+                    <button type="button" class="chip" data-cgoal="study">✏️ 勉強・ノート記入</button>
+                    <button type="button" class="chip" data-cgoal="gas">🎈 腹圧・静かな場所の安心</button>
+                  </div>
+                </div>
+                <div class="ps-cushion-q">
+                  <span class="ps-cushion-qlabel">Q2. 主に使う場所</span>
+                  <div class="ps-cushion-chips" role="group" aria-label="クッションを使う場所">
+                    <button type="button" class="chip active" data-cplace="home_chair">🏠 家の学習・デスク椅子</button>
+                    <button type="button" class="chip" data-cplace="hard_chair">🏫 硬い椅子（ダイニング等）</button>
+                    <button type="button" class="chip" data-cplace="floor">🪵 床・ローテーブル</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="psCushionResult" class="ps-cushion-result">
+                <!-- Dynamic cushion recommendation injected by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 3: Interactive Symptom-to-Routine Matcher & Golden Order -->
+          <div class="autonomic-subpanel" data-pssubpanel="routine" hidden>
+            <div class="guide-card">
+              <h3>🧭 いまの悩み別：おすすめトレーニング＆ストレッチ診断</h3>
+              <p class="ibs-sub-note">いま一番気になるサインをタップすると、優先すべき種目・注意点・すぐ起動できるケアツールを表示します。</p>
+              <div class="ps-concern-tabs" role="tablist" aria-label="悩みの選択">
+                <button type="button" class="chip active" data-psconcern="neck">📱 首肩こり・ストレートネック</button>
+                <button type="button" class="chip" data-psconcern="bloat">🎈 長時間座りで張る・ガス</button>
+                <button type="button" class="chip" data-psconcern="pelvic">🪑 骨盤底の違和感・うっ血</button>
+                <button type="button" class="chip" data-psconcern="constip">🚽 便秘傾向・残便感</button>
+              </div>
+              <div class="ps-concern-result" id="psConcernResult">
+                <!-- Dynamic recommendation injected by JS -->
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>✨ 理学療法に基づく改善の「黄金順序」と全メニュー一覧</h3>
+              <div class="sibo-compare-grid" style="margin-top:8px;">
+                <div class="sibo-box sibo-small">
+                  <h4>Step 1：ほぐす（可動域）</h4>
+                  <ul>
+                    <li>キャット＆カウ（胸椎・骨盤）</li>
+                    <li>胸開きW字ストレッチ</li>
+                    <li>4の字ストレッチ（大殿筋・梨状筋）</li>
+                    <li>腸腰筋（股関節前面）ストレッチ</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-large">
+                  <h4>Step 2：緩める＆支える</h4>
+                  <ul>
+                    <li>チャイルドポーズ＋腹式呼吸</li>
+                    <li>チンタック（深頸屈筋）</li>
+                    <li>座位ドローイン（腹横筋）</li>
+                    <li>骨盤底筋リズム（5秒締め＋10秒脱力）</li>
+                  </ul>
+                </div>
+                <div class="sibo-box sibo-imo">
+                  <h4>Step 3：日常で定着</h4>
+                  <ul>
+                    <li>30〜60分ごとに立ち上がりリセット</li>
+                    <li>坐骨で均等に座り足を組まない</li>
+                    <li>モニター上端＝目線の高さ</li>
+                    <li>排便時は足台＋前傾・5分以内</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="roadmap-actions" style="margin-top:10px;">
+                <button type="button" class="btn btn-primary btn-xs" data-ps-jump-tool="posture">🧍 姿勢リセット体操（6種）を始める</button>
+                <button type="button" class="btn btn-primary btn-xs" data-ps-jump-tool="pelvic">🦵 骨盤底・股関節ストレッチを始める</button>
+                <button type="button" class="btn btn-soft btn-xs" data-ps-jump-tool="breathe">🫧 深呼吸タイマー</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 4: Quick Posture Self-Check & Medical Consultation Guide -->
+          <div class="autonomic-subpanel" data-pssubpanel="check" hidden>
+            <div class="guide-card">
+              <h3>✅ あなたの着座・姿勢リスク クイック診断</h3>
+              <p class="ibs-sub-note">普段の生活で当てはまるものをタップすると、リスク傾向と優先アクションを判定します。</p>
+              <div class="ps-risk-grid" id="psRiskList">
+                <!-- Interactive risk checklist injected by JS -->
+              </div>
+              <div class="ps-risk-summary" id="psRiskSummary">
+                <!-- Dynamic risk evaluation injected by JS -->
+              </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>🏥 早めに専門医へ相談すべきサイン（診療科別）</h3>
+              <p class="ibs-sub-note">セルフケアや姿勢調整で改善しない場合や、以下の警戒サインがある場合は無理をせず専門医を受診してください。</p>
+              <div class="snack-scene-grid">
+                <div class="snack-scene-card">
+                  <span class="snack-scene-badge is-avoid">🦴 整形外科</span>
+                  <h4>首・神経のサイン</h4>
+                  <p>単なる肩こりだけでなく、<strong>手や腕のしびれ・力が入りにくい・ピリピリした神経痛</strong>、強い腰痛や足のしびれがある場合。</p>
+                  <div class="snack-examples">注意：しびれがある時は首の運動を中止</div>
+                </div>
+                <div class="snack-scene-card">
+                  <span class="snack-scene-badge is-avoid">🩺 肛門科（大腸肛門科）</span>
+                  <h4>肛門・骨盤底のサイン</h4>
+                  <p><strong>出血を繰り返す・強い痛み・肛門からの脱出（戻りにくい）・粘液や膿がつく</strong>場合。急性期の腫れや痛みは自己刺激を控える。</p>
+                  <div class="snack-examples">注意：急性期は締める運動を控える</div>
+                </div>
+                <div class="snack-scene-card">
+                  <span class="snack-scene-badge is-avoid">🌿 消化器内科</span>
+                  <h4>腸・全身のサイン</h4>
+                  <p><strong>急激な体重減少・血便・発熱・夜間睡眠中に腹痛で目が覚める</strong>場合は、IBS以外の器質的疾患を除外する必要があります。</p>
+                  <div class="snack-examples">ヒント：アプリの受診メモ機能を活用◎</div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Tab 1b: School / Sitting Involuntary Gas Care -->
@@ -2114,6 +2569,21 @@
               </div>
             </div>
 
+            <div class="guide-card ergo-check-card">
+              <div class="ergo-check-header">
+                <h3>📐 ストレートネック＆骨盤底保護・着座環境セルフチェック</h3>
+                <span class="badge" id="ergoCheckProgress">0 / 6 達成</span>
+              </div>
+              <p class="ibs-sub-note">当てはまる項目をタップしてチェックしましょう（自動保存）。頭（約4〜6kg）の負荷を首にかけず、骨盤底のうっ血も同時に防ぐ共通の土台です。</p>
+              <div class="ergo-check-grid" id="ergoCheckList">
+                <!-- Interactive ergonomics checklist injected by JS -->
+              </div>
+              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft btn-xs" id="ergoMarkActionBtn">✅ 今日の着席対策「姿勢・モニター環境チェック」を記録</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="sgChairOpenPostureBtn">🧍 姿勢リセット体操（6種）を開く</button>
+              </div>
+            </div>
+
             <div class="guide-card">
               <h3>📐 家の椅子・机の調整 ＋ 📚 勉強効率も上がる家勉強の工夫</h3>
               <ul>
@@ -2173,11 +2643,20 @@
               </ul>
 
               <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" id="sgOpenPelvicBtn">🪑 骨盤底筋・座位リセットツールを開く</button>
+                <button type="button" class="btn btn-primary btn-sm" id="sgOpenPelvicBtn">🦵 骨盤底・股関節ストレッチ＆脱力ツールを開く</button>
                 <button type="button" class="btn btn-soft btn-sm" id="sgOpenBreatheBtn">🫧 4-7-8 深呼吸タイマー</button>
                 <button type="button" class="btn btn-soft btn-sm" id="sgOpenPostureBtn">🧍 姿勢リセット体操</button>
                 <button type="button" class="btn btn-soft btn-sm" id="sgOpenToiletBtn">🚽 朝のトイレ5分タイマー</button>
               </div>
+            </div>
+
+            <div class="guide-card">
+              <h3>🧬 姿勢・着座とIBSの科学的メカニズム（APD・排便角度・座位置換）</h3>
+              <ul>
+                <li><strong>① 長時間着座とIBSリスク（疫学知見）</strong>：UK Biobank等の大規模研究では、座位時間が長いほどIBSの発症・悪化リスクが高いことが報告されています。1日1時間の座位を軽い歩行や身体活動に置き換えるだけでも、腸のぜん動運動と自律神経に良い影響があると推定されています。</li>
+                <li><strong>② 「日中に張って横になると楽になる」理由（APD：腹壁横隔膜協調運動障害）</strong>：ガスの移動自体は仰向けより立位の方が速いにもかかわらず、IBSでは姿勢疲労や浅い呼吸をきっかけに<strong>横隔膜が下がり前腹壁が前に突き出る反射（APD）</strong>が起きやすいことがわかっています。横隔膜を使った腹式呼吸と姿勢リセットが有効です。</li>
+                <li><strong>③ 排便姿勢と恥骨直腸筋・直腸肛門角</strong>：洋式トイレ（股関節90度）では直腸を後ろから支える<strong>恥骨直腸筋</strong>が完全に緩みにくく、直腸にカーブが残ります。足台で膝を股関節より少し高くし、上体を30〜45度前傾させることで直腸肛門角が直線に近づき、強いいきみや骨盤底への負担を減らせます。</li>
+              </ul>
             </div>
 
             <div class="guide-card">
@@ -2542,14 +3021,14 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=20261225refined"></script>
-  <script src="js/store.js?v=20261225refined"></script>
+  <script src="js/data.js?v=20261226postureguide"></script>
+  <script src="js/store.js?v=20261226postureguide"></script>
   <script src="js/timeline.js?v=20261225mmcfit"></script>
-  <script src="js/dashboard.js?v=20261225refined"></script>
-  <script src="js/animations.js?v=20261225refined"></script>
+  <script src="js/dashboard.js?v=20261226postureguide"></script>
+  <script src="js/animations.js?v=20261226refined2"></script>
   <script src="js/mountain.js?v=20261225refined"></script>
-  <script src="js/modals.js?v=20261225refined"></script>
+  <script src="js/modals.js?v=20261226refined2"></script>
   <script src="js/ibs_tools.js?v=20261225refined"></script>
-  <script src="js/app.js?v=20261225refined"></script>
+  <script src="js/app.js?v=20261226refined2"></script>
 </body>
 </html>

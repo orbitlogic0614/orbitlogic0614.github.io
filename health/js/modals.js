@@ -17,7 +17,10 @@ function openToolsTab(tabName = "breathe") {
   if (tabName !== "breathe") stopBreathing(true);
   if (tabName !== "posture") stopPostureTimer();
   if (tabName !== "workout") stopWorkoutTimer();
-  if (tabName !== "pelvic") stopPelvicTimer();
+  if (tabName !== "pelvic") {
+    stopPelvicTimer();
+    stopPelvicStretchTimer();
+  }
   if (tabName !== "tibet") stopTibetTimer();
   if (tabName !== "toilet") stopToiletTimer();
   if (tabName !== "guthypno" && typeof stopGutHypno === "function") stopGutHypno();
@@ -34,6 +37,7 @@ function stopAllToolTimers() {
   stopPostureTimer();
   stopWorkoutTimer();
   stopPelvicTimer();
+  stopPelvicStretchTimer();
   stopTibetTimer();
   stopToiletTimer();
   if (typeof stopGutHypno === "function") stopGutHypno();
@@ -951,22 +955,22 @@ const POSTURE_STEPS = [
   {
     id: "chest_open",
     shortLabel: "① 胸開き",
-    tag: "猫背・呼吸",
+    tag: "猫背・巻き肩",
     secs: 30,
     title: "① 胸開き＆肩甲骨寄せ（W字ストレッチ）",
     meta: "30秒（5秒×3〜5回）",
-    cue: "肘を曲げてW字 → 吸いながら胸を斜め上へ開いてキープ、吐いて脱力",
-    desc: "肘を曲げてW字を作り、息を吸いながら胸を斜め上に開いて肩甲骨を寄せます。吐きながらストンと脱力。"
+    cue: "肘を曲げてW字 → 吸いながら胸を開き肩甲骨を下げてキープ、吐いて脱力",
+    desc: "肘を曲げてW字を作り、息を吸いながら胸を斜め上に開いて肩甲骨を軽く下げながら寄せます。巻き肩をほどき呼吸を深めます。"
   },
   {
     id: "chin_tuck",
     shortLabel: "② あご引き",
-    tag: "スマホ首",
+    tag: "ストレートネック",
     secs: 30,
-    title: "② あご引き＆首の後ろ伸ばし（チンタック）",
-    meta: "30秒（5秒×3〜5回）",
-    cue: "目線は水平のまま、あごを軽く後ろへ引いて首の後ろをスーッと伸ばす",
-    desc: "目線を水平に保ったまま、あごを軽く後ろへ水平に引きます。スマホ首と首元の緊張をゆるめます。"
+    title: "② あご引き＆深頸屈筋トレ（チンタック）",
+    meta: "30秒（3〜5秒キープ×数回）",
+    cue: "耳の穴を肩の真上へ・目線は水平のままあごを後ろへスライド",
+    desc: "目線を水平に保ったまま、あごを軽く後ろへ水平にスライドさせます。首の奥のインナーマッスル（深頸屈筋）を活性化します。"
   },
   {
     id: "pelvis_diaphragm",
@@ -975,18 +979,18 @@ const POSTURE_STEPS = [
     secs: 30,
     title: "③ 坐骨で骨盤立て ＋ 横隔膜ほぐし呼吸",
     meta: "30秒（長い吐息×3回）",
-    cue: "お尻の坐骨で座面を押して骨盤を立て、みぞおちをさすりながら長く吐く",
-    desc: "お尻の2つの骨（坐骨）で椅子を押して骨盤を立て、みぞおち周りをやさしくさすりながら長く息を吐きます。"
+    cue: "左右の坐骨で均等に座面を押して骨盤を立て、みぞおちをさすりながら長く吐く",
+    desc: "お尻の下の左右の骨（坐骨）で椅子を押して骨盤を立て、みぞおち周りをやさしくさすりながら長く息を吐きます。"
   },
   {
     id: "cat_cow",
     shortLabel: "④ 背骨ゆらし",
-    tag: "背骨・自律神経",
+    tag: "胸椎・自律神経",
     secs: 40,
     title: "④ キャット＆カウ（背骨ゆらし体操）",
     meta: "40秒（ゆっくり5〜8往復）",
-    cue: "吐きながら背中を丸め、吸いながら胸を開く動きをゆっくり往復",
-    desc: "四つん這い（または椅子で膝に手を置く）で、吐きながら背中を丸め、吸いながら胸を開く動きを往復します。"
+    cue: "吐きながら背中を丸め、吸いながらみぞおちの裏（胸椎）から胸を開く",
+    desc: "四つん這い（または椅子で膝に手を置く）で、腰だけでなく硬くなりやすい胸椎を意識して丸める⇔開くを往復します。"
   },
   {
     id: "neck_release",
@@ -996,7 +1000,17 @@ const POSTURE_STEPS = [
     title: "⑤ 首の付け根ほぐし（ストレートネック対策）",
     meta: "30秒（10秒×3箇所）",
     cue: "後頭部と首の境目のくぼみに指の腹を当て、頭を軽く預けてゆるめる",
-    desc: "後頭部と首の境目のくぼみに指の腹を当て、頭を軽く後ろへ預けてやさしくゆるめます（強く揉まない・寝る前のバスタオル首枕も◎）。"
+    desc: "後頭部と首の境目のくぼみに指の腹を当て、頭を軽く後ろへ預けてやさしくゆるめます（強く揉まない・しびれがある時は中止）。"
+  },
+  {
+    id: "seat_drawin",
+    shortLabel: "⑥ 座位ドローイン",
+    tag: "骨盤支え体幹",
+    secs: 30,
+    title: "⑥ 座位ドローイン（骨盤を立てて支える体幹トレ）",
+    meta: "30秒（5〜10秒キープ×3回）",
+    cue: "坐骨で座り、細く吐きながらおへそを背骨へ薄く引き込みキープ",
+    desc: "骨盤を立てたまま鼻から吸い、口から細く吐きながらお腹を薄くへこませます。腹横筋を目覚めさせ、仙骨座り（骨盤後傾）を防ぎます。"
   }
 ];
 
@@ -2181,6 +2195,1472 @@ function renderTibetCounters() {
   });
 }
 
+// --- Interactive Seat Cushion Advisor (Pelvic Floor + Posture + Study) ---
+const CUSHION_CATALOG = {
+  u_cutout: {
+    name: "U字カットアウト／中央スリット型クッション",
+    tag: "骨盤底・うっ血対策の最有力",
+    iconSvg: `<svg viewBox="0 0 64 44" class="ps-cushion-svg" aria-hidden="true"><path d="M 10 8 Q 32 4 54 8 Q 58 22 54 36 L 40 36 L 40 24 Q 32 18 24 24 L 24 36 L 10 36 Q 6 22 10 8 Z" class="psc-shape-fill" /><text x="32" y="34" text-anchor="middle" class="psc-mini-txt">U字</text></svg>`,
+    why: "後方がU字に開いているため、尾てい骨〜肛門・会陰部が座面に直接当たらず、骨盤底筋と陰部神経への圧迫・うっ血を大幅に軽減します。",
+    points: [
+      "沈み込みすぎない「高反発ウレタン」または「高反発＋ゲル二層」を選ぶ",
+      "左右の坐骨がしっかり乗る幅（40cm前後）があるものを選ぶ",
+      "椅子が高くなりすぎる場合は足台（フットレスト）を併用して膝90°を保つ"
+    ]
+  },
+  wedge_tilt: {
+    name: "前下がりウェッジ（傾斜5〜8°）＋中央スリット型",
+    tag: "勉強・ノート記入＆猫背対策◎",
+    iconSvg: `<svg viewBox="0 0 64 44" class="ps-cushion-svg" aria-hidden="true"><path d="M 8 34 L 56 34 L 56 26 L 8 14 Z" class="psc-shape-fill" /><text x="32" y="12" text-anchor="middle" class="psc-mini-txt">前傾斜5〜8°</text></svg>`,
+    why: "座面が前方にゆるやかに傾くことで、意識しなくても自然に骨盤が立ち（オープンヒップ）、股関節からの軽い前傾が取りやすくなります。腹腔の折り畳みも防げます。",
+    points: [
+      "傾斜がきつすぎると前へ滑りやすいので、滑り止め付き・傾斜5〜8°が目安",
+      "勉強時は「傾斜ボード（書見台）」と組み合わせると首への負担が激減",
+      "足裏がしっかり床（または足台）に着く高さに調整して使う"
+    ]
+  },
+  pelvic_hold: {
+    name: "立体骨盤ホールド型（坐骨サポート・硬め）",
+    tag: "仙骨座り・ストレートネック矯正◎",
+    iconSvg: `<svg viewBox="0 0 64 44" class="ps-cushion-svg" aria-hidden="true"><path d="M 8 14 Q 16 32 32 30 Q 48 32 56 14 L 54 36 L 10 36 Z" class="psc-shape-fill" /><circle cx="22" cy="24" r="4" class="psc-dot" /><circle cx="42" cy="24" r="4" class="psc-dot" /></svg>`,
+    why: "左右の坐骨を立体的に包み込み、骨盤が後ろへ倒れる（仙骨座り）のを物理的に防ぎます。土台が安定するため、耳・肩・骨盤の一直線を保ちやすくなります。",
+    points: [
+      "腰の後ろを軽く支える形状で、深く腰掛けても背中が丸まりにくい",
+      "足を組むクセがある方の重心矯正にも相性が良い",
+      "お尻の底に痛みがある日はU字カットアウト型を優先する"
+    ]
+  },
+  gel_honeycomb: {
+    name: "体圧分散ハニカム／ゲルクッション（薄型〜標準）",
+    tag: "硬い椅子・長時間着座の底付き防止",
+    iconSvg: `<svg viewBox="0 0 64 44" class="ps-cushion-svg" aria-hidden="true"><rect x="8" y="10" width="48" height="24" rx="6" class="psc-shape-fill" /><path d="M 18 10 L 18 34 M 32 10 L 32 34 M 46 10 L 46 34 M 8 22 L 56 22" class="psc-grid" /></svg>`,
+    why: "硬い木製・樹脂製の椅子で起きる「坐骨・骨盤底への一点圧迫」を面で分散します。通気性が良く蒸れにくいのもメリットです。",
+    points: [
+      "薄すぎると底付きするため、厚み3〜4cm以上の高密度タイプが安心",
+      "カバー裏に滑り止めがあると仙骨座りへのズレを防げる",
+      "自宅ではU字カットアウト型と使い分けるとさらに快適"
+    ]
+  },
+  floor_seiza: {
+    name: "高反発サポート座布団（厚み10〜15cm）／正座椅子",
+    tag: "床座り専用・骨盤立て＆圧迫回避",
+    iconSvg: `<svg viewBox="0 0 64 44" class="ps-cushion-svg" aria-hidden="true"><rect x="10" y="12" width="44" height="22" rx="7" class="psc-shape-fill" /><line x1="6" y1="36" x2="58" y2="36" class="psc-grid" /><text x="32" y="26" text-anchor="middle" class="psc-mini-txt">厚10-15cm</text></svg>`,
+    why: "床に直接あぐらや横座りをすると骨盤底が床に強く押し付けられます。お尻の下に十分な高さを作って骨盤を立てることで、股関節と骨盤底の負担を減らします。",
+    points: [
+      "床座りでは「あぐら・横座り・ぺたんこ座り」を避け、短時間の正座を基本にする",
+      "どうしてもあぐらになる時は、お尻の後ろ半分に高反発クッションを敷いて骨盤を立てる",
+      "床座りは冷えやすいため、30分ごとに立ち上がって血流を戻す"
+    ]
+  },
+  deodorant_combo: {
+    name: "U字カットアウト型 ＋ 活性炭消臭・消音カバー（お守り併用）",
+    tag: "腹圧軽減＋予期不安の安心ケア",
+    iconSvg: `<svg viewBox="0 0 64 44" class="ps-cushion-svg" aria-hidden="true"><path d="M 10 8 Q 32 4 54 8 Q 58 22 54 36 L 40 36 L 40 24 Q 32 18 24 24 L 24 36 L 10 36 Q 6 22 10 8 Z" class="psc-shape-fill" /><text x="32" y="18" text-anchor="middle" class="psc-mini-txt">消臭◎</text></svg>`,
+    why: "物理的な骨盤底圧迫と腹圧をU字／前傾形状で減らしつつ、活性炭入りカバーや消臭インナーを「お守り」にすることで予期不安が下がり、結果的に緊張性のガスが落ち着きやすくなります。",
+    points: [
+      "まずは家の椅子でU字／前傾クッションを使い、骨盤底の疲労を毎日リセット",
+      "ウエストを締め付けない服装＋食後5分歩行をセットにすると効果的",
+      "持ち運べる薄型タイプは静かな環境での安心材料にもなる"
+    ]
+  }
+};
+
+let activeCushionGoal = "pelvic";
+let activeCushionPlace = "home_chair";
+
+function getCushionRecommendation(goal, place) {
+  if (place === "floor") {
+    return {
+      best: CUSHION_CATALOG.floor_seiza,
+      sub: goal === "pelvic" ? CUSHION_CATALOG.u_cutout : CUSHION_CATALOG.wedge_tilt,
+      avoid: "⚠️ 床で避けたいもの：薄い座布団1枚だけでのあぐら・横座り・ぺたんこ座り（お尻と骨盤底が床に直接圧迫され、うっ血と猫背を招きます）。"
+    };
+  }
+  if (place === "hard_chair") {
+    if (goal === "pelvic") {
+      return {
+        best: CUSHION_CATALOG.u_cutout,
+        sub: CUSHION_CATALOG.gel_honeycomb,
+        avoid: "⚠️ 避けたいもの：普通の丸いドーナツ型（円座）や柔らかすぎる低反発（穴の縁に組織が挟まってうっ血したり、底付きして骨盤が後ろに倒れたりします）。"
+      };
+    }
+    if (goal === "gas") {
+      return {
+        best: CUSHION_CATALOG.deodorant_combo,
+        sub: CUSHION_CATALOG.gel_honeycomb,
+        avoid: "⚠️ 避けたいもの：底付きする薄いクッションや丸穴円座（硬い座面での陰部神経圧迫と仙骨座りを防ぎきれません）。"
+      };
+    }
+    return {
+      best: CUSHION_CATALOG.gel_honeycomb,
+      sub: goal === "study" ? CUSHION_CATALOG.wedge_tilt : CUSHION_CATALOG.pelvic_hold,
+      avoid: "⚠️ 避けたいもの：滑りやすいカバーや柔らかすぎる低反発クッション（お尻が前に滑って仙骨座りになりやすいです）。"
+    };
+  }
+  // home_chair
+  if (goal === "study") {
+    return {
+      best: CUSHION_CATALOG.wedge_tilt,
+      sub: CUSHION_CATALOG.u_cutout,
+      avoid: "⚠️ 避けたいもの：深く沈み込むソファ調クッション（骨盤が後ろに倒れて猫背・腹腔圧迫・首の前傾が強まります）。"
+    };
+  }
+  if (goal === "posture") {
+    return {
+      best: CUSHION_CATALOG.pelvic_hold,
+      sub: CUSHION_CATALOG.wedge_tilt,
+      avoid: "⚠️ 避けたいもの：柔らかすぎる低反発クッション（坐骨が支えられず、時間とともに仙骨座りへ崩れます）。"
+    };
+  }
+  if (goal === "gas") {
+    return {
+      best: CUSHION_CATALOG.deodorant_combo,
+      sub: CUSHION_CATALOG.wedge_tilt,
+      avoid: "⚠️ 避けたいもの：普通の丸いドーナツ型（円座）。穴の縁が圧迫やうっ血を強めることがあるため、後ろが開いたU字型・スリット型を優先しましょう。"
+    };
+  }
+  // default: home_chair + pelvic
+  return {
+    best: CUSHION_CATALOG.u_cutout,
+    sub: CUSHION_CATALOG.wedge_tilt,
+    avoid: "⚠️ 避けたいもの：普通の丸いドーナツ型（円座）と柔らかすぎる低反発。丸穴は縁の圧迫でかえってうっ血することがあるため、後ろが開いたU字型・中央スリット型が安心です。"
+  };
+}
+
+function renderCushionAdvisor() {
+  const wrap = document.getElementById("psCushionResult");
+  if (!wrap) return;
+  document.querySelectorAll("[data-cgoal]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.cgoal === activeCushionGoal);
+  });
+  document.querySelectorAll("[data-cplace]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.cplace === activeCushionPlace);
+  });
+
+  const rec = getCushionRecommendation(activeCushionGoal, activeCushionPlace);
+  wrap.innerHTML = `
+    <div class="ps-cushion-rec-grid">
+      <div class="ps-cushion-rec-card is-best">
+        <div class="ps-cushion-head">
+          <div>
+            <span class="snack-scene-badge is-best">◎ いちばんおすすめ</span>
+            <h4>${escapeHtml(rec.best.name)}</h4>
+            <span class="ps-cushion-tag">${escapeHtml(rec.best.tag)}</span>
+          </div>
+          ${rec.best.iconSvg || ""}
+        </div>
+        <p>${escapeHtml(rec.best.why)}</p>
+        <ul class="ps-cushion-points">
+          ${rec.best.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}
+        </ul>
+      </div>
+      <div class="ps-cushion-rec-card is-sub">
+        <div class="ps-cushion-head">
+          <div>
+            <span class="snack-scene-badge is-sub">○ 次点・併用候補</span>
+            <h4>${escapeHtml(rec.sub.name)}</h4>
+            <span class="ps-cushion-tag">${escapeHtml(rec.sub.tag)}</span>
+          </div>
+          ${rec.sub.iconSvg || ""}
+        </div>
+        <p>${escapeHtml(rec.sub.why)}</p>
+        <div class="ps-cushion-avoid">${escapeHtml(rec.avoid)}</div>
+      </div>
+    </div>
+    <div class="roadmap-actions" style="margin-top:10px;">
+      <button type="button" class="btn btn-soft btn-xs" id="psCushionMarkActionBtn">✅ 今日の着席対策「家のクッション・足台を使った」を記録</button>
+      <button type="button" class="btn btn-ghost btn-xs" data-ps-jump-tool="pelvic">🦵 骨盤底・股関節ストレッチを開く</button>
+    </div>
+  `;
+
+  const markBtn = document.getElementById("psCushionMarkActionBtn");
+  if (markBtn) {
+    markBtn.addEventListener("click", () => {
+      const day = getDayData();
+      if (!Array.isArray(day.sittingActions)) day.sittingActions = [];
+      if (!day.sittingActions.includes("cushion_foot")) day.sittingActions.push("cushion_foot");
+      day.habits.sit_break = true;
+      saveStore();
+      renderSittingActions();
+      renderHabits();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+      showToast("着席対策「家のクッション・足台を使った」を記録しました🛋️");
+    });
+  }
+}
+
+// --- Real-Time Posture Mastery Simulator (4-Axis SVG + 4-Stage Interactive Challenge) ---
+const POSTURE_MASTER_KEY = "totonou_time_posture_master";
+
+const PS_POSTURE_PRESETS = {
+  ideal:      { scene: "monitor", neck: 0,  pelvis: 0,  screen: 100, foot: "flat",     dist: "just" },
+  laptop:     { scene: "monitor", neck: 30, pelvis: 45, screen: 30,  foot: "dangling", dist: "far" },
+  study_good: { scene: "study",   neck: 15, pelvis: 10, screen: 90,  foot: "flat",     dist: "just" },
+  study_bad:  { scene: "study",   neck: 50, pelvis: 85, screen: 10,  foot: "crossed",  dist: "far" },
+  slouch:     { scene: "monitor", neck: 45, pelvis: 85, screen: 20,  foot: "crossed",  dist: "far" }
+};
+
+const PS_MASTER_STAGES = [
+  {
+    id: "desk_basic",
+    short: "Stage 1",
+    scene: "monitor",
+    title: "Stage 1：デスクワークの基本「坐骨座り＆椅子の引き方」をマスター",
+    scenario: "椅子が机から遠く、浅座り＋低い画面＋かかと浮きの状態です。5つの操作で理想の配列（100点）へ整えてみましょう。",
+    initial: { scene: "monitor", pelvis: 60, neck: 25, screen: 30, foot: "dangling", dist: "far" },
+    successMsg: "🎉 Stage 1 クリア！お腹と机の間を「こぶし1個分」まで引き、坐骨で座ると上半身がラクに安定します。"
+  },
+  {
+    id: "laptop_neck",
+    short: "Stage 2",
+    scene: "monitor",
+    title: "Stage 2：ノートPC・スマホ首（ストレートネック）を矯正",
+    scenario: "低い画面を45°見下ろし、椅子も遠いため首に約22kgもの負荷がかかっています。距離・視線・首角度を戻しましょう。",
+    initial: { scene: "monitor", pelvis: 50, neck: 45, screen: 10, foot: "flat", dist: "far" },
+    successMsg: "🎉 Stage 2 クリア！画面上端を目線へ上げ、椅子をこぶし1個分まで引くと首の負荷が約5kgまで下がります。"
+  },
+  {
+    id: "pelvic_care",
+    short: "Stage 3",
+    scene: "monitor",
+    title: "Stage 3：骨盤底のうっ血を防ぐ座り方をマスター",
+    scenario: "仙骨座り＋足組みで、骨盤底（肛門周囲）に圧迫とうっ血が集中しています。均等支持の座り方へ修正しましょう。",
+    initial: { scene: "monitor", pelvis: 85, neck: 20, screen: 60, foot: "crossed", dist: "far" },
+    successMsg: "🎉 Stage 3 クリア！足を組まず左右の坐骨に均等に体重を乗せることで、骨盤底の血流が守られます。"
+  },
+  {
+    id: "ibs_after_meal",
+    short: "Stage 4",
+    scene: "monitor",
+    title: "Stage 4：食後・IBSの張りを防ぐ「お腹を圧迫しない座り方」",
+    scenario: "椅子を机に詰めすぎてお腹が机の縁に当たり、さらに猫背＋足組みで腹圧が上がっています。こぶし1個分のゆとりを作りましょう！",
+    initial: { scene: "monitor", pelvis: 80, neck: 35, screen: 30, foot: "crossed", dist: "close" },
+    successMsg: "🎉 Stage 4 クリア！お腹と机の間にこぶし1個分のゆとりを保ち、横隔膜を解放すると食後の張りを防げます。"
+  },
+  {
+    id: "study_note",
+    short: "Stage 5",
+    scene: "study",
+    title: "Stage 5：勉強・ノート記入の理想姿勢をマスター",
+    scenario: "椅子が遠く平置きノートを首50°で覗き込み、猫背＋足組みで書き込んでいます。椅子を引いて書見台・傾斜を活用しましょう。",
+    initial: { scene: "study", pelvis: 85, neck: 50, screen: 10, foot: "crossed", dist: "far" },
+    successMsg: "🏅 Stage 5 クリア！椅子をこぶし1個分まで引き、ノートに傾斜をつけて両前腕を机へ預けると首とお腹の負担が激減します。"
+  }
+];
+
+function loadMasteredStages() {
+  try {
+    const raw = safeGetStorage(POSTURE_MASTER_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return new Set(parsed);
+    }
+  } catch {
+    // ignore
+  }
+  return new Set();
+}
+
+const psMasteredStages = loadMasteredStages();
+let psSimMode = "challenge"; // "challenge" | "free"
+let psSimScene = "monitor";  // "monitor" | "study"
+let psActiveStageIdx = 0;
+let psFootState = "flat"; // "crossed" | "dangling" | "flat"
+let psDistState = "just"; // "far" | "just" | "close"
+let psStageJustCleared = false;
+
+function calcNeckLoadKg(deg) {
+  const pts = [
+    [0, 5.0],
+    [15, 12.0],
+    [30, 18.0],
+    [45, 22.0],
+    [60, 27.0]
+  ];
+  const d = Math.max(0, Math.min(60, Number(deg) || 0));
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [d0, w0] = pts[i];
+    const [d1, w1] = pts[i + 1];
+    if (d <= d1) {
+      const ratio = (d - d0) / (d1 - d0);
+      return Number((w0 + (w1 - w0) * ratio).toFixed(1));
+    }
+  }
+  return 27.0;
+}
+
+function getNeckLoadAnalogy(kg) {
+  if (kg <= 7) return "ボーリング球 約1個分（標準）";
+  if (kg <= 14) return "ボーリング球 約2個分";
+  if (kg <= 19) return "幼児1人分ほど";
+  if (kg <= 23) return "小学1年生1人分ほど";
+  return "小学2〜3年生1人分ほど（高負荷）";
+}
+
+function getScreenLabel(val, scene = "monitor") {
+  if (scene === "study") {
+    if (val >= 70) return "傾斜15〜20°・距離◎";
+    if (val >= 40) return "やや傾斜あり";
+    return "平置き・近すぎ";
+  }
+  if (val >= 80) return "目線と同じ（画面上端◎）";
+  if (val >= 50) return "やや低め";
+  return "低い（見下ろし姿勢）";
+}
+
+function getFootLabel(foot, scene = "monitor") {
+  if (foot === "flat") return scene === "study" ? "両足90°＋前腕を机へ◎" : "両足裏全面・90°◎";
+  if (foot === "dangling") return "かかと浮き（不安定）";
+  return scene === "study" ? "足組み・片肘つき" : "足組み（骨盤ゆがみ）";
+}
+
+function getDistLabel(dist) {
+  if (dist === "just") return "こぶし1個分◎（約8〜10cm）";
+  if (dist === "close") return "近すぎ（お腹が机に圧迫）";
+  return "遠すぎ（引き不足で猫背誘発）";
+}
+
+function applyPostureSimValues({ scene, pelvis, neck, screen, foot, dist }) {
+  if (scene) psSimScene = scene === "study" ? "study" : "monitor";
+  const pelvisRange = document.getElementById("postureSimPelvisRange");
+  const neckRange = document.getElementById("postureSimNeckRange");
+  const screenRange = document.getElementById("postureSimScreenRange");
+  if (pelvisRange) pelvisRange.value = String(pelvis);
+  if (neckRange) neckRange.value = String(neck);
+  if (screenRange) screenRange.value = String(screen);
+  psFootState = foot || "flat";
+  psDistState = dist || "just";
+}
+
+function setPsSimScene(scene) {
+  psSimScene = scene === "study" ? "study" : "monitor";
+  if (psSimMode === "challenge") {
+    const targetIdx = psSimScene === "study"
+      ? PS_MASTER_STAGES.findIndex((s) => s.scene === "study")
+      : (PS_MASTER_STAGES[psActiveStageIdx]?.scene === "study" ? 0 : psActiveStageIdx);
+    if (targetIdx !== -1 && targetIdx !== psActiveStageIdx) {
+      loadPsMasterStage(targetIdx);
+      return;
+    }
+  } else {
+    applyPostureSimValues(psSimScene === "study" ? PS_POSTURE_PRESETS.study_good : PS_POSTURE_PRESETS.ideal);
+  }
+  renderLivePostureSimulator();
+}
+
+function loadPsMasterStage(idx) {
+  psActiveStageIdx = Math.max(0, Math.min(PS_MASTER_STAGES.length - 1, idx));
+  psStageJustCleared = false;
+  applyPostureSimValues(PS_MASTER_STAGES[psActiveStageIdx].initial);
+  renderLivePostureSimulator();
+}
+
+function setPsSimMode(mode) {
+  psSimMode = mode === "free" ? "free" : "challenge";
+  document.querySelectorAll("[data-pssimmode]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.pssimmode === psSimMode);
+  });
+  const banner = document.getElementById("psChallengeBanner");
+  const presetRow = document.getElementById("psFreePresetRow");
+  if (banner) banner.hidden = psSimMode !== "challenge";
+  if (presetRow) presetRow.hidden = psSimMode !== "free";
+  if (psSimMode === "challenge") {
+    const firstUnmastered = PS_MASTER_STAGES.findIndex((st) => !psMasteredStages.has(st.id));
+    loadPsMasterStage(firstUnmastered !== -1 ? firstUnmastered : psActiveStageIdx);
+  } else {
+    renderLivePostureSimulator();
+  }
+}
+
+function evaluatePostureMastery(neckDeg, pelvisPct, screenPct, foot, scene = "monitor", dist = "just") {
+  const isStudy = scene === "study";
+  const condPelvis = pelvisPct <= 15;
+  const condNeck = isStudy ? neckDeg <= 20 : neckDeg <= 10;
+  const condScreen = isStudy ? screenPct >= 70 : screenPct >= 80;
+  const condFoot = foot === "flat";
+  const condDist = dist === "just";
+
+  const pelvisScore = Math.max(0, Math.round(20 * (1 - pelvisPct / 100)));
+  const neckEff = isStudy ? Math.max(0, neckDeg - 15) : neckDeg;
+  const neckScore = Math.max(0, Math.round(20 * (1 - neckEff / (60 - (isStudy ? 15 : 0)))));
+  const screenScore = Math.max(0, Math.round(20 * (screenPct / 100)));
+  const footScore = foot === "flat" ? 20 : (foot === "dangling" ? 8 : 0);
+  const distScore = dist === "just" ? 20 : 5;
+
+  const allPassed = condPelvis && condNeck && condScreen && condFoot && condDist;
+  const score = allPassed ? 100 : Math.min(96, pelvisScore + neckScore + screenScore + footScore + distScore);
+
+  const distCheck = {
+    ok: condDist,
+    label: "椅子の引き方：お腹と机の間を「こぶし1個分」にする",
+    hint: dist === "close"
+      ? "⑤椅子の引き方が近すぎてお腹が机に当たっています。「こぶし1個分◎」へ少し引きましょう"
+      : "⑤椅子が机から遠く猫背になりやすい状態です。「こぶし1個分◎」までしっかり引き寄せましょう"
+  };
+
+  return {
+    score,
+    allPassed,
+    checks: isStudy
+      ? [
+          { ok: condPelvis, label: "坐骨で骨盤を立てて股関節から軽く前傾（後傾15%以下）", hint: "①骨盤の後傾スライダーを左（0〜15%）へ戻し、腰を丸めず股関節から前傾しましょう" },
+          { ok: condNeck,   label: "首の折り曲げを20°以内に抑える（目線でノートを追う）", hint: "②首の前傾角度を20°以下へ戻し、首だけで覗き込まないようにしましょう" },
+          { ok: condScreen, label: "ノート傾斜15〜20°（書見台・傾斜板）＆距離30〜40cm", hint: "③ノート傾斜・距離を右（70〜100%）へ上げて視線角度を浅くしましょう" },
+          { ok: condFoot,   label: "両足裏90°接地＋両前腕を机へ預ける（足組み解除）",   hint: "④足裏・脚の姿勢を「両足90°◎」にして体幹を安定させましょう" },
+          distCheck
+        ]
+      : [
+          { ok: condPelvis, label: "坐骨で骨盤を立てる（後傾15%以下）",                   hint: "①骨盤の後傾スライダーを左（0〜15%）へ戻しましょう" },
+          { ok: condNeck,   label: "耳を肩の真上へ（首前傾10°以下）",                     hint: "②首の前傾角度を左（0〜10°）へ引き戻しましょう" },
+          { ok: condScreen, label: "画面上端を目線の高さへ（80%以上）",                   hint: "③画面の高さを右（80〜100%）へ上げて視線を水平にしましょう" },
+          { ok: condFoot,   label: "両足裏を床・足台へ接地（足組み解除）",                hint: "④足裏・脚の姿勢を「両足90°◎」に切り替えましょう" },
+          distCheck
+        ]
+  };
+}
+
+function buildLivePostureSvg(neckDeg, pelvisPct, screenPct, foot, scene = "monitor", dist = "just") {
+  const isStudy = scene === "study";
+  const p = Math.max(0, Math.min(100, pelvisPct)) / 100;
+  const s = Math.max(0, Math.min(100, screenPct)) / 100;
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  // Clean 264x178 coordinate space:
+  // Top HUD strip: y=0..24 | Main scene: y=26..152 | Bottom HUD strip: y=156..176
+  // Desk edge fixed at x=150 so distance bracket between belly and desk is crystal clear.
+  const deskEdgeX = 150;
+  const dx = dist === "far" ? -16 : (dist === "close" ? 16 : 0);
+
+  const hipX = lerp(98, 108, p) + dx;
+  const hipY = lerp(110, 114, p);
+  const midX = (isStudy ? lerp(106, 84, p) : lerp(104, 82, p)) + dx;
+  const midY = lerp(88, 92, p);
+  const shX = (isStudy ? lerp(111, 116, p) : lerp(102, 112, p)) + dx;
+  const shY = isStudy ? lerp(68, 73, p) : lerp(66, 71, p);
+
+  const rad = ((neckDeg + pelvisPct * 0.12) * Math.PI) / 180;
+  const neckLen = 21;
+  const headX = shX + Math.sin(rad) * neckLen;
+  const headY = shY - Math.cos(rad) * neckLen;
+
+  const kneeX = lerp(142, 150, p) + dx;
+  const kneeY = lerp(110, 116, p);
+  const ankleX = (foot === "dangling" ? 136 : lerp(146, 156, p)) + dx;
+  const ankleY = foot === "dangling" ? 141 : 150;
+
+  let legMarkup = `<path d="M ${hipX.toFixed(1)} ${hipY.toFixed(1)} L ${kneeX.toFixed(1)} ${kneeY.toFixed(1)} L ${ankleX.toFixed(1)} ${ankleY} L ${(ankleX + 12).toFixed(1)} ${ankleY}" class="psd-leg" />`;
+  if (foot === "crossed") {
+    legMarkup = `
+      <path d="M ${hipX.toFixed(1)} ${hipY.toFixed(1)} L ${kneeX.toFixed(1)} ${(kneeY + 3).toFixed(1)} L ${(ankleX - 2).toFixed(1)} 150 L ${(ankleX + 10).toFixed(1)} 150" class="psd-leg" style="opacity:0.42" />
+      <path d="M ${hipX.toFixed(1)} ${hipY.toFixed(1)} L ${(kneeX + 4).toFixed(1)} ${(kneeY - 7).toFixed(1)} L ${(ankleX + 12).toFixed(1)} 136 L ${(ankleX + 20).toFixed(1)} 139" class="psd-leg-warn" />
+    `;
+  }
+
+  const evalRes = evaluatePostureMastery(neckDeg, pelvisPct, screenPct, foot, scene, dist);
+  const toneClass = evalRes.allPassed ? "good" : (evalRes.score >= 60 ? "warn" : "bad");
+  const abdR = lerp(0, 13, Math.max(p, dist === "close" ? 0.9 : 0));
+  const pelvRx = lerp(13, 18, Math.max(p, foot === "crossed" ? 0.7 : 0));
+  const pelvRy = lerp(4.5, 7, Math.max(p, foot === "crossed" ? 0.7 : 0));
+
+  let propMarkup = "";
+  let armMarkup = "";
+  let sightMarkup = "";
+  let extraTag = "";
+
+  if (isStudy) {
+    const noteX1 = deskEdgeX + 22;
+    const noteY1 = 94;
+    const noteX2 = deskEdgeX + 66;
+    const noteY2 = lerp(94, 78, s);
+    const noteMidX = (noteX1 + noteX2) / 2;
+    const noteMidY = (noteY1 + noteY2) / 2;
+    propMarkup = `
+      <path d="M ${deskEdgeX} 96 L 248 96 M 238 96 L 238 152" class="psd-desk" />
+      ${s >= 0.3 ? `<path d="M ${noteX2} ${noteY2.toFixed(1)} L ${noteX2} 96 L ${noteX1} 96" class="psd-stand" />` : ""}
+      <line x1="${noteX1}" y1="${noteY1}" x2="${noteX2}" y2="${noteY2.toFixed(1)}" class="psd-note" />
+      <line x1="${(noteMidX - 4).toFixed(1)}" y1="${(noteMidY - 1).toFixed(1)}" x2="${(noteMidX + 4).toFixed(1)}" y2="${(noteMidY - 11).toFixed(1)}" class="psd-pen" />
+    `;
+    const elbowX = dist === "far" ? shX + 32 : (dist === "close" ? shX + 10 : shX + 22);
+    const elbowY = dist === "close" ? 86 : 92;
+    const handX = noteMidX - 6;
+    const handY = noteMidY - 2;
+    armMarkup = `<path d="M ${shX.toFixed(1)} ${(shY + 6).toFixed(1)} L ${elbowX.toFixed(1)} ${elbowY} L ${handX.toFixed(1)} ${handY.toFixed(1)}" class="psd-arm" />`;
+    sightMarkup = `<line x1="${(headX + 8).toFixed(1)}" y1="${(headY + 3).toFixed(1)}" x2="${noteMidX.toFixed(1)}" y2="${noteMidY.toFixed(1)}" class="psd-sight-${toneClass}" />`;
+    extraTag = s >= 0.7
+      ? `<text x="196" y="70" text-anchor="middle" class="psd-label-good">傾斜15〜20°◎</text>`
+      : `<text x="196" y="82" text-anchor="middle" class="psd-label-bad">平置き注意</text>`;
+  } else {
+    const monitorY = lerp(80, 34, s);
+    const gazeEndY = monitorY + 12;
+    propMarkup = `
+      <path d="M ${deskEdgeX} 96 L 246 96 M 238 96 L 238 152" class="psd-desk" />
+      <rect x="206" y="${monitorY.toFixed(1)}" width="10" height="38" rx="2" class="psd-monitor" />
+      <line x1="201" y1="${(monitorY + 38).toFixed(1)}" x2="222" y2="${(monitorY + 38).toFixed(1)}" class="psd-chair" />
+    `;
+    const elbowX = dist === "far" ? shX + 32 : (dist === "close" ? shX + 10 : shX + 22);
+    const elbowY = dist === "close" ? 87 : 92;
+    armMarkup = `<path d="M ${shX.toFixed(1)} ${(shY + 6).toFixed(1)} L ${elbowX.toFixed(1)} ${elbowY} L 176 93" class="psd-arm" />`;
+    sightMarkup = `<line x1="${(headX + 10).toFixed(1)}" y1="${headY.toFixed(1)}" x2="206" y2="${gazeEndY.toFixed(1)}" class="psd-sight-${toneClass}" />`;
+  }
+
+  // Visual distance bracket between belly front and desk edge
+  const bellyFrontX = Math.min(deskEdgeX - 2, midX + 14);
+  const gapClass = dist === "just" ? "good" : "bad";
+  const gapMarkup = dist === "close"
+    ? `<circle cx="${deskEdgeX - 4}" cy="95" r="8.5" class="psd-pressure" />`
+    : `<line x1="${bellyFrontX.toFixed(1)}" y1="101" x2="${(deskEdgeX - 2).toFixed(1)}" y2="101" class="psd-gap-${gapClass}" />`;
+
+  const topLeftText = `${isStudy ? "✏️ 勉強・ノート" : "💻 モニター"} ｜ 首負荷 約${calcNeckLoadKg(neckDeg)}kg（${neckDeg}°）`;
+  const bottomLeftText = dist === "far"
+    ? "距離：遠すぎ（猫背誘発）"
+    : (dist === "close" ? "距離：近すぎ（お腹圧迫↑）" : "距離：こぶし1個分◎");
+  const bottomRightText = foot === "dangling"
+    ? "足：浮き不安定"
+    : (foot === "crossed" ? "足：足組みNG" : "足：両足裏90°◎");
+  const bottomRightCls = foot === "flat" ? "psd-label-good" : (foot === "dangling" ? "psd-label-warn" : "psd-label-bad");
+
+  return `
+    <svg viewBox="0 0 264 178" class="ps-live-svg" aria-hidden="true">
+      <rect x="6" y="4" width="252" height="19" rx="6" class="psd-hud-bg" />
+      <text x="14" y="16.5" class="psd-label-${toneClass}">${topLeftText}</text>
+
+      <line x1="14" y1="152" x2="250" y2="152" class="psd-floor" />
+      <path d="M ${(60 + dx).toFixed(1)} 116 L ${(126 + dx).toFixed(1)} 116 M ${(66 + dx).toFixed(1)} 116 L ${(66 + dx).toFixed(1)} 152 M ${(120 + dx).toFixed(1)} 116 L ${(120 + dx).toFixed(1)} 152 M ${(60 + dx).toFixed(1)} 60 L ${(60 + dx).toFixed(1)} 116" class="psd-chair" />
+      ${propMarkup}
+      ${!isStudy ? `<line x1="${(98 + dx).toFixed(1)}" y1="28" x2="${(98 + dx).toFixed(1)}" y2="116" class="psd-axis-good" />` : ""}
+      ${sightMarkup}
+      ${gapMarkup}
+      ${abdR > 2.5 ? `<circle cx="${(midX + 6).toFixed(1)}" cy="${(midY + 2).toFixed(1)}" r="${abdR.toFixed(1)}" class="psd-pressure" />` : ""}
+      <ellipse cx="${hipX.toFixed(1)}" cy="${(hipY + 2).toFixed(1)}" rx="${pelvRx.toFixed(1)}" ry="${pelvRy.toFixed(1)}" class="psd-pelvis-${toneClass}" />
+      <path d="M ${hipX.toFixed(1)} ${hipY.toFixed(1)} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${shX.toFixed(1)} ${shY.toFixed(1)}" class="psd-body-${toneClass}" />
+      <line x1="${shX.toFixed(1)}" y1="${shY.toFixed(1)}" x2="${headX.toFixed(1)}" y2="${headY.toFixed(1)}" class="psd-neck-${toneClass}" />
+      ${legMarkup}
+      ${armMarkup}
+      <circle cx="${headX.toFixed(1)}" cy="${headY.toFixed(1)}" r="12" class="psd-head-${toneClass}" />
+      ${extraTag}
+      ${(p >= 0.45 || dist === "close") ? `<text x="10" y="96" class="psd-label-bad">腹圧↑</text>` : `<text x="10" y="96" class="psd-label-good">${isStudy ? "前傾◎" : "呼吸◎"}</text>`}
+      ${(p >= 0.45 || foot === "crossed") ? `<text x="10" y="132" class="psd-label-bad">うっ血↑</text>` : `<text x="10" y="132" class="psd-label-good">坐骨◎</text>`}
+
+      <rect x="6" y="156" width="252" height="18" rx="6" class="psd-hud-bg" />
+      <text x="14" y="168" class="psd-label-${gapClass}">${bottomLeftText}</text>
+      <text x="250" y="168" text-anchor="end" class="${bottomRightCls}">${bottomRightText}</text>
+    </svg>
+  `;
+}
+
+function renderPsChallengeHeader() {
+  const pillsWrap = document.getElementById("psStagePills");
+  const taskWrap = document.getElementById("psChallengeTask");
+  const masterBadge = document.getElementById("postureMasterBadge");
+  if (masterBadge) {
+    const allDone = psMasteredStages.size >= PS_MASTER_STAGES.length;
+    masterBadge.textContent = allDone
+      ? "🏆 座り方マスター認定！"
+      : `🏅 習得 ${psMasteredStages.size} / ${PS_MASTER_STAGES.length}`;
+    masterBadge.classList.toggle("is-mastered", allDone);
+  }
+  if (!pillsWrap || !taskWrap) return;
+
+  pillsWrap.innerHTML = "";
+  PS_MASTER_STAGES.forEach((st, idx) => {
+    const done = psMasteredStages.has(st.id);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `chip${idx === psActiveStageIdx ? " active" : ""}${done ? " is-stage-done" : ""}`;
+    btn.textContent = `${done ? "✓ " : ""}${st.short}`;
+    btn.addEventListener("click", () => loadPsMasterStage(idx));
+    pillsWrap.appendChild(btn);
+  });
+  if (psMasteredStages.size > 0) {
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "btn btn-ghost btn-xs";
+    resetBtn.textContent = "🔄 進捗リセット";
+    resetBtn.addEventListener("click", () => {
+      psMasteredStages.clear();
+      safeSetStorage(POSTURE_MASTER_KEY, "[]");
+      loadPsMasterStage(0);
+      showToast("座り方マスターの進捗をリセットしました");
+    });
+    pillsWrap.appendChild(resetBtn);
+  }
+
+  const cur = PS_MASTER_STAGES[psActiveStageIdx];
+  taskWrap.innerHTML = `
+    <strong>${escapeHtml(cur.title)}</strong>
+    <p>${escapeHtml(cur.scenario)}</p>
+  `;
+}
+
+function renderLivePostureSimulator() {
+  const neckRange = document.getElementById("postureSimNeckRange");
+  const pelvisRange = document.getElementById("postureSimPelvisRange");
+  const screenRange = document.getElementById("postureSimScreenRange");
+  const neckVal = document.getElementById("postureSimNeckVal");
+  const pelvisVal = document.getElementById("postureSimPelvisVal");
+  const screenVal = document.getElementById("postureSimScreenVal");
+  const footVal = document.getElementById("postureSimFootVal");
+  const scoreEl = document.getElementById("postureSimScore");
+  const checklistEl = document.getElementById("postureSimChecklist");
+  const svgWrap = document.getElementById("postureSimSvgWrap");
+  const metricsWrap = document.getElementById("postureSimMetrics");
+  const adviceWrap = document.getElementById("postureSimAdvice");
+  if (!neckRange || !pelvisRange || !screenRange || !svgWrap || !metricsWrap || !adviceWrap) return;
+
+  const neckDeg = Number(neckRange.value) || 0;
+  const pelvisPct = Number(pelvisRange.value) || 0;
+  const screenPct = Number(screenRange.value) || 0;
+
+  document.querySelectorAll("[data-psscene]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.psscene === psSimScene);
+  });
+
+  const pelvisLabelEl = document.getElementById("postureSimPelvisLabel");
+  if (pelvisLabelEl) {
+    pelvisLabelEl.innerHTML = `${psSimScene === "study" ? "① 骨盤の後傾（腰丸め度・目安15%以下）" : "① 骨盤の後傾（仙骨座り度）"}：<strong id="postureSimPelvisVal">${pelvisPct}%</strong>`;
+  } else if (pelvisVal) {
+    pelvisVal.textContent = `${pelvisPct}%`;
+  }
+  const neckLabelEl = document.getElementById("postureSimNeckLabel");
+  if (neckLabelEl) {
+    neckLabelEl.innerHTML = `${psSimScene === "study" ? "② 首の折り曲げ角度（目安20°以内）" : "② 首の前傾角度（目安10°以内）"}：<strong id="postureSimNeckVal">${neckDeg}°</strong>`;
+  } else if (neckVal) {
+    neckVal.textContent = `${neckDeg}°`;
+  }
+  const screenLabelEl = document.getElementById("postureSimScreenLabel");
+  if (screenLabelEl) {
+    screenLabelEl.innerHTML = `${psSimScene === "study" ? "③ ノート傾斜・距離" : "③ 画面・目線の高さ"}：<strong id="postureSimScreenVal">${escapeHtml(getScreenLabel(screenPct, psSimScene))}</strong>`;
+  } else if (screenVal) {
+    screenVal.textContent = getScreenLabel(screenPct, psSimScene);
+  }
+  if (footVal) footVal.textContent = getFootLabel(psFootState, psSimScene);
+  const distVal = document.getElementById("postureSimDistVal");
+  if (distVal) distVal.textContent = getDistLabel(psDistState);
+
+  document.querySelectorAll("[data-psfoot]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.psfoot === psFootState);
+  });
+
+  document.querySelectorAll("[data-psdist]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.psdist === psDistState);
+  });
+
+  document.querySelectorAll("[data-pspreset]").forEach((btn) => {
+    const pre = PS_POSTURE_PRESETS[btn.dataset.pspreset];
+    btn.classList.toggle(
+      "active",
+      Boolean(pre && pre.scene === psSimScene && pre.neck === neckDeg && pre.pelvis === pelvisPct && pre.screen === screenPct && pre.foot === psFootState && pre.dist === psDistState)
+    );
+  });
+
+  const evalRes = evaluatePostureMastery(neckDeg, pelvisPct, screenPct, psFootState, psSimScene, psDistState);
+
+  // Check stage clear in challenge mode
+  if (psSimMode === "challenge" && evalRes.allPassed && !psStageJustCleared) {
+    psStageJustCleared = true;
+    const curStage = PS_MASTER_STAGES[psActiveStageIdx];
+    const wasNew = !psMasteredStages.has(curStage.id);
+    psMasteredStages.add(curStage.id);
+    safeSetStorage(POSTURE_MASTER_KEY, JSON.stringify([...psMasteredStages]));
+    if (typeof playGentleChime === "function") playGentleChime();
+    if (psMasteredStages.size >= PS_MASTER_STAGES.length && wasNew) {
+      showToast("🏆 全5ステージ達成！適切な座り方マスター認定です！");
+    } else if (wasNew) {
+      showToast(`🎉 ${curStage.short} クリア！理想の座り方を再現できました`);
+    }
+  } else if (!evalRes.allPassed) {
+    psStageJustCleared = false;
+  }
+
+  renderPsChallengeHeader();
+
+  if (scoreEl) {
+    scoreEl.textContent = `${evalRes.score}点`;
+    scoreEl.className = `ps-score-val ${evalRes.allPassed ? "is-good" : (evalRes.score >= 60 ? "is-warn" : "is-bad")}`;
+  }
+
+  svgWrap.innerHTML = buildLivePostureSvg(neckDeg, pelvisPct, screenPct, psFootState, psSimScene, psDistState);
+
+  if (checklistEl) {
+    checklistEl.innerHTML = evalRes.checks.map((c) => `
+      <div class="ps-check-row ${c.ok ? "is-ok" : ""}">
+        <span class="ps-check-dot">${c.ok ? "✓" : "・"}</span>
+        <span>${escapeHtml(c.label)}</span>
+      </div>
+    `).join("");
+  }
+
+  const neckKg = calcNeckLoadKg(neckDeg);
+  const neckPct = Math.round(((neckKg - 5) / 22) * 100);
+  const distAbdPenalty = psDistState === "close" ? 22 : (psDistState === "far" ? 10 : 0);
+  const distPelvicPenalty = psDistState === "far" ? 12 : 0;
+  const abdRisk = Math.min(100, Math.round(pelvisPct * 0.72 + (neckDeg / 60) * 10 + (psFootState === "crossed" ? 8 : 0) + distAbdPenalty));
+  const pelvicRisk = Math.min(100, Math.round(pelvisPct * 0.75 + (psFootState === "crossed" ? 20 : psFootState === "dangling" ? 8 : 0) + distPelvicPenalty));
+  const breathRoom = Math.max(20, Math.round(100 - pelvisPct * 0.58 - (neckDeg / 60) * 14 - (psDistState === "close" ? 12 : 0)));
+
+  const barTone = (pct, invert = false) => {
+    const v = invert ? 100 - pct : pct;
+    if (v < 35) return "is-good";
+    if (v < 68) return "is-warn";
+    return "is-bad";
+  };
+
+  metricsWrap.innerHTML = `
+    <div class="ps-metric-row">
+      <div class="ps-metric-head"><span>🦴 首への推定負荷</span><strong>約${neckKg}kg（${getNeckLoadAnalogy(neckKg)}）</strong></div>
+      <div class="ps-metric-track"><div class="ps-metric-fill ${barTone(neckPct)}" style="width:${Math.max(12, neckPct)}%"></div></div>
+    </div>
+    <div class="ps-metric-row">
+      <div class="ps-metric-head"><span>🎈 腹腔圧迫・IBS張りリスク</span><strong>${abdRisk}%</strong></div>
+      <div class="ps-metric-track"><div class="ps-metric-fill ${barTone(abdRisk)}" style="width:${Math.max(8, abdRisk)}%"></div></div>
+    </div>
+    <div class="ps-metric-row">
+      <div class="ps-metric-head"><span>🪑 骨盤底の圧迫・うっ血リスク</span><strong>${pelvicRisk}%</strong></div>
+      <div class="ps-metric-track"><div class="ps-metric-fill ${barTone(pelvicRisk)}" style="width:${Math.max(8, pelvicRisk)}%"></div></div>
+    </div>
+    <div class="ps-metric-row">
+      <div class="ps-metric-head"><span>🫁 横隔膜・呼吸のゆとり</span><strong>${breathRoom}%</strong></div>
+      <div class="ps-metric-track"><div class="ps-metric-fill ${barTone(breathRoom, true)}" style="width:${breathRoom}%"></div></div>
+    </div>
+  `;
+
+  const nextFix = evalRes.checks.find((c) => !c.ok);
+  const curStage = PS_MASTER_STAGES[psActiveStageIdx];
+  const hasNextStage = psSimMode === "challenge" && psActiveStageIdx < PS_MASTER_STAGES.length - 1;
+  const allMastered = psMasteredStages.size >= PS_MASTER_STAGES.length;
+
+  if (evalRes.allPassed) {
+    adviceWrap.innerHTML = `
+      <div class="ps-sim-top">
+        <span class="snack-scene-badge is-best">${allMastered && psSimMode === "challenge" ? "🏆 全5ステージ達成！座り方マスター認定" : "✨ 100点！理想の坐骨座りを達成"}</span>
+      </div>
+      <p class="ps-sim-desc">${escapeHtml(psSimMode === "challenge" ? curStage.successMsg : (psSimScene === "study" ? "ノートに傾斜をつけ、坐骨で骨盤を立てたまま股関節から軽く前傾した理想の勉強姿勢です。30〜45分ごとに一度立ち上がるとさらに完璧です。" : "耳・肩・骨盤が一直線、画面上端＝目線、両足裏90°の理想姿勢です。30〜60分ごとに一度立ち上がるとさらに完璧です。"))}</p>
+      <div class="roadmap-actions" style="margin-top:8px;">
+        ${hasNextStage ? `<button type="button" class="btn btn-primary btn-xs" id="psNextStageBtn">次のステージへ進む →</button>` : ""}
+        ${allMastered && psSimMode === "challenge" ? `<button type="button" class="btn btn-primary btn-xs" id="psRecordMasterActionBtn">✅ 今日の着席対策に記録する</button>` : ""}
+        <button type="button" class="btn btn-soft btn-xs" data-ps-jump-tool="posture">🧍 姿勢リセット体操（6種）</button>
+        <button type="button" class="btn btn-soft btn-xs" data-ps-jump-tool="pelvic">🦵 骨盤底・股関節ストレッチ</button>
+      </div>
+    `;
+    const nextBtn = document.getElementById("psNextStageBtn");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => loadPsMasterStage(psActiveStageIdx + 1));
+    }
+    const recordBtn = document.getElementById("psRecordMasterActionBtn");
+    if (recordBtn) {
+      recordBtn.addEventListener("click", () => {
+        const day = getDayData();
+        if (!Array.isArray(day.sittingActions)) day.sittingActions = [];
+        if (!day.sittingActions.includes("ergo_setup")) day.sittingActions.push("ergo_setup");
+        day.habits.sit_break = true;
+        saveStore();
+        renderSittingActions();
+        renderHabits();
+        renderBarometerAndScore();
+        renderCalendar();
+        renderBalanceAndAdvice();
+        renderNowBanner();
+        showToast("🏆 着席対策「姿勢・モニター環境チェック」を記録しました！");
+      });
+    }
+  } else {
+    adviceWrap.innerHTML = `
+      <div class="ps-sim-top">
+        <span class="snack-scene-badge ${evalRes.score >= 60 ? "is-sub" : "is-avoid"}">💡 次に直すポイント</span>
+      </div>
+      <p class="ps-sim-desc">${nextFix ? escapeHtml(nextFix.hint) : "4つのチェック項目がすべて ✓ になるよう調整してみましょう。"}</p>
+      <div class="roadmap-actions" style="margin-top:8px;">
+        <button type="button" class="btn btn-soft btn-xs" id="psAutoIdealBtn">✨ お手本（100点）を見る</button>
+        <button type="button" class="btn btn-ghost btn-xs" data-ps-jump-tool="posture">🧍 姿勢リセット体操</button>
+        <button type="button" class="btn btn-ghost btn-xs" data-ps-jump-tool="pelvic">🦵 骨盤底・股関節ストレッチ</button>
+      </div>
+    `;
+    const idealBtn = document.getElementById("psAutoIdealBtn");
+    if (idealBtn) {
+      idealBtn.addEventListener("click", () => {
+        applyPostureSimValues(psSimScene === "study" ? PS_POSTURE_PRESETS.study_good : PS_POSTURE_PRESETS.ideal);
+        renderLivePostureSimulator();
+      });
+    }
+  }
+}
+
+// --- Interactive Posture, Sitting & IBS Comprehensive Guide Tool ---
+const PS_CONCERN_GUIDES = {
+  neck: {
+    title: "📱 首肩こり・ストレートネック優先ルート",
+    focus: "土台の骨盤と胸椎をほぐしてから、首の深部筋（深頸屈筋）を目覚めさせるのが近道です。",
+    steps: [
+      "① 胸開きW字ストレッチ（巻き肩をほどく）",
+      "② キャット＆カウ（丸まった胸椎を動かす）",
+      "③ チンタック／あご引き体操（耳を肩の真上へ）",
+      "④ 座位ドローイン（骨盤を立てて支える）"
+    ],
+    avoid: "⚠️ 避けたいこと：首だけを力任せに後ろへ反らすこと、ノートPCを低い画面のまま長時間見下ろすこと（しびれがある場合は中止し整形外科へ）。",
+    tool: "posture",
+    toolLabel: "🧍 姿勢リセット体操（6種）を開く"
+  },
+  bloat: {
+    title: "🎈 長時間座りで張る・ガスが溜まる優先ルート",
+    focus: "腹腔の折り畳みを解除し、APD（横隔膜が下がって前腹壁が突き出る反射）を呼吸と立位歩行でリセットします。",
+    steps: [
+      "① 30〜45分ごとに2分立ち上がり＋軽く歩く",
+      "② 坐骨で骨盤立て＋横隔膜ほぐし呼吸",
+      "③ 食後すぐの猫背を避け、5〜10分の軽い歩行",
+      "④ 寝る前のチャイルドポーズ＋腹式呼吸"
+    ],
+    avoid: "⚠️ 避けたいこと：食後すぐ前かがみで座り込むこと、お腹を締め付けるベルトやズボン、浅い胸呼吸のまま緊張し続けること。",
+    tool: "pelvic",
+    toolLabel: "⏰ 立ち上がりタイマー＆ストレッチを開く"
+  },
+  pelvic: {
+    title: "🪑 骨盤底の違和感・うっ血ケア優先ルート",
+    focus: "「鍛えて締める」よりも、まず圧迫された殿部・股関節の血流を回復し、過緊張をほどくことを最優先にします。",
+    steps: [
+      "① 4の字ストレッチ（左右・大殿筋と梨状筋を緩める）",
+      "② チャイルドポーズ＋腹式呼吸（骨盤底の脱力）",
+      "③ 腸腰筋ストレッチ（左右・翌日の坐骨座りを楽に）",
+      "④ 痛みが落ち着いたら骨盤底筋リズム（5秒締め＋10秒脱力）"
+    ],
+    avoid: "⚠️ 避けたいこと：強い違和感や痛みがある時に無理に締め続ける筋トレ、あぐら・横座り、足を組む座り方（出血・強い腫れは肛門科へ）。",
+    tool: "pelvic",
+    toolLabel: "🦵 骨盤底・股関節ストレッチを開く"
+  },
+  constip: {
+    title: "🚽 便秘傾向・残便感ケア優先ルート",
+    focus: "直腸肛門角を直線に近づける排便姿勢と、腸のぜん動を助ける股関節・体幹の動きを組み合わせます。",
+    steps: [
+      "① トイレで足台（15〜20cm）＋上体30〜45度前傾",
+      "② 息を止めずに「ふーっ」と吐き、5分以内で切り上げる",
+      "③ キャット＆カウ＋腸腰筋ストレッチで骨盤内の巡りを促す",
+      "④ 朝の常温水〜白湯＋食後の5分歩行で胃結腸反射を活かす"
+    ],
+    avoid: "⚠️ 避けたいこと：トイレでのスマホ長居、息を止めた強いいきみ（骨盤底の疲労や痔核の原因になります）。",
+    tool: "toilet",
+    toolLabel: "🚽 朝のトイレ5分タイマーを開く"
+  }
+};
+
+let activePsConcern = "neck";
+
+function renderPsConcernResult() {
+  const wrap = document.getElementById("psConcernResult");
+  if (!wrap) return;
+  document.querySelectorAll("[data-psconcern]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.psconcern === activePsConcern);
+  });
+  const g = PS_CONCERN_GUIDES[activePsConcern] || PS_CONCERN_GUIDES.neck;
+  wrap.innerHTML = `
+    <div class="ps-concern-box">
+      <h4>${escapeHtml(g.title)}</h4>
+      <p class="ps-concern-focus">${escapeHtml(g.focus)}</p>
+      <ul class="ps-concern-steps">
+        ${g.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
+      </ul>
+      <div class="sos-avoid-strip" style="margin-top:8px;">${escapeHtml(g.avoid)}</div>
+      <div class="roadmap-actions" style="margin-top:10px;">
+        <button type="button" class="btn btn-primary btn-xs" data-ps-jump-tool="${escapeHtml(g.tool)}">${escapeHtml(g.toolLabel)}</button>
+        <button type="button" class="btn btn-soft btn-xs" data-ps-jump-tool="breathe">🫧 深呼吸タイマー</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPsSitSimulator() {
+  const sitRange = document.getElementById("psSimSitRange");
+  const moveRange = document.getElementById("psSimMoveRange");
+  const sitVal = document.getElementById("psSimSitVal");
+  const moveVal = document.getElementById("psSimMoveVal");
+  const result = document.getElementById("psSimResult");
+  if (!sitRange || !moveRange || !result) return;
+
+  const sitHours = Number(sitRange.value) || 8;
+  const moveMins = Number(moveRange.value) || 45;
+  if (sitVal) sitVal.textContent = `${sitHours}時間`;
+  if (moveVal) moveVal.textContent = `${moveMins}分`;
+
+  const netSitMins = Math.max(0, sitHours * 60 - moveMins);
+  const netH = Math.floor(netSitMins / 60);
+  const netM = netSitMins % 60;
+  const breakCount = Math.max(3, Math.round(moveMins / 5));
+
+  let levelBadge = "◎ バランス良好";
+  let levelClass = "is-best";
+  let summary = "";
+  if (moveMins >= 60) {
+    levelBadge = "◎ 疫学目安（60分置換）クリア";
+    levelClass = "is-best";
+    summary = "1日60分以上の座位を軽い歩行や立位に置き換えるペースは、大規模コホート研究の推定でもIBSリスク軽減・腸管蠕動・骨盤底血流の回復に非常に有効な水準です。";
+  } else if (moveMins >= 30) {
+    levelBadge = "○ 現実的で続けやすい目標";
+    levelClass = "is-sub";
+    summary = "まずは1日30〜45分を「食後5〜10分歩行＋30〜45分ごとの2分立ち上がり」に分散させるだけで、腹腔の連続圧迫と骨盤底のうっ血を大きく減らせます。";
+  } else {
+    levelBadge = "△ まずは小さな中断から";
+    levelClass = "is-avoid";
+    summary = "短時間でも「座りっぱなしの連続」を断つことが大切です。食後の5分歩行を1回足すだけでも、腸のガス移動と血流が変わり始めます。";
+  }
+
+  const highSitNote = sitHours >= 9
+    ? `<p class="ps-sim-note">⚠️ 総着座が${sitHours}時間と長めのため、<strong>家の椅子にU字・体圧分散クッション＋足台</strong>を併用し、夜は「骨盤底・股関節ストレッチ」で血流をリセットするのがおすすめです。</p>`
+    : `<p class="ps-sim-note">💡 目安プラン：1日 <strong>${breakCount}回</strong>ほど立ち上がり（各2〜3分）＋食後の軽い歩行を組み合わせると無理なく達成できます。</p>`;
+
+  const moveRatio = Math.min(100, Math.round((moveMins / Math.max(1, sitHours * 60)) * 100));
+
+  result.innerHTML = `
+    <div class="ps-sim-top">
+      <span class="snack-scene-badge ${levelClass}">${levelBadge}</span>
+      <span class="ps-sim-net">置換後の実座位：<strong>約${netH}時間${netM > 0 ? `${netM}分` : ""}</strong>（${moveRatio}%を活動へ置換）</span>
+    </div>
+    <div class="ps-sim-ratio-bar" aria-hidden="true">
+      <div class="ps-sim-ratio-move" style="width:${Math.max(5, moveRatio)}%"></div>
+    </div>
+    <p class="ps-sim-desc">${summary}</p>
+    ${highSitNote}
+  `;
+}
+
+const PS_RISK_ITEMS = [
+  { id: "sit_8h",       cat: "ibs",    label: "1日の着座時間が8時間以上ある（連続1時間以上座りがち）" },
+  { id: "slouch_pc",    cat: "neck",   label: "ノートPCやスマホをうつむき姿勢で見ることが多い" },
+  { id: "cross_legs",   cat: "pelvic", label: "座る時に足を組む／浅く座って背もたれに崩れる（仙骨座り）" },
+  { id: "floor_sit",    cat: "pelvic", label: "床であぐら・横座り・ぺたんこ座りを長時間しがち" },
+  { id: "toilet_phone", cat: "pelvic", label: "トイレにスマホを持ち込み5分以上座る・強くいきむ" },
+  { id: "bloat_day",    cat: "ibs",    label: "夕方に向けてお腹が張りやすく、横になると少し楽になる" }
+];
+
+const PS_RISK_KEY = "totonou_time_ps_risk";
+
+function loadPsRiskSelected() {
+  try {
+    const raw = safeGetStorage(PS_RISK_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return new Set(parsed);
+    }
+  } catch {
+    // ignore
+  }
+  return new Set();
+}
+
+const psRiskSelected = loadPsRiskSelected();
+
+function renderPsRiskCheck() {
+  const list = document.getElementById("psRiskList");
+  const summary = document.getElementById("psRiskSummary");
+  if (!list || !summary) return;
+
+  list.innerHTML = "";
+  PS_RISK_ITEMS.forEach((item) => {
+    const active = psRiskSelected.has(item.id);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `ergo-check-item${active ? " is-checked" : ""}`;
+    btn.setAttribute("aria-pressed", String(active));
+    btn.innerHTML = `
+      <span class="ergo-check-box" aria-hidden="true">${active ? "✓" : ""}</span>
+      <span class="ergo-check-text"><strong>${escapeHtml(item.label)}</strong></span>
+    `;
+    btn.addEventListener("click", () => {
+      if (psRiskSelected.has(item.id)) psRiskSelected.delete(item.id);
+      else psRiskSelected.add(item.id);
+      safeSetStorage(PS_RISK_KEY, JSON.stringify([...psRiskSelected]));
+      renderPsRiskCheck();
+    });
+    list.appendChild(btn);
+  });
+
+  const count = psRiskSelected.size;
+  if (count === 0) {
+    summary.innerHTML = `<p class="ibs-sub-note" style="margin:0;">当てはまる項目をタップすると、あなた向けの優先アドバイスを表示します。</p>`;
+    return;
+  }
+
+  const hasNeck = psRiskSelected.has("slouch_pc");
+  const hasPelvic = psRiskSelected.has("cross_legs") || psRiskSelected.has("floor_sit") || psRiskSelected.has("toilet_phone");
+  const hasIbs = psRiskSelected.has("sit_8h") || psRiskSelected.has("bloat_day");
+
+  const focusList = [];
+  if (hasIbs) focusList.push("<strong>IBS・APD対策</strong>：30〜45分ごとの立ち上がり＋横隔膜呼吸で腹圧と日中の張りをリセット");
+  if (hasPelvic) focusList.push("<strong>骨盤底の保護</strong>：坐骨座り＋足を組まない＋「骨盤底・股関節ストレッチ」でうっ血予防");
+  if (hasNeck) focusList.push("<strong>ストレートネック予防</strong>：画面上端を目線へ上げ、チンタック＋胸開きで首負荷を軽減");
+
+  const levelText = count >= 4
+    ? `⚠️ 負担が蓄積しやすい状態（${count} / 6項目該当）`
+    : count >= 2
+      ? `🌿 要ケアサインあり（${count} / 6項目該当）`
+      : `✨ 軽度サイン（${count} / 6項目該当）`;
+
+  summary.innerHTML = `
+    <div class="ps-risk-box">
+      <div class="ps-sim-top">
+        <strong>${levelText}</strong>
+        <button type="button" class="btn btn-ghost btn-xs" id="psRiskResetBtn">🔄 診断リセット</button>
+      </div>
+      <ul class="ps-concern-steps" style="margin-top:6px;">
+        ${focusList.map((f) => `<li>${f}</li>`).join("")}
+      </ul>
+      <div class="roadmap-actions" style="margin-top:8px;">
+        ${hasPelvic || hasIbs ? `<button type="button" class="btn btn-primary btn-xs" data-ps-jump-tool="pelvic">🦵 骨盤底・股関節ストレッチを開く</button>` : ""}
+        ${hasNeck ? `<button type="button" class="btn btn-soft btn-xs" data-ps-jump-tool="posture">🧍 姿勢リセット体操を開く</button>` : ""}
+      </div>
+    </div>
+  `;
+  const resetBtn = document.getElementById("psRiskResetBtn");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      psRiskSelected.clear();
+      safeSetStorage(PS_RISK_KEY, "[]");
+      renderPsRiskCheck();
+    });
+  }
+}
+
+// --- Seated Ergonomics Self-Checklist (Straight Neck + Pelvic Floor Protection) ---
+const ERGO_CHECK_ITEMS = [
+  {
+    id: "monitor_top",
+    title: "モニターの上端＝目線の高さ（〜わずかに下）",
+    desc: "視線が下がらず、うつむき・ストレートネックを防げます"
+  },
+  {
+    id: "laptop_stand",
+    title: "ノートPCはスタンド＋外付けキーボード／マウス",
+    desc: "画面を上げつつ、肩や腕の余計な力みを防ぎます"
+  },
+  {
+    id: "foot_90",
+    title: "足裏全体が床（足台）に着き、膝・股関節は約90度",
+    desc: "下半身が安定し、骨盤が後ろへ倒れにくくなります"
+  },
+  {
+    id: "sit_bones",
+    title: "左右の坐骨に均等に体重を乗せ、足を組まない",
+    desc: "骨盤底や会陰部への直接圧迫・うっ血を避けられます"
+  },
+  {
+    id: "ear_shoulder",
+    title: "耳の穴が肩の真上・あごを軽く引く",
+    desc: "頭（約4〜6kg）の負荷を首の筋肉にかけない配列です"
+  },
+  {
+    id: "floor_posture",
+    title: "床座りはあぐら・横座りを避け、短時間の正座＋座布団",
+    desc: "殿部・骨盤底が床に押し付けられる負担を減らします"
+  }
+];
+
+function loadErgoChecks() {
+  try {
+    const raw = safeGetStorage(ERGO_CHECKS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return new Set(parsed);
+    }
+  } catch {
+    // ignore
+  }
+  return new Set();
+}
+
+const ergoChecksSet = loadErgoChecks();
+
+function renderErgoChecklist() {
+  const wrap = document.getElementById("ergoCheckList");
+  const badge = document.getElementById("ergoCheckProgress");
+  if (!wrap) return;
+  if (badge) {
+    badge.textContent = `${ergoChecksSet.size} / ${ERGO_CHECK_ITEMS.length} 達成`;
+  }
+  wrap.innerHTML = "";
+  ERGO_CHECK_ITEMS.forEach((item) => {
+    const checked = ergoChecksSet.has(item.id);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `ergo-check-item${checked ? " is-checked" : ""}`;
+    btn.setAttribute("aria-pressed", String(checked));
+    btn.innerHTML = `
+      <span class="ergo-check-box" aria-hidden="true">${checked ? "✓" : ""}</span>
+      <span class="ergo-check-text">
+        <strong>${escapeHtml(item.title)}</strong>
+        <span>${escapeHtml(item.desc)}</span>
+      </span>
+    `;
+    btn.addEventListener("click", () => {
+      if (ergoChecksSet.has(item.id)) {
+        ergoChecksSet.delete(item.id);
+      } else {
+        ergoChecksSet.add(item.id);
+      }
+      safeSetStorage(ERGO_CHECKS_KEY, JSON.stringify([...ergoChecksSet]));
+      renderErgoChecklist();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+// --- Pelvic Floor & Hip Stretch Guided Routine (5 steps) ---
+const PELVIC_STRETCH_STEPS = [
+  {
+    id: "figure4_r",
+    shortLabel: "① 4の字(右)",
+    tag: "深部殿筋・血流",
+    secs: 30,
+    title: "① 4の字ストレッチ（右殿部・梨状筋）",
+    meta: "30秒（椅子または仰向け）",
+    cue: "右足首を左膝へ乗せ、背筋を伸ばしたまま股関節からゆっくり前傾",
+    desc: "椅子に浅めに座るか仰向けで右足首を左膝に乗せ、背筋を伸ばして上体を前へ倒します。着座で圧迫された大殿筋・梨状筋を緩め、骨盤内の血流を促します。"
+  },
+  {
+    id: "figure4_l",
+    shortLabel: "② 4の字(左)",
+    tag: "深部殿筋・血流",
+    secs: 30,
+    title: "② 4の字ストレッチ（左殿部・梨状筋）",
+    meta: "30秒（椅子または仰向け）",
+    cue: "左足首を右膝へ乗せ、呼吸を止めず痛気持ちいい所でキープ",
+    desc: "反対側も同様に左足首を右膝に乗せて前傾します。左右差を感じながら、吐く息に合わせて殿部の力みを抜いていきましょう。"
+  },
+  {
+    id: "child_pose",
+    shortLabel: "③ チャイルド呼吸",
+    tag: "骨盤底リラクセーション",
+    secs: 40,
+    title: "③ チャイルドポーズ＋腹式呼吸",
+    meta: "40秒（ゆっくり5〜8呼吸）",
+    cue: "膝を少し開いて上体を預け、吸う息で骨盤の底がふわっと広がるイメージ",
+    desc: "正座から膝を少し開き、額を床やクッションへ預けて脱力します。横隔膜と連動して骨盤底筋群の無意識な過緊張をほどきます。"
+  },
+  {
+    id: "hip_flexor_r",
+    shortLabel: "④ 腸腰筋(右)",
+    tag: "股関節前面",
+    secs: 30,
+    title: "④ 腸腰筋ストレッチ（右股関節前面）",
+    meta: "30秒（片膝立ち）",
+    cue: "左脚を前へ出して片膝立ちになり、背筋を伸ばしたまま骨盤を前へスライド",
+    desc: "長時間の着座で縮みやすい右股関節の前側（腸腰筋）を伸ばします。腰を反らしすぎず、お尻を軽く締めて前に体重を移すと効果的です。"
+  },
+  {
+    id: "hip_flexor_l",
+    shortLabel: "⑤ 腸腰筋(左)",
+    tag: "股関節前面",
+    secs: 30,
+    title: "⑤ 腸腰筋ストレッチ（左股関節前面）",
+    meta: "30秒（片膝立ち）",
+    cue: "右脚を前へ出して片膝立ちになり、左脚の付け根をじんわり伸ばす",
+    desc: "反対側の左股関節前面も同様に伸ばします。股関節の硬さが取れると、翌日の「坐骨座り」で骨盤をまっすぐ立てやすくなります。"
+  }
+];
+
+const pelvicStretchDone = new Set();
+let pelvicStretchEnabled = loadEnabledFlags(PELVIC_STRETCH_ENABLED_KEY, PELVIC_STRETCH_STEPS.length);
+let pelvicStretchCfg = loadTimerCfg(PELVIC_STRETCH_CFG_KEY, { secs: 30, sets: 1, rest: 5 });
+pelvicStretchCfg.secs = clampInt(pelvicStretchCfg.secs, 15, 120, 30);
+pelvicStretchCfg.sets = clampInt(pelvicStretchCfg.sets, 1, 3, 1);
+pelvicStretchCfg.rest = clampInt(pelvicStretchCfg.rest, 0, 20, 5);
+
+let pelvicStretchStepIdx = 0;
+let pelvicStretchCurrentSet = 1;
+let pelvicStretchRemainSecs = pelvicStretchCfg.secs;
+let pelvicStretchIsRest = false;
+let pelvicStretchTimerId = null;
+
+function getFirstEnabledPelvicStretchIdx(fromIdx = 0) {
+  for (let i = fromIdx; i < PELVIC_STRETCH_STEPS.length; i++) {
+    if (pelvicStretchEnabled[i]) return i;
+  }
+  return -1;
+}
+
+function getEnabledPelvicStretchCount() {
+  return pelvicStretchEnabled.filter(Boolean).length;
+}
+
+function syncPelvicStretchCfgInputs() {
+  if (els.pelvicStretchSecsInput) els.pelvicStretchSecsInput.value = String(pelvicStretchCfg.secs);
+  if (els.pelvicStretchSetsInput) els.pelvicStretchSetsInput.value = String(pelvicStretchCfg.sets);
+  if (els.pelvicStretchRestInput) els.pelvicStretchRestInput.value = String(pelvicStretchCfg.rest);
+}
+
+function updatePelvicStretchCfg(partial) {
+  pelvicStretchCfg = {
+    secs: clampInt(partial.secs !== undefined ? partial.secs : pelvicStretchCfg.secs, 15, 120, 30),
+    sets: clampInt(partial.sets !== undefined ? partial.sets : pelvicStretchCfg.sets, 1, 3, 1),
+    rest: clampInt(partial.rest !== undefined ? partial.rest : pelvicStretchCfg.rest, 0, 20, 5)
+  };
+  safeSetStorage(PELVIC_STRETCH_CFG_KEY, JSON.stringify(pelvicStretchCfg));
+  syncPelvicStretchCfgInputs();
+  if (!pelvicStretchTimerId) {
+    pelvicStretchRemainSecs = pelvicStretchCfg.secs;
+    pelvicStretchIsRest = false;
+    pelvicStretchCurrentSet = 1;
+  }
+  renderPelvicStretchTimer();
+}
+
+function renderPelvicStretchIncludeChecks() {
+  const wrap = els.pelvicStretchIncludeChecks;
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  PELVIC_STRETCH_STEPS.forEach((step, idx) => {
+    const lbl = document.createElement("label");
+    lbl.className = `tool-include-chip${pelvicStretchEnabled[idx] ? " is-on" : ""}`;
+    lbl.innerHTML = `<input type="checkbox" ${pelvicStretchEnabled[idx] ? "checked" : ""} /><span>${escapeHtml(step.shortLabel)}</span>`;
+    const cb = lbl.querySelector("input");
+    cb.addEventListener("change", () => {
+      pelvicStretchEnabled[idx] = cb.checked;
+      safeSetStorage(PELVIC_STRETCH_ENABLED_KEY, JSON.stringify(pelvicStretchEnabled));
+      stopPelvicStretchTimer();
+      pelvicStretchCurrentSet = 1;
+      pelvicStretchIsRest = false;
+      const firstIdx = getFirstEnabledPelvicStretchIdx(0);
+      pelvicStretchStepIdx = firstIdx === -1 ? 0 : firstIdx;
+      pelvicStretchRemainSecs = pelvicStretchCfg.secs;
+      renderPelvicStretchSteps();
+      renderPelvicStretchTimer();
+    });
+    wrap.appendChild(lbl);
+  });
+}
+
+function renderPelvicStretchTimer() {
+  if (!els.pelvicStretchTimerDisplay) return;
+  const enabledCount = getEnabledPelvicStretchCount();
+  if (enabledCount === 0) {
+    els.pelvicStretchTimerDisplay.textContent = "--:--";
+    if (els.pelvicStretchTimerBar) els.pelvicStretchTimerBar.style.width = "0%";
+    if (els.pelvicStretchTimerTitle) els.pelvicStretchTimerTitle.textContent = "🦵 骨盤底・股関節ストレッチ（種目が未選択です）";
+    if (els.pelvicStretchTimerMsg) els.pelvicStretchTimerMsg.textContent = "上のチェックボックスから実施したいストレッチを1つ以上選んでください。";
+    if (els.pelvicStretchTimerStartBtn) els.pelvicStretchTimerStartBtn.textContent = "▶ スタート";
+    if (typeof updateExerciseAnimStage === "function") {
+      updateExerciseAnimStage(els.pelvicStretchAnimStage, {
+        animId: "rest_relax",
+        state: "rest",
+        badgeText: "未選択",
+        captionText: "実施したいストレッチをチェックすると動きが表示されます"
+      });
+    }
+    return;
+  }
+  if (!pelvicStretchEnabled[pelvicStretchStepIdx]) {
+    const first = getFirstEnabledPelvicStretchIdx(0);
+    if (first !== -1) {
+      pelvicStretchStepIdx = first;
+      pelvicStretchRemainSecs = pelvicStretchCfg.secs;
+    }
+  }
+  const step = PELVIC_STRETCH_STEPS[pelvicStretchStepIdx] || PELVIC_STRETCH_STEPS[0];
+  const totalSecs = pelvicStretchIsRest ? Math.max(1, pelvicStretchCfg.rest) : pelvicStretchCfg.secs;
+  const setSuffix = pelvicStretchCfg.sets > 1 ? `（${pelvicStretchCurrentSet}/${pelvicStretchCfg.sets}セット）` : "";
+  els.pelvicStretchTimerDisplay.textContent = formatTimerClock(pelvicStretchRemainSecs);
+  if (els.pelvicStretchTimerBar) {
+    els.pelvicStretchTimerBar.style.width = `${Math.round((pelvicStretchRemainSecs / totalSecs) * 100)}%`;
+  }
+  if (els.pelvicStretchTimerTitle) {
+    els.pelvicStretchTimerTitle.textContent = pelvicStretchIsRest
+      ? `🌿 次のストレッチへ準備中...${setSuffix}`
+      : `🦵 ${step.title}${setSuffix}`;
+  }
+  if (els.pelvicStretchTimerMsg) {
+    if (pelvicStretchIsRest) {
+      const nextIdx = getFirstEnabledPelvicStretchIdx(pelvicStretchStepIdx + 1);
+      const nextStep = nextIdx !== -1
+        ? PELVIC_STRETCH_STEPS[nextIdx]
+        : (pelvicStretchCurrentSet < pelvicStretchCfg.sets ? PELVIC_STRETCH_STEPS[getFirstEnabledPelvicStretchIdx(0)] : null);
+      els.pelvicStretchTimerMsg.textContent = nextStep ? `つぎ：${nextStep.title}` : "まもなく完了です";
+    } else if (pelvicStretchTimerId) {
+      els.pelvicStretchTimerMsg.textContent = step.cue;
+    } else {
+      const totalSteps = enabledCount * pelvicStretchCfg.sets;
+      const estSecs = totalSteps * pelvicStretchCfg.secs + Math.max(0, totalSteps - 1) * pelvicStretchCfg.rest;
+      const setsText = pelvicStretchCfg.sets > 1 ? ` × ${pelvicStretchCfg.sets}セット` : "";
+      els.pelvicStretchTimerMsg.textContent = `選択中の ${enabledCount}種（各${pelvicStretchCfg.secs}秒${setsText}・合計約${formatTimerClock(estSecs)}）をチャイムで案内します。`;
+    }
+  }
+  if (els.pelvicStretchTimerStartBtn) {
+    els.pelvicStretchTimerStartBtn.textContent = pelvicStretchTimerId ? "⏸ 一時停止" : "▶ スタート";
+  }
+  if (typeof updateExerciseAnimStage === "function") {
+    const isCompleted = !pelvicStretchTimerId && pelvicStretchRemainSecs === 0;
+    updateExerciseAnimStage(els.pelvicStretchAnimStage, {
+      animId: pelvicStretchIsRest || isCompleted ? "rest_relax" : step.id,
+      state: pelvicStretchIsRest ? "rest" : (pelvicStretchTimerId ? "playing" : (isCompleted ? "done" : "preview")),
+      badgeText: pelvicStretchIsRest ? "🌿 休憩中" : (pelvicStretchTimerId ? "● 実行中" : (isCompleted ? "✨ 完了" : "▶ 動きプレビュー")),
+      captionText: pelvicStretchIsRest ? "呼吸を整えて次のストレッチへ準備しましょう" : step.cue
+    });
+  }
+}
+
+function stopPelvicStretchTimer() {
+  if (pelvicStretchTimerId) {
+    clearInterval(pelvicStretchTimerId);
+    pelvicStretchTimerId = null;
+  }
+  renderPelvicStretchTimer();
+  renderPelvicStretchSteps();
+}
+
+function resetPelvicStretchTimer() {
+  stopPelvicStretchTimer();
+  const firstIdx = getFirstEnabledPelvicStretchIdx(0);
+  pelvicStretchStepIdx = firstIdx === -1 ? 0 : firstIdx;
+  pelvicStretchCurrentSet = 1;
+  pelvicStretchIsRest = false;
+  pelvicStretchRemainSecs = pelvicStretchCfg.secs;
+  renderPelvicStretchTimer();
+  renderPelvicStretchSteps();
+}
+
+function advancePelvicStretchAfterStep(markDone = false) {
+  if (markDone && PELVIC_STRETCH_STEPS[pelvicStretchStepIdx]) {
+    pelvicStretchDone.add(PELVIC_STRETCH_STEPS[pelvicStretchStepIdx].id);
+  }
+  const nextIdx = getFirstEnabledPelvicStretchIdx(pelvicStretchStepIdx + 1);
+  if (nextIdx !== -1) {
+    pelvicStretchStepIdx = nextIdx;
+    pelvicStretchIsRest = false;
+    pelvicStretchRemainSecs = pelvicStretchCfg.secs;
+    return true;
+  }
+  if (pelvicStretchCurrentSet < pelvicStretchCfg.sets) {
+    pelvicStretchCurrentSet += 1;
+    pelvicStretchStepIdx = getFirstEnabledPelvicStretchIdx(0);
+    pelvicStretchIsRest = false;
+    pelvicStretchRemainSecs = pelvicStretchCfg.secs;
+    return true;
+  }
+  return false;
+}
+
+function nextPelvicStretchStep() {
+  if (getEnabledPelvicStretchCount() === 0) return;
+  const hasMore = advancePelvicStretchAfterStep(false);
+  if (!hasMore) {
+    pelvicStretchCurrentSet = 1;
+    pelvicStretchStepIdx = getFirstEnabledPelvicStretchIdx(0);
+    pelvicStretchIsRest = false;
+    pelvicStretchRemainSecs = pelvicStretchCfg.secs;
+  }
+  renderPelvicStretchSteps();
+  renderPelvicStretchTimer();
+}
+
+function togglePelvicStretchTimer() {
+  if (pelvicStretchTimerId) {
+    stopPelvicStretchTimer();
+    return;
+  }
+  if (pelvicTimerId) stopPelvicTimer();
+  if (getEnabledPelvicStretchCount() === 0) {
+    showToast("実施したいストレッチを1つ以上チェックしてください");
+    return;
+  }
+  if (pelvicStretchRemainSecs <= 0) {
+    pelvicStretchCurrentSet = 1;
+    pelvicStretchStepIdx = getFirstEnabledPelvicStretchIdx(0);
+    pelvicStretchIsRest = false;
+    pelvicStretchRemainSecs = pelvicStretchCfg.secs;
+  }
+  if (!pelvicStretchEnabled[pelvicStretchStepIdx]) {
+    pelvicStretchStepIdx = getFirstEnabledPelvicStretchIdx(0);
+    pelvicStretchIsRest = false;
+    pelvicStretchRemainSecs = pelvicStretchCfg.secs;
+  }
+  pelvicStretchTimerId = setInterval(() => {
+    pelvicStretchRemainSecs -= 1;
+    if (pelvicStretchRemainSecs <= 0) {
+      if (!pelvicStretchIsRest) {
+        const curStep = PELVIC_STRETCH_STEPS[pelvicStretchStepIdx];
+        if (curStep) pelvicStretchDone.add(curStep.id);
+        const hasNextInSet = getFirstEnabledPelvicStretchIdx(pelvicStretchStepIdx + 1) !== -1;
+        const hasNextSet = pelvicStretchCurrentSet < pelvicStretchCfg.sets;
+        if (hasNextInSet || hasNextSet) {
+          playGentleChime();
+          if (pelvicStretchCfg.rest > 0) {
+            pelvicStretchIsRest = true;
+            pelvicStretchRemainSecs = pelvicStretchCfg.rest;
+          } else {
+            advancePelvicStretchAfterStep(false);
+          }
+        } else {
+          playGentleChime();
+          stopPelvicStretchTimer();
+          pelvicStretchRemainSecs = 0;
+          if (els.pelvicStretchTimerTitle) {
+            els.pelvicStretchTimerTitle.textContent = `✨ 骨盤底・股関節ストレッチ完了！（${getEnabledPelvicStretchCount()}種×${pelvicStretchCfg.sets}セット）`;
+          }
+          if (els.pelvicStretchTimerMsg) {
+            els.pelvicStretchTimerMsg.textContent = "お疲れさまでした！骨盤まわりが温まり、坐骨座りもしやすくなります。";
+          }
+          renderPelvicStretchSteps();
+          showToast("骨盤底・股関節ストレッチ完了しました🦵✨");
+          return;
+        }
+      } else {
+        advancePelvicStretchAfterStep(false);
+      }
+    }
+    renderPelvicStretchTimer();
+    renderPelvicStretchSteps();
+  }, 1000);
+  renderPelvicStretchTimer();
+  renderPelvicStretchSteps();
+}
+
+function renderPelvicStretchSteps() {
+  renderPelvicStretchIncludeChecks();
+  const list = els.pelvicStretchStepList;
+  if (!list) return;
+  const enabledSteps = PELVIC_STRETCH_STEPS.filter((_, i) => pelvicStretchEnabled[i]);
+  const doneCount = enabledSteps.filter((s) => pelvicStretchDone.has(s.id)).length;
+  if (els.pelvicStretchProgressText) {
+    els.pelvicStretchProgressText.textContent = `🦵 骨盤底・股関節ストレッチ進捗：${doneCount} / ${enabledSteps.length}`;
+  }
+  list.innerHTML = "";
+  PELVIC_STRETCH_STEPS.forEach((step, idx) => {
+    const isEnabled = pelvicStretchEnabled[idx];
+    const done = pelvicStretchDone.has(step.id);
+    const isActive = isEnabled && !pelvicStretchIsRest && idx === pelvicStretchStepIdx && pelvicStretchTimerId !== null;
+    const item = document.createElement("div");
+    item.className = `posture-step-item${done ? " is-done" : ""}${isActive ? " is-active" : ""}${!isEnabled ? " is-disabled" : ""}`;
+    item.innerHTML = `
+      <div class="posture-step-check">${!isEnabled ? "−" : (done ? "✓" : "")}</div>
+      <div class="posture-step-body">
+        <div class="posture-step-top">
+          <h4>${escapeHtml(step.title)}</h4>
+          <span class="posture-step-tag">${escapeHtml(step.tag)}</span>
+        </div>
+        <p>${escapeHtml(step.desc)}</p>
+        <span class="posture-step-meta">目安：${escapeHtml(step.meta)}</span>
+      </div>
+    `;
+    item.addEventListener("click", () => {
+      if (!isEnabled) return;
+      if (pelvicStretchDone.has(step.id)) {
+        pelvicStretchDone.delete(step.id);
+      } else {
+        pelvicStretchDone.add(step.id);
+      }
+      if (!pelvicStretchTimerId) {
+        pelvicStretchStepIdx = idx;
+        pelvicStretchRemainSecs = pelvicStretchCfg.secs;
+      }
+      renderPelvicStretchSteps();
+      renderPelvicStretchTimer();
+      const nowEnabled = PELVIC_STRETCH_STEPS.filter((_, i) => pelvicStretchEnabled[i]);
+      if (nowEnabled.length > 0 && nowEnabled.every((s) => pelvicStretchDone.has(s.id))) {
+        showToast("選択中の骨盤底・股関節ストレッチをすべて完了しました🦵✨");
+      }
+    });
+    list.appendChild(item);
+  });
+}
+
 // --- Pelvic Floor Coordination (Relax -> 5s Squeeze -> 10s Full Release) & Home Sit-Break Timer ---
 const PELVIC_PHASES = [
   { key: "inhale",  secs: 4,  title: "① 吸う・ふわっとゆるめる（4秒）", cue: "鼻からやさしく吸いながら、お腹とお尻の底を広げて力を抜きます" },
@@ -2268,6 +3748,7 @@ function togglePelvicTimer() {
     stopPelvicTimer();
     return;
   }
+  if (pelvicStretchTimerId) stopPelvicStretchTimer();
   if (pelvicRep >= pelvicCfg.sets) {
     pelvicRep = 0;
     pelvicPhaseIdx = 0;

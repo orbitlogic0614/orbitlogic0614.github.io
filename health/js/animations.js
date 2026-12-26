@@ -5,12 +5,20 @@
 "use strict";
 
 const EXERCISE_ANIM_META = {
-  // Posture Reset (5)
-  chest_open:       { label: "胸開き＆肩甲骨寄せ（W字）",       tip: "吸って胸を開き、吐いて脱力" },
-  chin_tuck:        { label: "あご引き（チンタック）",          tip: "目線は水平のまま軽く後ろへ引く" },
+  // Posture Reset (6)
+  chest_open:       { label: "胸開き＆肩甲骨寄せ（W字）",       tip: "吸って胸を開き、肩甲骨を下げて脱力" },
+  chin_tuck:        { label: "あご引き（チンタック）",          tip: "耳の穴を肩の真上へ・水平に軽く引く" },
   pelvis_diaphragm: { label: "坐骨で骨盤立て＋横隔膜呼吸",      tip: "坐骨で座り、長く息を吐く" },
   cat_cow:          { label: "キャット＆カウ（背骨ゆらし）",     tip: "吐いて丸め、吸って胸を開く" },
   neck_release:     { label: "首の付け根ほぐし",                tip: "指の腹に頭を軽く預けてゆるめる" },
+  seat_drawin:      { label: "座位ドローイン（骨盤支え体幹）",   tip: "骨盤を立て、吐きながらお腹を薄くへこます" },
+
+  // Pelvic Floor & Hip Stretches (5)
+  figure4_r:        { label: "4の字ストレッチ（右殿部）",       tip: "右足首を左膝へ乗せ、背筋を伸ばして前傾" },
+  figure4_l:        { label: "4の字ストレッチ（左殿部）",       tip: "左足首を右膝へ乗せ、背筋を伸ばして前傾" },
+  child_pose:       { label: "チャイルドポーズ＋腹式呼吸",       tip: "吸う息で骨盤の底がふわっと広がるイメージ" },
+  hip_flexor_r:     { label: "腸腰筋ストレッチ（右股関節）",     tip: "背筋を伸ばし、骨盤をゆっくり前へスライド" },
+  hip_flexor_l:     { label: "腸腰筋ストレッチ（左股関節）",     tip: "背筋を伸ばし、骨盤をゆっくり前へスライド" },
 
   // Autonomic Workout (10)
   pushup:           { label: "腕立て伏せ（ひざつきOK）",        tip: "下ろして吸い、押して吐く" },
@@ -236,6 +244,123 @@ function computeExerciseFrame(animId, elapsedSec, state, phase, phaseBlend) {
         facing: 1,
         ring: { cx: 96, cy: 47, r: exLerp(6, 14, k), opacity: exLerp(0.18, 0.55, k) },
         motionCue: k > 0.5 ? "指の腹に頭を軽く預けてゆるめる" : "首の力を抜いてひと呼吸"
+      };
+    }
+
+    case "seat_drawin": {
+      const k = exPingPong(elapsedSec, 5.2, 0.22);
+      const inhale = {
+        head: [102, 33], headR: 11.5,
+        spine: [[99, 89], [101, 70], [102, 52]],
+        legL: [[99, 89], [131, 89], [135, 118]],
+        armL: [[102, 57], [116, 70], [113, 79]]
+      };
+      const drawin = {
+        head: [102, 32], headR: 11.5,
+        spine: [[99, 89], [99, 70], [102, 51]],
+        legL: [[99, 89], [131, 89], [135, 118]],
+        armL: [[102, 57], [113, 70], [108, 79]]
+      };
+      const p = exInterpPose(inhale, drawin, k);
+      return {
+        ...p,
+        facing: 1,
+        floor: true,
+        footL: [[135, 118], [143, 118]],
+        chair: "M 72 92 L 118 92 M 78 92 L 78 120 M 113 92 L 113 120 M 72 50 L 72 92",
+        guideLine: [102, 18, 102, 92],
+        ring: { cx: 108, cy: 78, r: exLerp(14, 7.5, k), opacity: exLerp(0.24, 0.56, k) },
+        arrow: k > 0.35 ? "M 124 78 L 114 78 M 118 74 L 114 78 L 118 82" : "",
+        motionCue: k > 0.5 ? "吐く：おへそを背骨へ薄く引き込みキープ" : "吸う：骨盤を立てたままお腹をゆるめる"
+      };
+    }
+
+    // ========================================================
+    // 1b. PELVIC FLOOR & HIP STRETCHES (5)
+    // ========================================================
+    case "figure4_r":
+    case "figure4_l": {
+      const isRight = animId === "figure4_r";
+      const k = exPingPong(elapsedSec, 5.0, 0.24);
+      const upright = {
+        head: [102, 33], headR: 11.5,
+        spine: [[98, 89], [100, 70], [102, 52]],
+        legR: [[98, 89], [132, 89], [135, 118]],
+        legL: [[98, 89], [116, 84], [131, 88]],
+        armL: [[102, 57], [116, 73], [126, 84]]
+      };
+      const lean = {
+        head: [120, 41], headR: 11.5,
+        spine: [[98, 89], [108, 72], [116, 57]],
+        legR: [[98, 89], [132, 89], [135, 118]],
+        legL: [[98, 89], [116, 84], [131, 88]],
+        armL: [[116, 61], [124, 75], [131, 85]]
+      };
+      const p = exInterpPose(upright, lean, k);
+      return {
+        ...p,
+        facing: 1,
+        floor: true,
+        footR: [[135, 118], [143, 118]],
+        chair: "M 72 92 L 118 92 M 78 92 L 78 120 M 113 92 L 113 120 M 72 50 L 72 92",
+        pelvicGlow: { cx: 100, cy: 90, rx: exLerp(12, 18, k), ry: exLerp(6, 9, k), color: "primary" },
+        arrow: k > 0.3 ? "M 122 33 L 134 39 M 129 33 L 134 39 L 127 41" : "",
+        sideBadge: isRight ? "右" : "左",
+        motionCue: k > 0.5
+          ? `吐く：背筋を伸ばして前傾（${isRight ? "右" : "左"}殿部をじんわり伸ばす）`
+          : "吸う：坐骨で座り直し呼吸を整える"
+      };
+    }
+
+    case "child_pose": {
+      const k = exPingPong(elapsedSec, 5.4, 0.2);
+      const hip = [72, 102];
+      const sh = [122, exLerp(97, 94, k)];
+      return {
+        head: [137, exLerp(106, 104, k)], headR: 10.5,
+        spine: [hip, [96, exLerp(94, 89, k)], sh],
+        legL: [hip, [92, 115], [56, 116]],
+        legR: [[75, 103], [96, 115], [62, 116]],
+        armL: [sh, [145, 114], [170, 115]],
+        armR: [[120, 99], [142, 114], [164, 115]],
+        facing: 1,
+        mat: true,
+        ring: { cx: 98, cy: 93, r: exLerp(9, 17, k), opacity: exLerp(0.18, 0.48, k) },
+        pelvicGlow: { cx: 70, cy: 103, rx: exLerp(11, 17, k), ry: exLerp(5, 8, k), color: "primary" },
+        motionCue: k > 0.5 ? "吸う：お腹と骨盤の底がふわっと広がるイメージ" : "吐く：肩とお尻の力をすべて床へ預ける"
+      };
+    }
+
+    case "hip_flexor_r":
+    case "hip_flexor_l": {
+      const isRight = animId === "hip_flexor_r";
+      const k = exPingPong(elapsedSec, 4.8, 0.22);
+      const start = {
+        head: [106, 36], headR: 11,
+        spine: [[104, 88], [105, 70], [106, 53]],
+        legL: [[104, 88], [134, 88], [136, 116]],
+        legR: [[104, 88], [94, 115], [64, 116]],
+        armL: [[106, 58], [100, 74], [106, 86]]
+      };
+      const glide = {
+        head: [118, 38], headR: 11,
+        spine: [[116, 90], [117, 72], [118, 55]],
+        legL: [[116, 90], [142, 88], [136, 116]],
+        legR: [[116, 90], [94, 115], [64, 116]],
+        armL: [[118, 60], [112, 76], [118, 88]]
+      };
+      const p = exInterpPose(start, glide, k);
+      return {
+        ...p,
+        facing: 1,
+        mat: true,
+        footL: [[136, 116], [145, 116]],
+        ring: { cx: exLerp(103, 111, k), cy: 96, r: exLerp(7, 14, k), opacity: exLerp(0.18, 0.52, k) },
+        arrow: k > 0.3 ? "M 128 74 L 140 74 M 136 70 L 140 74 L 136 78" : "",
+        sideBadge: isRight ? "右" : "左",
+        motionCue: k > 0.5
+          ? `吐く：骨盤を前へスライド（${isRight ? "右" : "左"}股関節の前側を伸ばす）`
+          : "吸う：腰を反らさず背筋をまっすぐ保つ"
       };
     }
 
@@ -770,6 +895,11 @@ function renderSkeletonSvg(frame) {
   // Subtle motion guide arrow
   if (frame.arrow) {
     parts.push(`<path d="${frame.arrow}" class="ex-arrow" />`);
+  }
+
+  // Side indicator badge (右 / 左) for unilateral stretches
+  if (frame.sideBadge) {
+    parts.push(`<rect x="174" y="10" width="32" height="20" rx="10" class="psd-hud-bg" /><text x="190" y="23.5" text-anchor="middle" class="psd-label-good">${frame.sideBadge}側</text>`);
   }
 
   return `<svg viewBox="0 0 220 140" class="ex-svg" aria-hidden="true">${parts.join("")}</svg>`;

@@ -997,20 +997,25 @@ function renderBalanceAndAdvice() {
   }
 
   // Long sitting time specific advice
-  if (day.checkin.sitting === "long" || day.checkin.sitting === "very_long") {
+  const isLongSit = day.checkin.sitting === "long" || day.checkin.sitting === "very_long";
+  const hasPostureStrain = day.checkin.posture === "mild" || day.checkin.posture === "strong";
+  const hasBloatOrStrainedPosture = day.checkin.bloating === "mild" || day.checkin.bloating === "strong" || hasPostureStrain;
+
+  if (isLongSit) {
     const label = day.checkin.sitting === "very_long" ? "10時間以上" : "8〜10時間";
     const doneActs = Array.isArray(day.sittingActions) ? day.sittingActions.length : 0;
     if (doneActs > 0) {
-      tips.unshift(`<strong>着席時間が長め（${label}）</strong>でしたが、着席対策を <strong>${doneActs}つ実践</strong>できていて素晴らしいです！この調子で骨盤と神経の血流を守りましょう。`);
+      tips.unshift(`<strong>着席時間が長め（${label}）</strong>でしたが、着席対策を <strong>${doneActs}つ実践</strong>できていて素晴らしいです！仕上げに深部殿筋と股関節を緩めて血流を保ちましょう。<div class="advice-jump-row"><button type="button" class="btn btn-soft btn-xs advice-jump-btn" data-advice-tool="pelvic">🦵 骨盤底・股関節ストレッチを開く</button></div>`);
+    } else if (hasBloatOrStrainedPosture) {
+      tips.unshift(`<strong>長時間着座（${label}）× 張り・姿勢負担</strong>が重なっています。腹圧と骨盤底のうっ血をほどくため、4の字ストレッチ・チャイルドポーズ呼吸・座位ドローインで一度リセットしましょう。<div class="advice-jump-row"><button type="button" class="btn btn-soft btn-xs advice-jump-btn" data-advice-tool="pelvic">🦵 骨盤底・股関節ストレッチ</button><button type="button" class="btn btn-soft btn-xs advice-jump-btn" data-advice-tool="posture">🧍 姿勢リセット体操</button></div>`);
     } else {
-      tips.unshift(`<strong>着席時間が長め（${label}）</strong>です。陰部神経・骨盤底筋の圧迫疲労を防ぐため、<strong>30〜45分ごとの2分立ち上がり・座ったまま坐骨ゆらゆら＆かかと上げ・アキレス腱伸ばし</strong>で血流をリセットしましょう。`);
+      tips.unshift(`<strong>着席時間が長め（${label}）</strong>です。骨盤底と陰部神経の圧迫疲労を防ぐため、<strong>30〜45分ごとの2分立ち上がり</strong>と<strong>骨盤底・股関節ストレッチ</strong>で血流をリセットしましょう。<div class="advice-jump-row"><button type="button" class="btn btn-soft btn-xs advice-jump-btn" data-advice-tool="pelvic">🦵 骨盤底・股関節ストレッチを開く</button></div>`);
     }
   }
 
   // Posture / Straight neck specific advice
-  const hasPostureStrain = day.checkin.posture === "mild" || day.checkin.posture === "strong";
   if (hasPostureStrain || (Array.isArray(day.tags) && (day.tags.includes("bad_posture") || day.tags.includes("neck_stiff")))) {
-    tips.unshift("<strong>猫背・ストレートネック対策</strong>：頭が前に出ると首の迷走神経や横隔膜が圧迫され、自律神経の乱れや張りにつながります。<strong>チンタック（あご引き）・首の付け根を温める・胸開き</strong>（🧰 ケアツール「姿勢リセット体操」）でほぐしましょう。");
+    tips.unshift(`<strong>猫背・ストレートネック対策</strong>：頭が前に出ると首の迷走神経や横隔膜が圧迫され、自律神経の乱れや張りにつながります。<strong>チンタック・胸開き・座位ドローイン</strong>でほぐしましょう。<div class="advice-jump-row"><button type="button" class="btn btn-soft btn-xs advice-jump-btn" data-advice-tool="posture">🧍 姿勢リセット体操（6種）を開く</button></div>`);
   }
 
   // School / sitting involuntary gas specific advice

@@ -6096,6 +6096,790 @@ body:has(.modal-backdrop:not([hidden])) {
   }
 }
 
+/* Pelvic Floor & Hip Stretch Callout + Ergonomics Checklist */
+.pelvic-relax-callout {
+  background: var(--primary-soft);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  font-size: 0.8rem;
+  color: var(--text);
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+
+.pelvic-stretch-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.ergo-check-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ergo-check-header h3 {
+  margin: 0;
+}
+
+.ergo-check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ergo-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+}
+
+.ergo-check-item:hover {
+  border-color: var(--primary);
+}
+
+.ergo-check-item.is-checked {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.ergo-check-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ergo-check-item.is-checked .ergo-check-box {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.ergo-check-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ergo-check-text strong {
+  font-size: 0.8rem;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.ergo-check-text span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.advice-jump-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.advice-jump-btn {
+  font-size: 0.72rem;
+}
+
+/* Posture, Sitting & IBS Comprehensive Guide Tool */
+.ps-mech-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.ps-mech-card {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ps-mech-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.ps-mech-card h4 {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  color: var(--text);
+}
+
+.ps-mech-card p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.ps-sim-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.ps-sim-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 0.8rem;
+}
+
+.ps-sim-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.ps-sim-result {
+  background: var(--surface-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+}
+
+.ps-sim-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.ps-sim-net {
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.ps-sim-desc,
+.ps-sim-note {
+  margin: 4px 0 0;
+  font-size: 0.79rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.ps-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.ps-diagram-card {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ps-diagram-card.is-good {
+  border-color: var(--primary);
+}
+
+.ps-diagram-card.is-bad {
+  border-color: var(--danger);
+}
+
+.ps-diagram-svg {
+  width: 100%;
+  height: auto;
+  max-height: 165px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.psd-floor { stroke: var(--border-strong); stroke-width: 2; }
+.psd-chair { stroke: var(--text-subtle); stroke-width: 2.2; fill: none; stroke-linecap: round; }
+.psd-monitor { fill: var(--text-muted); }
+.psd-axis-good { stroke: var(--primary); stroke-width: 1.4; stroke-dasharray: 4 3; opacity: 0.75; }
+.psd-sight { stroke: var(--primary); stroke-width: 1.3; stroke-dasharray: 3 3; opacity: 0.7; }
+.psd-sight-bad { stroke: var(--danger); stroke-width: 1.4; stroke-dasharray: 3 3; opacity: 0.8; }
+.psd-body-good { stroke: var(--primary); stroke-width: 7; fill: none; stroke-linecap: round; }
+.psd-body-bad { stroke: var(--danger); stroke-width: 7; fill: none; stroke-linecap: round; }
+.psd-leg { stroke: var(--text-muted); stroke-width: 5.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.psd-arm { stroke: var(--text-subtle); stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.psd-head-good { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2.2; }
+.psd-head-bad { fill: var(--danger-soft); stroke: var(--danger); stroke-width: 2.2; }
+.psd-pelvis-good { fill: var(--primary); opacity: 0.28; }
+.psd-pelvis-bad { fill: var(--danger); opacity: 0.34; }
+.psd-pressure { fill: var(--danger); opacity: 0.22; stroke: var(--danger); stroke-width: 1.2; stroke-dasharray: 2 2; }
+.psd-label { font-size: 9px; fill: var(--text-muted); font-weight: 600; }
+.psd-label-good { font-size: 9px; fill: var(--primary); font-weight: 700; }
+.psd-label-warn { font-size: 9px; fill: #d9822b; font-weight: 700; }
+.psd-label-bad { font-size: 9px; fill: var(--danger); font-weight: 700; }
+
+.psd-sight-good { stroke: var(--primary); stroke-width: 1.3; stroke-dasharray: 3 3; opacity: 0.7; }
+.psd-sight-warn { stroke: #d9822b; stroke-width: 1.4; stroke-dasharray: 3 3; opacity: 0.8; }
+.psd-body-warn { stroke: #d9822b; stroke-width: 7; fill: none; stroke-linecap: round; }
+.psd-neck-good { stroke: var(--primary); stroke-width: 5.5; stroke-linecap: round; }
+.psd-neck-warn { stroke: #d9822b; stroke-width: 5.5; stroke-linecap: round; }
+.psd-neck-bad { stroke: var(--danger); stroke-width: 5.5; stroke-linecap: round; }
+.psd-head-warn { fill: #fff3e0; stroke: #d9822b; stroke-width: 2.2; }
+[data-theme="dark"] .psd-head-warn { fill: #3b2a19; }
+.psd-pelvis-warn { fill: #d9822b; opacity: 0.3; }
+.psd-leg-warn { stroke: var(--danger); stroke-width: 5.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.psd-desk { stroke: var(--text-subtle); stroke-width: 2.6; fill: none; stroke-linecap: round; }
+.psd-stand { stroke: var(--border-strong); stroke-width: 1.6; fill: var(--surface-soft); }
+.psd-note { stroke: var(--primary); stroke-width: 3.4; stroke-linecap: round; }
+.psd-pen { stroke: #d9822b; stroke-width: 2; stroke-linecap: round; }
+.psd-hud-bg { fill: var(--surface); stroke: var(--border); stroke-width: 1; opacity: 0.92; }
+.psd-gap-good { stroke: var(--primary); stroke-width: 2.2; stroke-dasharray: 3 2; }
+.psd-gap-bad { stroke: var(--danger); stroke-width: 2.2; stroke-dasharray: 3 2; }
+
+/* Mastery Simulator Header, Challenge Banner & Checklist */
+.ps-master-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ps-master-header h3 {
+  margin: 0;
+}
+
+.badge.is-mastered {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.ps-mode-bar {
+  margin: 8px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ps-mode-tabs,
+.ps-scene-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ps-challenge-banner {
+  background: var(--primary-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-stage-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ps-stage-pills .chip.is-stage-done:not(.active) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.ps-challenge-task strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+.ps-challenge-task p {
+  margin: 3px 0 0;
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.ps-live-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-score-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+}
+
+.ps-score-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.ps-score-val {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.ps-score-val.is-good { color: var(--primary); }
+.ps-score-val.is-warn { color: #d9822b; }
+.ps-score-val.is-bad  { color: var(--danger); }
+
+.ps-master-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.ps-check-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+.ps-check-row.is-ok {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.ps-check-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.68rem;
+  flex-shrink: 0;
+}
+
+.ps-check-row.is-ok .ps-check-dot {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.ps-foot-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.ps-foot-btns .chip {
+  font-size: 0.72rem;
+  padding: 4px 8px;
+}
+
+/* Live Posture Simulator Layout */
+.ps-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+.ps-live-layout {
+  display: grid;
+  grid-template-columns: minmax(210px, 260px) 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.ps-live-svg-wrap {
+  min-height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px;
+}
+
+.ps-live-svg {
+  width: 100%;
+  height: auto;
+  max-height: 185px;
+}
+
+.ps-live-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ps-live-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ps-sim-field-wide {
+  grid-column: 1 / -1;
+}
+
+.ps-live-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.ps-metric-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ps-metric-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.ps-metric-head strong {
+  color: var(--text);
+  font-size: 0.77rem;
+}
+
+.ps-metric-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.ps-metric-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.ps-metric-fill.is-good { background: var(--primary); }
+.ps-metric-fill.is-warn { background: #e09132; }
+.ps-metric-fill.is-bad  { background: var(--danger); }
+
+.ps-live-advice {
+  margin-top: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+/* Interactive Seat Cushion Advisor */
+.ps-cushion-qwrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.ps-cushion-q {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ps-cushion-qlabel {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ps-cushion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ps-cushion-rec-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 10px;
+}
+
+.ps-cushion-rec-card {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ps-cushion-rec-card.is-best {
+  border-color: var(--primary);
+}
+
+.ps-cushion-rec-card h4 {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.ps-cushion-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.ps-cushion-rec-card p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.ps-cushion-points {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 0.76rem;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.ps-cushion-avoid {
+  margin-top: auto;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.ps-cushion-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ps-cushion-svg {
+  width: 60px;
+  height: 42px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.psc-shape-fill {
+  fill: var(--primary-soft);
+  stroke: var(--primary);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.psc-dot {
+  fill: var(--primary);
+  opacity: 0.45;
+}
+
+.psc-grid {
+  stroke: var(--primary);
+  stroke-width: 1.1;
+  opacity: 0.55;
+}
+
+.psc-mini-txt {
+  font-size: 7.5px;
+  fill: var(--primary);
+  font-weight: 700;
+}
+
+.ps-sim-ratio-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+  margin: 4px 0 6px;
+}
+
+.ps-sim-ratio-move {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.2s ease;
+}
+
+@media (max-width: 720px) {
+  .ps-live-layout,
+  .ps-live-sliders,
+  .ps-cushion-rec-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Prevent long action buttons from overflowing modals on narrow mobile viewports */
+.btn.full-width,
+.tibet-done-bar .btn,
+.roadmap-actions .btn,
+.guide-card .btn {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.38;
+  text-align: center;
+  height: auto;
+}
+
+.ps-mini-list {
+  margin: 2px 0 0;
+  padding-left: 16px;
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.ps-scene-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.ps-scene-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.ps-scene-box h4 {
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+.ps-scene-box ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.ps-concern-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+.ps-concern-box,
+.ps-risk-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.ps-concern-box h4 {
+  margin: 0 0 4px;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.ps-concern-focus {
+  margin: 0 0 8px;
+  font-size: 0.79rem;
+  color: var(--text-muted);
+}
+
+.ps-concern-steps {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.8rem;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.ps-risk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+@media (max-width: 640px) {
+  .ergo-check-grid,
+  .ps-mech-grid,
+  .ps-sim-controls,
+  .ps-compare-grid,
+  .ps-scene-grid,
+  .ps-risk-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .modal-backdrop:not([hidden]) .modal {
     animation: none;

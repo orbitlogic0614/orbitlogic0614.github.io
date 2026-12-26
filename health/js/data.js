@@ -14,6 +14,9 @@ const TIBET_CFG_KEY = "totonou_time_tibet_cfg";
 const WORKOUT_ENABLED_KEY = "totonou_time_workout_enabled";
 const WORKOUT_CFG_KEY = "totonou_time_workout_cfg";
 const PELVIC_CFG_KEY = "totonou_time_pelvic_cfg";
+const PELVIC_STRETCH_ENABLED_KEY = "totonou_time_pelvic_stretch_enabled";
+const PELVIC_STRETCH_CFG_KEY = "totonou_time_pelvic_stretch_cfg";
+const ERGO_CHECKS_KEY = "totonou_time_ergo_checks";
 const HOUR_HEIGHT = 108; // px per hour (1.8px = 1min, 15min = 27px)
 
 const CATEGORIES = {
@@ -95,13 +98,15 @@ const SITTING_LABELS = {
 };
 
 const SITTING_ACTIONS = [
-  { id: "stand_break",     label: "⏰ 30〜45分ごとに立ち上がった" },
-  { id: "seated_move",     label: "🪑 座ったまま坐骨ゆらゆら・かかと上げ" },
-  { id: "stand_study",     label: "📖 立ち暗記・書見台を使った" },
-  { id: "cushion_foot",    label: "🛋️ 家のクッション・足台を使った" },
-  { id: "pelvic_relax",    label: "🧘 骨盤底筋・脱力リセット" },
-  { id: "warm_loose",      label: "🔥 仙骨・お腹温め／ゆるい服" },
-  { id: "hip_gas_release", label: "🦵 股関節ストレッチ／うつ伏せガス抜き" }
+  { id: "stand_break",        label: "⏰ 30〜45分ごとに立ち上がった" },
+  { id: "seated_move",        label: "🪑 座ったまま坐骨ゆらゆら・かかと上げ" },
+  { id: "stand_study",        label: "📖 立ち暗記・書見台を使った" },
+  { id: "cushion_foot",       label: "🛋️ 家のクッション・足台を使った" },
+  { id: "ergo_setup",         label: "📐 姿勢・モニター環境チェック" },
+  { id: "pelvic_hip_stretch", label: "🦵 骨盤底・股関節ストレッチ" },
+  { id: "pelvic_relax",       label: "🧘 骨盤底筋・脱力リセット" },
+  { id: "warm_loose",         label: "🔥 仙骨・お腹温め／ゆるい服" },
+  { id: "hip_gas_release",    label: "🌙 うつ伏せガス抜き" }
 ];
 
 function normalizeBowel(val) {
