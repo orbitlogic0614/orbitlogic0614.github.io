@@ -356,24 +356,10 @@ function renderHabits() {
     if (items.length === 0) return;
     const doneInGroup = items.filter((h) => Boolean(day.habits[h.id])).length;
 
-    if (tier === "avoid") {
-      const details = document.createElement("details");
-      details.className = "habit-avoid-details";
-      const summary = document.createElement("summary");
-      summary.className = "habit-group-header is-avoid";
-      summary.innerHTML = `<span>${headingText}</span><span>${items.length}件 ▾</span>`;
-      details.appendChild(summary);
-      const body = document.createElement("div");
-      body.className = "habit-avoid-list";
-      items.forEach((h) => body.appendChild(buildHabitRow(h, tier)));
-      details.appendChild(body);
-      list.appendChild(details);
-      return;
-    }
-
     const header = document.createElement("div");
     header.className = `habit-group-header is-${tier}`;
-    header.innerHTML = `<span>${headingText}</span><span>${doneInGroup} / ${items.length}</span>`;
+    const countText = tier === "avoid" ? `${items.length}件` : `${doneInGroup} / ${items.length}`;
+    header.innerHTML = `<span>${headingText}</span><span>${countText}</span>`;
     list.appendChild(header);
 
     items.forEach((h) => {

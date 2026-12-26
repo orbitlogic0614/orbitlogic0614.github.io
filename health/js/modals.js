@@ -1260,6 +1260,9 @@ function togglePostureTimer() {
     showToast("実施する体操を1つ以上チェックしてください");
     return;
   }
+  if (postureRemainSecs <= 0) {
+    postureDone.clear();
+  }
   if (!postureEnabled[postureStepIdx] || postureRemainSecs <= 0) {
     postureStepIdx = first;
     postureCurrentSet = 1;
@@ -1530,10 +1533,10 @@ function loadWorkoutEnabledFlags() {
 }
 
 let workoutEnabled = loadWorkoutEnabledFlags();
-let workoutCfg = loadTimerCfg(WORKOUT_CFG_KEY, { secs: 30, sets: 1, rest: 10 });
-workoutCfg.secs = clampInt(workoutCfg.secs, 10, 180, 30);
+let workoutCfg = loadTimerCfg(WORKOUT_CFG_KEY, { secs: 20, sets: 1, rest: 5 });
+workoutCfg.secs = clampInt(workoutCfg.secs, 10, 180, 20);
 workoutCfg.sets = clampInt(workoutCfg.sets, 1, 5, 1);
-workoutCfg.rest = clampInt(workoutCfg.rest, 0, 30, 10);
+workoutCfg.rest = clampInt(workoutCfg.rest, 0, 30, 5);
 let workoutDone = new Set();
 let workoutStepIdx = 0;
 let workoutCurrentSet = 1;
@@ -1556,9 +1559,9 @@ function syncWorkoutCfgInputs() {
 
 function updateWorkoutCfg(partial) {
   workoutCfg = {
-    secs: clampInt(partial.secs ?? workoutCfg.secs, 10, 180, 30),
+    secs: clampInt(partial.secs ?? workoutCfg.secs, 10, 180, 20),
     sets: clampInt(partial.sets ?? workoutCfg.sets, 1, 5, 1),
-    rest: clampInt(partial.rest ?? workoutCfg.rest, 0, 30, 10)
+    rest: clampInt(partial.rest ?? workoutCfg.rest, 0, 30, 5)
   };
   safeSetStorage(WORKOUT_CFG_KEY, JSON.stringify(workoutCfg));
   syncWorkoutCfgInputs();
@@ -1729,6 +1732,9 @@ function toggleWorkoutTimer() {
   if (first === -1) {
     showToast("実施する種目を1つ以上チェックしてください");
     return;
+  }
+  if (workoutRemainSecs <= 0) {
+    workoutDone.clear();
   }
   if (!workoutEnabled[workoutStepIdx] || workoutRemainSecs <= 0) {
     workoutStepIdx = first;
@@ -3563,6 +3569,7 @@ function togglePelvicStretchTimer() {
     return;
   }
   if (pelvicStretchRemainSecs <= 0) {
+    pelvicStretchDone.clear();
     pelvicStretchCurrentSet = 1;
     pelvicStretchStepIdx = getFirstEnabledPelvicStretchIdx(0);
     pelvicStretchIsRest = false;
@@ -4186,6 +4193,7 @@ function toggleSeatedGluteTimer() {
     return;
   }
   if (seatedGluteRemainSecs <= 0) {
+    seatedGluteDone.clear();
     seatedGluteCurrentSet = 1;
     seatedGluteStepIdx = getFirstEnabledSeatedGluteIdx(0);
     seatedGluteIsRest = false;
