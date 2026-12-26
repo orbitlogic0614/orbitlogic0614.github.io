@@ -20,6 +20,24 @@ const EXERCISE_ANIM_META = {
   hip_flexor_r:     { label: "腸腰筋ストレッチ（右股関節）",     tip: "背筋を伸ばし、骨盤をゆっくり前へスライド" },
   hip_flexor_l:     { label: "腸腰筋ストレッチ（左股関節）",     tip: "背筋を伸ばし、骨盤をゆっくり前へスライド" },
 
+  // Seated Full-Body (Neck, Shoulder, Back, Glute, Leg) Stretches (16)
+  seat_neck_side_r:  { label: "首の横伸ばし（右側）",              tip: "頭を左へやさしく傾け、右肩を下げて首筋を伸ばす" },
+  seat_neck_side_l:  { label: "首の横伸ばし（左側）",              tip: "頭を右へやさしく傾け、左肩を下げて首筋を伸ばす" },
+  seat_shoulder_open:{ label: "座位・肩甲骨回し＆胸開き",           tip: "指先を肩に添え、肘で大きく後ろ回しして胸を開く" },
+  seat_side_bend:    { label: "座位・体側＆腰のび（左右交互）",     tip: "片手を頭上へ伸ばし、吐きながら反対側へやさしく倒す" },
+  seat_spine_twist:  { label: "座位・やさしい腰ねじり（左右交互）", tip: "坐骨を立てて背筋を伸ばし、胸からゆっくり左右へひねる" },
+  seat_weight_shift: { label: "坐骨ゆらし＆左右体重シフト",         tip: "左右の坐骨へ交互に体重を移し、片側ずつ圧迫を抜く" },
+  seat_pelvic_tilt:  { label: "座位ペルビックチルト（腰・骨盤ゆらし）", tip: "吐いて骨盤を丸め、吸って坐骨をまっすぐ立てる" },
+  seat_fig4_r:       { label: "座位4の字ストレッチ（右・梨状筋）",  tip: "右足首を左膝へ乗せ、背筋を伸ばして股関節から前傾" },
+  seat_fig4_l:       { label: "座位4の字ストレッチ（左・梨状筋）",  tip: "左足首を右膝へ乗せ、背筋を伸ばして股関節から前傾" },
+  seat_knee_hug_r:   { label: "座位ななめ膝抱え（右・大殿筋）",     tip: "右膝を抱え、左肩の方向へ斜めにじんわり引き寄せる" },
+  seat_knee_hug_l:   { label: "座位ななめ膝抱え（左・大殿筋）",     tip: "左膝を抱え、右肩の方向へ斜めにじんわり引き寄せる" },
+  seat_ham_r:        { label: "座位ハムストリングス伸ばし（右）",   tip: "右かかとを床へ出し、背筋を伸ばして股関節から前傾" },
+  seat_ham_l:        { label: "座位ハムストリングス伸ばし（左）",   tip: "左かかとを床へ出し、背筋を伸ばして股関節から前傾" },
+  seat_glute_squeeze:{ label: "座位グルートスクイーズ（大殿筋活性）", tip: "坐骨で座りお尻を5秒ぎゅっと締めて→5秒完全に脱力" },
+  seat_hip_abduct:   { label: "座位ヒップアブダクション（中殿筋）", tip: "膝の外に手を当て、外へ開く力と5秒押し合い→脱力" },
+  seat_ankle_pump:   { label: "座位・ふくらはぎ＆足首ポンプ",       tip: "かかとの上げ下げ＆つま先上げで足の血流を流す" },
+
   // Autonomic Workout (10)
   pushup:           { label: "腕立て伏せ（ひざつきOK）",        tip: "下ろして吸い、押して吐く" },
   plank:            { label: "プランク",                        tip: "頭〜かかと一直線・呼吸を続ける" },
@@ -276,11 +294,13 @@ function computeExerciseFrame(animId, elapsedSec, state, phase, phaseBlend) {
     }
 
     // ========================================================
-    // 1b. PELVIC FLOOR & HIP STRETCHES (5)
+    // 1b. PELVIC FLOOR & HIP STRETCHES (5) + SEATED GLUTE (10)
     // ========================================================
     case "figure4_r":
-    case "figure4_l": {
-      const isRight = animId === "figure4_r";
+    case "figure4_l":
+    case "seat_fig4_r":
+    case "seat_fig4_l": {
+      const isRight = animId === "figure4_r" || animId === "seat_fig4_r";
       const k = exPingPong(elapsedSec, 5.0, 0.24);
       const upright = {
         head: [102, 33], headR: 11.5,
@@ -361,6 +381,291 @@ function computeExerciseFrame(animId, elapsedSec, state, phase, phaseBlend) {
         motionCue: k > 0.5
           ? `吐く：骨盤を前へスライド（${isRight ? "右" : "左"}股関節の前側を伸ばす）`
           : "吸う：腰を反らさず背筋をまっすぐ保つ"
+      };
+    }
+
+    case "seat_neck_side_r":
+    case "seat_neck_side_l": {
+      const isRight = animId === "seat_neck_side_r";
+      const dir = isRight ? -1 : 1; // stretch right side => tilt head left (-x)
+      const k = exPingPong(elapsedSec, 4.8, 0.24);
+      const hx = 110 + dir * exLerp(0, 10, k);
+      const hy = 31 + exLerp(0, 3, k);
+      const handToHead = isRight
+        ? [[102, 56], [85, 42], [hx - 5, hy - 7]]
+        : [[118, 56], [135, 42], [hx + 5, hy - 7]];
+      const handAnchor = isRight
+        ? [[118, 56], [126, 75], [124, 91]]
+        : [[102, 56], [94, 75], [96, 91]];
+      return {
+        head: [hx, hy], headR: 11.5,
+        torsoWidth: 22,
+        spine: [[110, 88], [110, 69], [110, 50]],
+        legL: [[102, 88], [95, 92], [94, 118]],
+        legR: [[118, 88], [125, 92], [126, 118]],
+        armL: isRight ? handToHead : handAnchor,
+        armR: isRight ? handAnchor : handToHead,
+        frontView: true,
+        floor: true,
+        chair: "M 82 92 L 138 92 M 86 92 L 86 120 M 134 92 L 134 120 M 84 52 L 136 52 M 84 52 L 84 92 M 136 52 L 136 92",
+        ring: { cx: isRight ? 116 : 104, cy: 46, r: exLerp(6, 12, k), opacity: exLerp(0.18, 0.5, k) },
+        sideBadge: isRight ? "右" : "左",
+        motionCue: k > 0.5
+          ? `吐く：${isRight ? "右" : "左"}の首筋をやさしく伸ばす（反対の肩を下げる）`
+          : "吸う：肩の力を抜いてゆっくり中心へ戻す"
+      };
+    }
+
+    case "seat_shoulder_open": {
+      const a = (((elapsedSec % 3.6) + 3.6) % 3.6) / 3.6 * Math.PI * 2;
+      const dx = Math.cos(a) * 11;
+      const dy = Math.sin(a) * 9;
+      return {
+        head: [110, 31], headR: 11.5,
+        torsoWidth: 22,
+        spine: [[110, 88], [110, 69], [110, 50]],
+        legL: [[102, 88], [95, 92], [94, 118]],
+        legR: [[118, 88], [125, 92], [126, 118]],
+        armL: [[99, 56], [83 + dx * 0.7, 56 + dy], [98, 54]],
+        armR: [[121, 56], [137 - dx * 0.7, 56 + dy], [122, 54]],
+        frontView: true,
+        floor: true,
+        chair: "M 82 92 L 138 92 M 86 92 L 86 120 M 134 92 L 134 120 M 84 52 L 136 52 M 84 52 L 84 92 M 136 52 L 136 92",
+        ring: { cx: 110, cy: 56, r: 14 + Math.sin(a) * 3, opacity: 0.28 },
+        motionCue: dy < 0 ? "吸う：肘を上から後ろへ大きく回して胸を開く" : "吐く：肩甲骨を下げながらストンと脱力"
+      };
+    }
+
+    case "seat_side_bend": {
+      const k = exPingPong(elapsedSec, 5.2, 0.16);
+      const bend = exLerp(-1, 1, k); // -1 lean left (stretch right), +1 lean right (stretch left)
+      const tilt = bend * 14;
+      const topX = 110 + tilt;
+      const topY = 50 + Math.abs(bend) * 4;
+      const armL = bend > 0
+        ? [[topX - 8, topY + 5], [topX - 6, 30], [topX + 10, 22]]
+        : [[topX - 8, topY + 5], [96, 74], [96, 90]];
+      const armR = bend < 0
+        ? [[topX + 8, topY + 5], [topX + 6, 30], [topX - 10, 22]]
+        : [[topX + 8, topY + 5], [124, 74], [124, 90]];
+      return {
+        head: [topX + bend * 4, 31 + Math.abs(bend) * 4], headR: 11,
+        spine: [[110, 88], [110 + tilt * 0.45, 69], [topX, topY]],
+        legL: [[102, 88], [95, 92], [94, 118]],
+        legR: [[118, 88], [125, 92], [126, 118]],
+        armL,
+        armR,
+        frontView: true,
+        floor: true,
+        chair: "M 82 92 L 138 92 M 86 92 L 86 120 M 134 92 L 134 120 M 84 52 L 136 52 M 84 52 L 84 92 M 136 52 L 136 92",
+        ring: { cx: bend > 0 ? 98 : 122, cy: 66, r: 12, opacity: 0.34 },
+        motionCue: bend > 0 ? "吐く：左わき腹〜腰を気持ちよく伸ばす" : "吐く：右わき腹〜腰を気持ちよく伸ばす"
+      };
+    }
+
+    case "seat_spine_twist": {
+      const k = exPingPong(elapsedSec, 5.2, 0.16);
+      const tw = exLerp(-1, 1, k);
+      return {
+        head: [110 + tw * 5, 31], headR: 11.5,
+        torsoWidth: 21 - Math.abs(tw) * 3,
+        spine: [[110, 88], [110 + tw * 2, 69], [110 + tw * 4, 50]],
+        legL: [[102, 88], [95, 92], [94, 118]],
+        legR: [[118, 88], [125, 92], [126, 118]],
+        armL: [[100 + tw * 4, 56], [98 + tw * 10, 74], [110 + tw * 14, 88]],
+        armR: [[120 + tw * 4, 56], [122 + tw * 10, 74], [124 + tw * 8, 84]],
+        frontView: true,
+        floor: true,
+        chair: "M 82 92 L 138 92 M 86 92 L 86 120 M 134 92 L 134 120 M 84 52 L 136 52 M 84 52 L 84 92 M 136 52 L 136 92",
+        ring: { cx: 110, cy: 70, r: 13, opacity: 0.3 },
+        arrow: tw > 0
+          ? "M 122 44 Q 134 52 124 62"
+          : "M 98 44 Q 86 52 96 62",
+        motionCue: tw > 0 ? "吐く：坐骨を立てて右へゆっくり胸からひねる" : "吐く：坐骨を立てて左へゆっくり胸からひねる"
+      };
+    }
+
+    case "seat_ankle_pump": {
+      const k = exPingPong(elapsedSec, 2.8, 0.14);
+      const heelLift = exLerp(0, -8, k);
+      const toeLift = exLerp(-5, 0, k);
+      return {
+        head: [102, 33], headR: 11.5,
+        spine: [[98, 89], [100, 70], [102, 52]],
+        legL: [[98, 89], [132, 89 + heelLift * 0.5], [135, 117 + heelLift]],
+        armL: [[102, 57], [113, 73], [122, 86]],
+        facing: 1,
+        floor: true,
+        footL: [[135, 117 + heelLift], [146, 117 + toeLift]],
+        chair: "M 72 92 L 118 92 M 78 92 L 78 120 M 113 92 L 113 120 M 72 50 L 72 92",
+        ring: { cx: 138, cy: 111, r: exLerp(8, 14, k), opacity: exLerp(0.22, 0.52, k) },
+        arrow: k > 0.5
+          ? "M 152 118 L 152 104 M 148 109 L 152 104 L 156 109"
+          : "M 152 104 L 152 118 M 148 113 L 152 118 L 156 113",
+        motionCue: k > 0.5 ? "かかとを高く上げてふくらはぎをキュッと収縮" : "かかとを下ろし、つま先を上げてすね・足首を伸ばす"
+      };
+    }
+
+    case "seat_weight_shift": {
+      const k = exPingPong(elapsedSec, 4.4, 0.16);
+      const shiftX = exLerp(-10, 10, k);
+      const liftR = k > 0.5 ? (k - 0.5) * 6 : 0;
+      const liftL = k < 0.5 ? (0.5 - k) * 6 : 0;
+      return {
+        head: [110 + shiftX * 0.75, 31], headR: 11.5,
+        torsoWidth: 22,
+        spine: [[110 + shiftX * 0.3, 88], [110 + shiftX * 0.55, 69], [110 + shiftX * 0.7, 50]],
+        legL: [[102 + shiftX * 0.25, 88 - liftL], [95, 92], [93, 118]],
+        legR: [[118 + shiftX * 0.25, 88 - liftR], [125, 92], [127, 118]],
+        armL: [[100 + shiftX * 0.6, 56], [91 + shiftX * 0.35, 73], [96, 87]],
+        armR: [[120 + shiftX * 0.6, 56], [129 + shiftX * 0.35, 73], [124, 87]],
+        frontView: true,
+        floor: true,
+        chair: "M 82 92 L 138 92 M 86 92 L 86 120 M 134 92 L 134 120 M 84 52 L 136 52 M 84 52 L 84 92 M 136 52 L 136 92",
+        pelvicGlow: { cx: 110 + shiftX * 0.9, cy: 90, rx: 14, ry: 7, color: "primary" },
+        arrow: k > 0.5
+          ? "M 122 30 L 136 30 M 131 26 L 136 30 L 131 34"
+          : "M 98 30 L 84 30 M 89 26 L 84 30 L 89 34",
+        motionCue: k > 0.5 ? "左の坐骨へゆっくり体重シフト（右側を除圧）" : "右の坐骨へゆっくり体重シフト（左側を除圧）"
+      };
+    }
+
+    case "seat_pelvic_tilt": {
+      const k = exPingPong(elapsedSec, 4.8, 0.18);
+      const tuck = {
+        head: [108, 36], headR: 11.5,
+        spine: [[100, 89], [91, 71], [103, 53]],
+        legL: [[100, 89], [132, 89], [135, 118]],
+        armL: [[103, 59], [114, 74], [124, 86]]
+      };
+      const arch = {
+        head: [103, 31], headR: 11.5,
+        spine: [[97, 88], [104, 70], [103, 50]],
+        legL: [[97, 88], [132, 89], [135, 118]],
+        armL: [[103, 56], [112, 72], [123, 86]]
+      };
+      const p = exInterpPose(tuck, arch, k);
+      return {
+        ...p,
+        facing: 1,
+        floor: true,
+        footL: [[135, 118], [143, 118]],
+        chair: "M 72 92 L 118 92 M 78 92 L 78 120 M 113 92 L 113 120 M 72 50 L 72 92",
+        pelvicGlow: { cx: 99, cy: 89, rx: exLerp(12, 17, k), ry: exLerp(6, 8.5, k), color: "primary" },
+        arrow: k > 0.5
+          ? "M 106 80 Q 112 86 105 93"
+          : "M 92 92 Q 86 85 93 78",
+        motionCue: k > 0.5 ? "吸う：坐骨を立てて骨盤を軽く前傾・胸を開く" : "吐く：尾てい骨を丸めて骨盤を後傾・腰をゆるめる"
+      };
+    }
+
+    case "seat_knee_hug_r":
+    case "seat_knee_hug_l": {
+      const isRight = animId === "seat_knee_hug_r";
+      const k = exPingPong(elapsedSec, 4.8, 0.22);
+      const start = {
+        head: [102, 33], headR: 11.5,
+        spine: [[98, 89], [100, 70], [102, 52]],
+        legR: [[98, 89], [132, 89], [135, 118]],
+        legL: [[98, 89], [124, 76], [128, 102]],
+        armL: [[102, 57], [116, 70], [124, 76]]
+      };
+      const hug = {
+        head: [104, 34], headR: 11.5,
+        spine: [[98, 89], [100, 70], [102, 52]],
+        legR: [[98, 89], [132, 89], [135, 118]],
+        legL: [[98, 89], [114, 64], [118, 88]],
+        armL: [[102, 57], [110, 66], [116, 65]]
+      };
+      const p = exInterpPose(start, hug, k);
+      return {
+        ...p,
+        facing: 1,
+        floor: true,
+        footR: [[135, 118], [143, 118]],
+        chair: "M 72 92 L 118 92 M 78 92 L 78 120 M 113 92 L 113 120 M 72 50 L 72 92",
+        pelvicGlow: { cx: 99, cy: 90, rx: exLerp(12, 18, k), ry: exLerp(6, 9, k), color: "primary" },
+        arrow: k > 0.3 ? "M 122 68 L 110 56 M 116 55 L 110 56 L 111 62" : "",
+        sideBadge: isRight ? "右" : "左",
+        motionCue: k > 0.5
+          ? `吐く：${isRight ? "右" : "左"}膝を反対側の肩へ斜めに引き寄せる`
+          : "吸う：背筋をまっすぐ保って肩の力を抜く"
+      };
+    }
+
+    case "seat_ham_r":
+    case "seat_ham_l": {
+      const isRight = animId === "seat_ham_r";
+      const k = exPingPong(elapsedSec, 5.0, 0.24);
+      const upright = {
+        head: [101, 33], headR: 11.5,
+        spine: [[97, 89], [99, 70], [101, 52]],
+        legR: [[97, 89], [126, 89], [129, 118]],
+        legL: [[97, 89], [132, 102], [164, 117]],
+        armL: [[101, 57], [113, 73], [122, 86]]
+      };
+      const hinge = {
+        head: [122, 43], headR: 11.5,
+        spine: [[97, 89], [108, 73], [118, 59]],
+        legR: [[97, 89], [126, 89], [129, 118]],
+        legL: [[97, 89], [132, 102], [164, 117]],
+        armL: [[118, 63], [127, 79], [137, 94]]
+      };
+      const p = exInterpPose(upright, hinge, k);
+      return {
+        ...p,
+        facing: 1,
+        floor: true,
+        footR: [[129, 118], [137, 118]],
+        footL: [[164, 117], [167, 109]],
+        chair: "M 70 92 L 114 92 M 76 92 L 76 120 M 109 92 L 109 120 M 70 50 L 70 92",
+        ring: { cx: 126, cy: 100, r: exLerp(8, 15, k), opacity: exLerp(0.16, 0.48, k) },
+        arrow: k > 0.3 ? "M 124 35 L 136 42 M 131 35 L 136 42 L 129 44" : "",
+        sideBadge: isRight ? "右" : "左",
+        motionCue: k > 0.5
+          ? `吐く：つま先を立てて前傾（${isRight ? "右" : "左"}もも裏〜坐骨下を伸ばす）`
+          : "吸う：背中を丸めず股関節からゆっくり戻す"
+      };
+    }
+
+    case "seat_glute_squeeze": {
+      const k = exPingPong(elapsedSec, 6.0, 0.3);
+      const lift = exLerp(0, -4.5, k);
+      return {
+        head: [102, 32 + lift], headR: 11.5,
+        spine: [[98, 88 + lift * 0.7], [100, 69 + lift * 0.85], [102, 51 + lift]],
+        legL: [[98, 88 + lift * 0.7], [132, 89], [135, 118]],
+        armL: [[102, 57 + lift], [112, 73 + lift * 0.5], [122, 86]],
+        facing: 1,
+        floor: true,
+        footL: [[135, 118], [143, 118]],
+        chair: "M 72 92 L 118 92 M 78 92 L 78 120 M 113 92 L 113 120 M 72 50 L 72 92",
+        guideLine: [102, 16, 102, 92],
+        pelvicGlow: { cx: 98, cy: 89 + lift * 0.5, rx: exLerp(11, 19, k), ry: exLerp(5.5, 9.5, k), color: k > 0.5 ? "warm" : "primary" },
+        arrow: k > 0.4 ? "M 120 42 L 120 26 M 116 31 L 120 26 L 124 31" : "",
+        motionCue: k > 0.5 ? "5秒締める：お尻をぎゅっと締め、身長が1cm伸びる意識" : "5秒脱力：ストンと力を抜いて血流を戻す"
+      };
+    }
+
+    case "seat_hip_abduct": {
+      const k = exPingPong(elapsedSec, 6.0, 0.3);
+      const spread = exLerp(0, 5, k);
+      return {
+        head: [110, 31], headR: 11.5,
+        torsoWidth: 22,
+        spine: [[110, 88], [110, 69], [110, 50]],
+        legL: [[102, 88], [93 - spread, 92], [92 - spread * 0.4, 118]],
+        legR: [[118, 88], [127 + spread, 92], [128 + spread * 0.4, 118]],
+        armL: [[100, 56], [88 - spread * 0.4, 74], [91 - spread, 90]],
+        armR: [[120, 56], [132 + spread * 0.4, 74], [129 + spread, 90]],
+        frontView: true,
+        floor: true,
+        chair: "M 82 92 L 138 92 M 86 92 L 86 120 M 134 92 L 134 120 M 84 52 L 136 52 M 84 52 L 84 92 M 136 52 L 136 92",
+        pelvicGlow: { cx: 110, cy: 89, rx: exLerp(16, 24, k), ry: 7.5, color: k > 0.5 ? "warm" : "primary" },
+        arrow: k > 0.4
+          ? "M 86 92 L 73 92 M 78 88 L 73 92 L 78 96 M 134 92 L 147 92 M 142 88 L 147 92 L 142 96"
+          : "",
+        motionCue: k > 0.5 ? "5秒押し合う：膝を外へ開く力と両手で軽く押し合う（中殿筋活性）" : "5秒脱力：お尻の外側と股関節をふわっと緩める"
       };
     }
 

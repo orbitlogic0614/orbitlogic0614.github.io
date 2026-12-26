@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261226mobileok" />
+  <link rel="stylesheet" href="style.css?v=20261226seatedv4" />
 </head>
 <body>
   <noscript>
@@ -55,7 +55,7 @@
         <button type="button" class="btn btn-sos" id="sosBtn" title="いまお腹がつらい時の即効セルフケアを開く">
           <span>🆘</span><span class="hide-sm">お腹SOS</span>
         </button>
-        <button type="button" class="btn btn-soft" id="toolsBtn" title="深呼吸・姿勢リセット（6種）・自律神経筋トレ・骨盤底＆股関節ストレッチ/座位リセット・チベット体操・トイレ5分を開く">
+        <button type="button" class="btn btn-soft" id="toolsBtn" title="深呼吸・姿勢リセット（6種）・自律神経筋トレ・骨盤底＆座位リセット・座ったまま全身ストレッチ（首・肩・腰・尻・足）・チベット体操・トイレ5分を開く">
           <span>🧰</span><span class="hide-sm">ケアツール</span>
         </button>
         <button type="button" class="btn btn-soft" id="guideBtn" title="改善ロードマップ・IBSタイプ診断・自律神経・姿勢＆着座マスターシミュレーター・FODMAP食材・レシピ＆MMCガイドを開く">
@@ -285,6 +285,7 @@
             <button type="button" class="quick-tool-pill" data-qtool="posture">🧍 姿勢リセット</button>
             <button type="button" class="quick-tool-pill" data-qtool="workout">💪 筋トレ10種</button>
             <button type="button" class="quick-tool-pill" data-qtool="pelvic">🪑 骨盤/座位タイマー</button>
+            <button type="button" class="quick-tool-pill" data-qtool="seatedGlute">🪑 座位ストレッチ(全身)</button>
             <button type="button" class="quick-tool-pill" data-qtool="tibet">🧘 チベット</button>
             <button type="button" class="quick-tool-pill" data-qtool="guthypno">🧠 腸リラックス5分</button>
             <button type="button" class="quick-tool-pill" data-qtool="toilet">🚽 トイレ5分</button>
@@ -759,6 +760,7 @@
           <button type="button" class="chip" data-ttab="posture">🧍 姿勢リセット体操</button>
           <button type="button" class="chip" data-ttab="workout">💪 自律神経筋トレ</button>
           <button type="button" class="chip" data-ttab="pelvic">🪑 骨盤底・股関節＆座位</button>
+          <button type="button" class="chip" data-ttab="seatedGlute">🪑 座ったままストレッチ（首〜足）</button>
           <button type="button" class="chip" data-ttab="tibet">🧘 チベット体操</button>
           <button type="button" class="chip" data-ttab="guthypno">🧠 腸リラックス5分</button>
           <button type="button" class="chip" data-ttab="toilet">🚽 朝のトイレ5分</button>
@@ -1063,6 +1065,105 @@
               <li><strong>【座ったまま（授業中・テスト中）】</strong>①<strong>坐骨ゆらゆら体重移動</strong>（左右のお尻に5秒ずつ交互に重心）、②<strong>静かなかかと上げ下げ</strong>（10〜15回でふくらはぎポンプ）、③<strong>小さな骨盤ゆらし</strong>（立てる⇔戻す×3〜5回）で陰部神経と骨盤底の血流をこっそり回復。</li>
               <li>戻ったら<strong>坐骨で座り、足を組まず両足裏を床（足台）へ</strong>着けて再開する。</li>
             </ul>
+          </div>
+        </div>
+
+        <!-- Tool Tab 1e: Seated Full-Body (Neck, Shoulder, Back, Glute, Leg) Stretch Program -->
+        <div class="guide-panel" data-tpanel="seatedGlute" hidden>
+          <p class="guide-note"><strong>ねらい</strong>：椅子から立ち上がらず<strong>着席したまま完結</strong>できる、<strong>首・肩・腰・尻・足</strong>の5部位ストレッチ＆お尻機能改善プログラムです。目的に合わせてコースを選ぶだけで、上から下へ無理なく全身の血流と負担をリセットできます。</p>
+
+          <div class="seated-glute-presets" id="seatedGlutePresetBar" role="group" aria-label="目的別コースを選択">
+            <button type="button" class="seated-preset-btn is-active" data-sg-preset="allbody">
+              <strong>🌟 全身スッキリ（首・肩・腰・尻・足）</strong>
+              <span>5部位をバランスよく網羅（10種・約4分半）</span>
+            </button>
+            <button type="button" class="seated-preset-btn" data-sg-preset="glute">
+              <strong>🍑 お尻・腰 負担軽減＆機能改善</strong>
+              <span>除圧→梨状筋・大殿筋→お尻活性（10種・約5分半）</span>
+            </button>
+            <button type="button" class="seated-preset-btn" data-sg-preset="upper">
+              <strong>💻 首・肩・腰 デスクワーク集中</strong>
+              <span>首横・肩甲骨・体側・腰ねじり・骨盤（6種・約2分45秒）</span>
+            </button>
+            <button type="button" class="seated-preset-btn" data-sg-preset="full">
+              <strong>🔄 全16種フルプログラム（首〜足）</strong>
+              <span>5部位＋お尻活性＋足ポンプまで完全網羅（約7分半）</span>
+            </button>
+          </div>
+
+          <div class="tibet-toolbar">
+            <span class="quick-label" id="seatedGluteProgressText">🪑 座ったままストレッチ進捗：0 / 10</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-soft btn-xs" id="openPostureSitGuideFromSeatedBtn">📖 姿勢・着座ガイド</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="seatedGluteResetBtn">リセット</button>
+            </div>
+          </div>
+
+          <div class="tool-include-box">
+            <div class="seated-part-filter-row">
+              <span class="tool-include-label">部位でまとめてON/OFF：</span>
+              <div class="seated-part-chips" id="seatedGlutePartChips" role="group" aria-label="部位ごとにまとめて切替">
+                <!-- Part toggle chips injected by JS -->
+              </div>
+            </div>
+            <div class="tool-include-checks" id="seatedGluteIncludeChecks">
+              <!-- Include checkboxes injected by JS -->
+            </div>
+            <div class="tool-config-row">
+              <label class="tool-cfg-item">
+                <span>1種目</span>
+                <input type="number" id="seatedGluteSecsInput" class="tool-num-input" min="15" max="120" step="5" value="25" />
+                <span>秒</span>
+              </label>
+              <label class="tool-cfg-item">
+                <span>セット数</span>
+                <input type="number" id="seatedGluteSetsInput" class="tool-num-input" min="1" max="3" step="1" value="1" />
+                <span>回</span>
+              </label>
+              <label class="tool-cfg-item">
+                <span>休憩</span>
+                <input type="number" id="seatedGluteRestInput" class="tool-num-input" min="0" max="20" step="1" value="3" />
+                <span>秒</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="toilet-timer-box tool-guide-timer" id="seatedGluteTimerBox">
+            <div class="toilet-timer-top">
+              <div>
+                <h3 class="toilet-timer-title" id="seatedGluteTimerTitle">🪑 座ったまま全身ストレッチ自動ガイド</h3>
+                <p class="toilet-timer-sub" id="seatedGluteTimerMsg">椅子に浅く座って両足裏を床につけ、スタートを押してください。</p>
+              </div>
+              <div class="toilet-timer-display" id="seatedGluteTimerDisplay">00:25</div>
+            </div>
+            <div class="barometer-track">
+              <div class="barometer-fill" id="seatedGluteTimerBar" style="width: 100%"></div>
+            </div>
+            <div class="exercise-anim-stage" id="seatedGluteAnimStage" data-state="preview">
+              <div class="ex-stage-figure" aria-hidden="true"></div>
+              <div class="ex-stage-info">
+                <span class="ex-stage-badge">▶ 動きプレビュー</span>
+                <strong class="ex-stage-title">首の横伸ばし（右側）</strong>
+                <span class="ex-stage-tip">頭を左へやさしく傾け、右肩を下げて首筋を伸ばす</span>
+              </div>
+            </div>
+            <div class="toilet-timer-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="seatedGluteTimerStartBtn">▶ スタート</button>
+              <button type="button" class="btn btn-soft btn-sm" id="seatedGluteTimerNextBtn">次の種目へ ⏭</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="seatedGluteTimerResetBtn">リセット</button>
+            </div>
+          </div>
+
+          <div class="pelvic-relax-callout seated-safety-callout">
+            <strong>⚠️ 安全ガイド（首・腰・坐骨神経を守るコツ）</strong>：首や腰は反動をつけず「痛気持ちいい手前」で止め、<strong>腕や足先へ響くピリピリしたしびれ・鋭い痛み</strong>が出たら即中止してください（キャスター椅子は動かないよう注意し、呼吸は止めずゆっくり吐きます）。
+          </div>
+
+          <div class="posture-step-list" id="seatedGluteStepList">
+            <!-- Interactive 16-step seated full-body program injected by JS -->
+          </div>
+
+          <div class="tibet-done-bar">
+            <button type="button" class="btn btn-soft btn-sm full-width" id="seatedGluteMarkBtn">✅ 着席対策「座ったままストレッチ」を完了にする</button>
           </div>
         </div>
 
@@ -3021,14 +3122,14 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=20261226postureguide"></script>
-  <script src="js/store.js?v=20261226postureguide"></script>
+  <script src="js/data.js?v=20261226seatedv3"></script>
+  <script src="js/store.js?v=20261226seatedv3"></script>
   <script src="js/timeline.js?v=20261225mmcfit"></script>
   <script src="js/dashboard.js?v=20261226postureguide"></script>
-  <script src="js/animations.js?v=20261226refined2"></script>
+  <script src="js/animations.js?v=20261226seatedv3"></script>
   <script src="js/mountain.js?v=20261225refined"></script>
-  <script src="js/modals.js?v=20261226refined2"></script>
+  <script src="js/modals.js?v=20261226seatedv3"></script>
   <script src="js/ibs_tools.js?v=20261225refined"></script>
-  <script src="js/app.js?v=20261226refined2"></script>
+  <script src="js/app.js?v=20261226seatedv3"></script>
 </body>
 </html>

@@ -21,6 +21,7 @@ function openToolsTab(tabName = "breathe") {
     stopPelvicTimer();
     stopPelvicStretchTimer();
   }
+  if (tabName !== "seatedGlute") stopSeatedGluteTimer();
   if (tabName !== "tibet") stopTibetTimer();
   if (tabName !== "toilet") stopToiletTimer();
   if (tabName !== "guthypno" && typeof stopGutHypno === "function") stopGutHypno();
@@ -38,6 +39,7 @@ function stopAllToolTimers() {
   stopWorkoutTimer();
   stopPelvicTimer();
   stopPelvicStretchTimer();
+  stopSeatedGluteTimer();
   stopTibetTimer();
   stopToiletTimer();
   if (typeof stopGutHypno === "function") stopGutHypno();
@@ -3655,6 +3657,631 @@ function renderPelvicStretchSteps() {
       const nowEnabled = PELVIC_STRETCH_STEPS.filter((_, i) => pelvicStretchEnabled[i]);
       if (nowEnabled.length > 0 && nowEnabled.every((s) => pelvicStretchDone.has(s.id))) {
         showToast("選択中の骨盤底・股関節ストレッチをすべて完了しました🦵✨");
+      }
+    });
+    list.appendChild(item);
+  });
+}
+
+// --- Seated Full-Body (Neck, Shoulder, Back, Glute, Leg) Stretch Program (16 steps, 100% seated) ---
+const SEATED_GLUTE_STEPS = [
+  {
+    id: "seat_neck_side_r",
+    phase: "①【首】首筋・肩上部のこわばり解放",
+    shortLabel: "① 首横(右)",
+    tag: "首・僧帽筋上部",
+    secs: 25,
+    title: "① 首の横伸ばし（右側）",
+    meta: "25秒（反対の肩を下げてキープ）",
+    cue: "左手で頭をやさしく左へ傾け、右手は座面を軽くつかんで右肩を下げる",
+    desc: "デスクワークで張りやすい右の首筋〜肩の付け根（僧帽筋上部・斜角筋）を伸ばします。強く引っ張らず、手の重みだけでじんわり伸ばしましょう。"
+  },
+  {
+    id: "seat_neck_side_l",
+    phase: "①【首】首筋・肩上部のこわばり解放",
+    shortLabel: "② 首横(左)",
+    tag: "首・僧帽筋上部",
+    secs: 25,
+    title: "② 首の横伸ばし（左側）",
+    meta: "25秒（反対の肩を下げてキープ）",
+    cue: "右手で頭をやさしく右へ傾け、左肩を下げながら長く吐く",
+    desc: "左側も同様に首筋を伸ばします。あごが上がりすぎないよう正面を向き、呼吸に合わせて首の力みをほどきます。"
+  },
+  {
+    id: "seat_shoulder_open",
+    phase: "②【肩】肩甲骨・胸の可動域アップ",
+    shortLabel: "③ 肩甲骨回し",
+    tag: "肩・肩甲骨・胸",
+    secs: 30,
+    title: "③ 座位・肩甲骨ぐるぐる回し＆胸開き",
+    meta: "30秒（後ろ回し8〜10回）",
+    cue: "両指先を肩に添え、肘で大きな円を描いて後ろへ回しながら胸を開く",
+    desc: "巻き肩や猫背で固まった肩甲骨まわりの血流を一気に改善します。肘が後ろを通るときに肩甲骨を中央へ寄せて胸を開くのがポイントです。"
+  },
+  {
+    id: "seat_side_bend",
+    phase: "③【腰】体側・背骨・骨盤のゆるめ",
+    shortLabel: "④ 体側＆腰のび",
+    tag: "腰・わき腹（腰方形筋）",
+    secs: 30,
+    title: "④ 座位・体側＆腰のびストレッチ（左右交互）",
+    meta: "30秒（左右ゆっくり2〜3往復）",
+    cue: "片手を頭上へ伸ばし、お尻を座面につけたまま吐きながら反対側へ倒す（半分で左右切替）",
+    desc: "腰の横側（腰方形筋）と肋骨まわりを伸ばし、座り姿勢で縮んだ体幹を広げます。お尻が浮かない範囲で気持ちよく伸ばしましょう。"
+  },
+  {
+    id: "seat_spine_twist",
+    phase: "③【腰】体側・背骨・骨盤のゆるめ",
+    shortLabel: "⑤ 腰ねじり",
+    tag: "腰・背骨モビリティ",
+    secs: 30,
+    title: "⑤ 座位・やさしい腰ねじり（左右交互）",
+    meta: "30秒（左右ゆっくり2〜3往復）",
+    cue: "坐骨でまっすぐ座り、反対の膝と背もたれに手を添えて胸からゆっくりひねる（半分で左右切替）",
+    desc: "背骨（胸椎〜腰椎）の回旋をやさしく取り戻し、腰まわりのこわばりと自律神経の緊張をほぐします。腰だけ急にひねらず胸から回すのがコツです。"
+  },
+  {
+    id: "seat_pelvic_tilt",
+    phase: "③【腰】体側・背骨・骨盤のゆるめ",
+    shortLabel: "⑥ 骨盤ゆらし",
+    tag: "腰・骨盤可動域",
+    secs: 30,
+    title: "⑥ 座位ペルビックチルト（腰・骨盤ゆらし）",
+    meta: "30秒（呼吸に合わせて6〜8往復）",
+    cue: "吐いて骨盤を後ろへ丸め、吸って坐骨をまっすぐ立てて胸を軽く開く",
+    desc: "両手を太ももに置き、息を吐きながら尾てい骨を丸めて腰〜お尻をゆるめ、吸いながら坐骨で座面を押すように骨盤を立てます。仙骨座りのリセットに最適です。"
+  },
+  {
+    id: "seat_weight_shift",
+    phase: "④【尻】お尻の負担軽減・深部ストレッチ＆機能改善",
+    shortLabel: "⑦ 坐骨ゆらし",
+    tag: "尻・除圧＆血流",
+    secs: 30,
+    title: "⑦ 坐骨ゆらし＆左右体重シフト",
+    meta: "30秒（左右交互にゆっくり5〜6往復）",
+    cue: "背筋を軽く伸ばし、左右の坐骨へ交互に体重を移して反対側のお尻を数ミリ浮かせる",
+    desc: "右の坐骨に体重を乗せて左のお尻をふわっと浮かせて3秒、次は左へ移して右を浮かせて3秒。坐骨への一点圧迫を交互に抜き、お尻の血流を回復させます。"
+  },
+  {
+    id: "seat_fig4_r",
+    phase: "④【尻】お尻の負担軽減・深部ストレッチ＆機能改善",
+    shortLabel: "⑧ 4の字(右)",
+    tag: "尻・梨状筋",
+    secs: 30,
+    title: "⑧ 座位4の字ストレッチ（右・梨状筋）",
+    meta: "30秒（背筋を伸ばして前傾キープ）",
+    cue: "右足首を左膝に乗せ（足首は軽く曲げる）、背筋を伸ばしたまま股関節からゆっくり前傾",
+    desc: "座りっぱなしで硬くなりやすい右のお尻の奥（梨状筋・深層外旋六筋）を狙います。背中を丸めず股関節から前に倒し、痛気持ちいい所で呼吸を続けましょう。"
+  },
+  {
+    id: "seat_fig4_l",
+    phase: "④【尻】お尻の負担軽減・深部ストレッチ＆機能改善",
+    shortLabel: "⑨ 4の字(左)",
+    tag: "尻・梨状筋",
+    secs: 30,
+    title: "⑨ 座位4の字ストレッチ（左・梨状筋）",
+    meta: "30秒（背筋を伸ばして前傾キープ）",
+    cue: "左足首を右膝に乗せ、吐く息に合わせて左のお尻の奥の力みを抜く",
+    desc: "反対側も同様に行います。膝を無理に手で押し下げず、上体の重みでじんわり伸ばすのが坐骨神経を刺激しないコツです。"
+  },
+  {
+    id: "seat_knee_hug_r",
+    phase: "④【尻】お尻の負担軽減・深部ストレッチ＆機能改善",
+    shortLabel: "⑩ 膝抱え(右)",
+    tag: "尻・大殿筋",
+    secs: 30,
+    title: "⑩ 座位ななめ膝抱え（右・大殿筋）",
+    meta: "30秒（反対側の肩方向へ引き寄せ）",
+    cue: "右膝を両手で抱え、左肩の方向へ斜めにじんわり引き寄せる",
+    desc: "椅子に浅く座り、右膝を「左肩の方向」へ斜めに引き寄せます。4の字ストレッチより広い範囲の大殿筋〜お尻の外側をやさしく伸ばせます。"
+  },
+  {
+    id: "seat_knee_hug_l",
+    phase: "④【尻】お尻の負担軽減・深部ストレッチ＆機能改善",
+    shortLabel: "⑪ 膝抱え(左)",
+    tag: "尻・大殿筋",
+    secs: 30,
+    title: "⑪ 座位ななめ膝抱え（左・大殿筋）",
+    meta: "30秒（反対側の肩方向へ引き寄せ）",
+    cue: "左膝を両手で抱え、右肩の方向へ斜めに引き寄せながら深く吐く",
+    desc: "反対側も同様に左膝を右肩方向へ引き寄せます。肩の力を抜いてお尻全体のこわばりを取りましょう。"
+  },
+  {
+    id: "seat_glute_squeeze",
+    phase: "④【尻】お尻の負担軽減・深部ストレッチ＆機能改善",
+    shortLabel: "⑫ お尻締め",
+    tag: "尻・大殿筋活性",
+    secs: 30,
+    title: "⑫ 座位グルートスクイーズ（大殿筋アイソメトリック）",
+    meta: "30秒（5秒締める ⇔ 5秒完全脱力 ×3回）",
+    cue: "坐骨でまっすぐ座り、お尻に5秒ぎゅっと力を入れて（身長が1cm伸びる感覚）→5秒完全脱力",
+    desc: "長時間座ってサボり癖がついた大殿筋（Gluteal Amnesia）を神経レベルで再起動します。締める→緩めるのポンプ作用で血流が改善し、立ち上がり時の腰負担も減らします。"
+  },
+  {
+    id: "seat_hip_abduct",
+    phase: "④【尻】お尻の負担軽減・深部ストレッチ＆機能改善",
+    shortLabel: "⑬ 外押し活性",
+    tag: "尻・中殿筋活性",
+    secs: 30,
+    title: "⑬ 座位ヒップアブダクション（中殿筋・股関節安定）",
+    meta: "30秒（5秒外へ押し合う ⇔ 5秒脱力 ×3回）",
+    cue: "両膝の外側に手を当てて軽く押さえながら、膝を外へ開こうと5秒押し合う→5秒脱力",
+    desc: "骨盤を左右から支える中殿筋を座ったまま活性化します。お尻の横側がじわっと温まる程度のやさしい力で十分。片側への体重偏りの改善に役立ちます。"
+  },
+  {
+    id: "seat_ham_r",
+    phase: "⑤【足】もも裏・ふくらはぎ・足首の血流改善",
+    shortLabel: "⑭ もも裏(右)",
+    tag: "足・ハムストリングス",
+    secs: 30,
+    title: "⑭ 座位ハムストリングス伸ばし（右・もも裏）",
+    meta: "30秒（かかとを床へ・つま先を立てる）",
+    cue: "右脚を前へ伸ばしてかかとを床につけ、背筋を伸ばしたまま股関節から軽く前傾",
+    desc: "坐骨に付着するもも裏（ハムストリングス）が硬いと骨盤が後ろへ引っ張られ腰・お尻に負担がかかります。膝は軽く緩めてOK、背筋を保ったまま前傾します。"
+  },
+  {
+    id: "seat_ham_l",
+    phase: "⑤【足】もも裏・ふくらはぎ・足首の血流改善",
+    shortLabel: "⑮ もも裏(左)",
+    tag: "足・ハムストリングス",
+    secs: 30,
+    title: "⑮ 座位ハムストリングス伸ばし（左・もも裏）",
+    meta: "30秒（かかとを床へ・つま先を立てる）",
+    cue: "左脚を前へ伸ばしてかかとを床へ、お尻の付け根〜もも裏をじんわり伸ばす",
+    desc: "左脚も同様に行います。もも裏の張りが抜けると、坐骨でまっすぐ座りやすくなります。"
+  },
+  {
+    id: "seat_ankle_pump",
+    phase: "⑤【足】もも裏・ふくらはぎ・足首の血流改善",
+    shortLabel: "⑯ 足首ポンプ",
+    tag: "足・ふくらはぎ血流",
+    secs: 30,
+    title: "⑯ 座位・ふくらはぎ＆足首ポンプ（むくみ流し）",
+    meta: "30秒（かかと上げ⇔つま先上げを10〜15回）",
+    cue: "かかとを高く上げてふくらはぎをキュッと縮め、下ろしたらつま先を上げてすねを伸ばす",
+    desc: "「第2の心臓」と呼ばれるふくらはぎと足首を動かすことで、座りっぱなしで足先にたまった血液・リンパを押し戻し、足の冷えやだるさをスッキリ解消します。"
+  }
+];
+
+const SEATED_GLUTE_PRESETS = {
+  allbody: {
+    label: "🌟 全身スッキリ（首・肩・腰・尻・足）",
+    // ①首右 ②首左 ③肩甲骨 ④体側 ⑤腰ねじり ⑥骨盤 ⑦坐骨 ⑧4の字右 ⑨4の字左 ⑯足首ポンプ
+    enabled: [true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, true],
+    secs: 25,
+    sets: 1,
+    rest: 3
+  },
+  glute: {
+    label: "🍑 お尻・腰 負担軽減＆機能改善",
+    // ⑥骨盤 ⑦坐骨 ⑧4の字右 ⑨4の字左 ⑩膝抱え右 ⑪膝抱え左 ⑫お尻締め ⑬外押し ⑭もも裏右 ⑮もも裏左
+    enabled: [false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, false],
+    secs: 30,
+    sets: 1,
+    rest: 4
+  },
+  upper: {
+    label: "💻 首・肩・腰 デスクワーク集中",
+    // ①首右 ②首左 ③肩甲骨 ④体側 ⑤腰ねじり ⑥骨盤
+    enabled: [true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false],
+    secs: 25,
+    sets: 1,
+    rest: 3
+  },
+  full: {
+    label: "🔄 全16種フルプログラム（首〜足）",
+    enabled: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
+    secs: 25,
+    sets: 1,
+    rest: 4
+  }
+};
+
+function loadSeatedGluteEnabled() {
+  const raw = safeGetStorage(SEATED_GLUTE_ENABLED_KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length === SEATED_GLUTE_STEPS.length) {
+        return parsed.map(Boolean);
+      }
+    } catch (_) { /* ignore */ }
+  }
+  return SEATED_GLUTE_PRESETS.allbody.enabled.slice();
+}
+
+const seatedGluteDone = new Set();
+let seatedGluteEnabled = loadSeatedGluteEnabled();
+let seatedGluteCfg = loadTimerCfg(SEATED_GLUTE_CFG_KEY, { secs: 25, sets: 1, rest: 3 });
+seatedGluteCfg.secs = clampInt(seatedGluteCfg.secs, 15, 120, 25);
+seatedGluteCfg.sets = clampInt(seatedGluteCfg.sets, 1, 3, 1);
+seatedGluteCfg.rest = clampInt(seatedGluteCfg.rest, 0, 20, 3);
+const _savedSgPreset = safeGetStorage(SEATED_GLUTE_PRESET_KEY);
+let seatedGlutePreset = (_savedSgPreset && (SEATED_GLUTE_PRESETS[_savedSgPreset] || _savedSgPreset === "custom"))
+  ? _savedSgPreset
+  : "allbody";
+
+let seatedGluteStepIdx = 0;
+let seatedGluteCurrentSet = 1;
+let seatedGluteRemainSecs = seatedGluteCfg.secs;
+let seatedGluteIsRest = false;
+let seatedGluteTimerId = null;
+
+function getFirstEnabledSeatedGluteIdx(fromIdx = 0) {
+  for (let i = fromIdx; i < SEATED_GLUTE_STEPS.length; i++) {
+    if (seatedGluteEnabled[i]) return i;
+  }
+  return -1;
+}
+
+function getEnabledSeatedGluteCount() {
+  return seatedGluteEnabled.filter(Boolean).length;
+}
+
+function syncSeatedGluteCfgInputs() {
+  if (els.seatedGluteSecsInput) els.seatedGluteSecsInput.value = String(seatedGluteCfg.secs);
+  if (els.seatedGluteSetsInput) els.seatedGluteSetsInput.value = String(seatedGluteCfg.sets);
+  if (els.seatedGluteRestInput) els.seatedGluteRestInput.value = String(seatedGluteCfg.rest);
+}
+
+function renderSeatedGlutePresets() {
+  const bar = els.seatedGlutePresetBar;
+  if (!bar) return;
+  bar.querySelectorAll("[data-sg-preset]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.sgPreset === seatedGlutePreset);
+  });
+}
+
+function applySeatedGlutePreset(presetKey) {
+  const preset = SEATED_GLUTE_PRESETS[presetKey];
+  if (!preset) return;
+  stopSeatedGluteTimer();
+  seatedGlutePreset = presetKey;
+  seatedGluteEnabled = preset.enabled.slice();
+  seatedGluteCfg = { secs: preset.secs, sets: preset.sets, rest: preset.rest };
+  safeSetStorage(SEATED_GLUTE_PRESET_KEY, presetKey);
+  safeSetStorage(SEATED_GLUTE_ENABLED_KEY, JSON.stringify(seatedGluteEnabled));
+  safeSetStorage(SEATED_GLUTE_CFG_KEY, JSON.stringify(seatedGluteCfg));
+  syncSeatedGluteCfgInputs();
+  seatedGluteCurrentSet = 1;
+  seatedGluteIsRest = false;
+  const firstIdx = getFirstEnabledSeatedGluteIdx(0);
+  seatedGluteStepIdx = firstIdx === -1 ? 0 : firstIdx;
+  seatedGluteRemainSecs = seatedGluteCfg.secs;
+  renderSeatedGlutePresets();
+  renderSeatedGluteSteps();
+  renderSeatedGluteTimer();
+  showToast(`${preset.label}コースに切り替えました`);
+}
+
+function updateSeatedGluteCfg(partial) {
+  seatedGluteCfg = {
+    secs: clampInt(partial.secs !== undefined ? partial.secs : seatedGluteCfg.secs, 15, 120, 30),
+    sets: clampInt(partial.sets !== undefined ? partial.sets : seatedGluteCfg.sets, 1, 3, 1),
+    rest: clampInt(partial.rest !== undefined ? partial.rest : seatedGluteCfg.rest, 0, 20, 4)
+  };
+  seatedGlutePreset = "custom";
+  safeSetStorage(SEATED_GLUTE_PRESET_KEY, seatedGlutePreset);
+  safeSetStorage(SEATED_GLUTE_CFG_KEY, JSON.stringify(seatedGluteCfg));
+  syncSeatedGluteCfgInputs();
+  renderSeatedGlutePresets();
+  if (!seatedGluteTimerId) {
+    seatedGluteRemainSecs = seatedGluteCfg.secs;
+    seatedGluteIsRest = false;
+    seatedGluteCurrentSet = 1;
+  }
+  renderSeatedGluteTimer();
+}
+
+const SEATED_GLUTE_PARTS = [
+  { key: "neck",     label: "首", indices: [0, 1] },
+  { key: "shoulder", label: "肩", indices: [2] },
+  { key: "back",     label: "腰", indices: [3, 4, 5] },
+  { key: "glute",    label: "尻", indices: [6, 7, 8, 9, 10, 11, 12] },
+  { key: "leg",      label: "足", indices: [13, 14, 15] }
+];
+
+function renderSeatedGlutePartChips() {
+  const wrap = els.seatedGlutePartChips;
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  SEATED_GLUTE_PARTS.forEach((part) => {
+    const onCount = part.indices.filter((i) => seatedGluteEnabled[i]).length;
+    const allOn = onCount === part.indices.length;
+    const partial = onCount > 0 && !allOn;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `seated-part-chip${allOn ? " is-on" : (partial ? " is-partial" : "")}`;
+    btn.textContent = `${part.label} (${onCount}/${part.indices.length})`;
+    btn.title = `${part.label}の種目をまとめて${allOn ? "OFF" : "ON"}にする`;
+    btn.addEventListener("click", () => {
+      const nextVal = !allOn;
+      part.indices.forEach((i) => {
+        seatedGluteEnabled[i] = nextVal;
+      });
+      seatedGlutePreset = "custom";
+      safeSetStorage(SEATED_GLUTE_PRESET_KEY, seatedGlutePreset);
+      safeSetStorage(SEATED_GLUTE_ENABLED_KEY, JSON.stringify(seatedGluteEnabled));
+      stopSeatedGluteTimer();
+      seatedGluteCurrentSet = 1;
+      seatedGluteIsRest = false;
+      const firstIdx = getFirstEnabledSeatedGluteIdx(0);
+      seatedGluteStepIdx = firstIdx === -1 ? 0 : firstIdx;
+      seatedGluteRemainSecs = seatedGluteCfg.secs;
+      renderSeatedGlutePresets();
+      renderSeatedGluteSteps();
+      renderSeatedGluteTimer();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderSeatedGluteIncludeChecks() {
+  renderSeatedGlutePartChips();
+  const wrap = els.seatedGluteIncludeChecks;
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  SEATED_GLUTE_STEPS.forEach((step, idx) => {
+    const lbl = document.createElement("label");
+    lbl.className = `tool-include-chip${seatedGluteEnabled[idx] ? " is-on" : ""}`;
+    lbl.innerHTML = `<input type="checkbox" ${seatedGluteEnabled[idx] ? "checked" : ""} /><span>${escapeHtml(step.shortLabel)}</span>`;
+    const cb = lbl.querySelector("input");
+    cb.addEventListener("change", () => {
+      seatedGluteEnabled[idx] = cb.checked;
+      seatedGlutePreset = "custom";
+      safeSetStorage(SEATED_GLUTE_PRESET_KEY, seatedGlutePreset);
+      safeSetStorage(SEATED_GLUTE_ENABLED_KEY, JSON.stringify(seatedGluteEnabled));
+      stopSeatedGluteTimer();
+      seatedGluteCurrentSet = 1;
+      seatedGluteIsRest = false;
+      const firstIdx = getFirstEnabledSeatedGluteIdx(0);
+      seatedGluteStepIdx = firstIdx === -1 ? 0 : firstIdx;
+      seatedGluteRemainSecs = seatedGluteCfg.secs;
+      renderSeatedGlutePresets();
+      renderSeatedGluteSteps();
+      renderSeatedGluteTimer();
+    });
+    wrap.appendChild(lbl);
+  });
+}
+
+function renderSeatedGluteTimer() {
+  if (!els.seatedGluteTimerDisplay) return;
+  const enabledCount = getEnabledSeatedGluteCount();
+  if (enabledCount === 0) {
+    els.seatedGluteTimerDisplay.textContent = "--:--";
+    if (els.seatedGluteTimerBar) els.seatedGluteTimerBar.style.width = "0%";
+    if (els.seatedGluteTimerTitle) els.seatedGluteTimerTitle.textContent = "🪑 座ったままストレッチ（種目が未選択です）";
+    if (els.seatedGluteTimerMsg) els.seatedGluteTimerMsg.textContent = "上のコースまたはチェックボックスから種目を1つ以上選んでください。";
+    if (els.seatedGluteTimerStartBtn) els.seatedGluteTimerStartBtn.textContent = "▶ スタート";
+    if (typeof updateExerciseAnimStage === "function") {
+      updateExerciseAnimStage(els.seatedGluteAnimStage, {
+        animId: "rest_relax",
+        state: "rest",
+        badgeText: "未選択",
+        captionText: "実施したい種目をチェックすると動きが表示されます"
+      });
+    }
+    return;
+  }
+  if (!seatedGluteEnabled[seatedGluteStepIdx]) {
+    const first = getFirstEnabledSeatedGluteIdx(0);
+    if (first !== -1) {
+      seatedGluteStepIdx = first;
+      seatedGluteRemainSecs = seatedGluteCfg.secs;
+    }
+  }
+  const step = SEATED_GLUTE_STEPS[seatedGluteStepIdx] || SEATED_GLUTE_STEPS[0];
+  const enabledIndices = SEATED_GLUTE_STEPS.map((_, i) => i).filter((i) => seatedGluteEnabled[i]);
+  const posInEnabled = Math.max(1, enabledIndices.indexOf(seatedGluteStepIdx) + 1);
+  const progressTag = `[${posInEnabled}/${enabledCount}] `;
+  const totalSecs = seatedGluteIsRest ? Math.max(1, seatedGluteCfg.rest) : seatedGluteCfg.secs;
+  const setSuffix = seatedGluteCfg.sets > 1 ? `（${seatedGluteCurrentSet}/${seatedGluteCfg.sets}セット）` : "";
+  const isCompleted = !seatedGluteTimerId && seatedGluteRemainSecs === 0;
+  els.seatedGluteTimerDisplay.textContent = formatTimerClock(seatedGluteRemainSecs);
+  if (els.seatedGluteTimerBar) {
+    els.seatedGluteTimerBar.style.width = `${Math.round((seatedGluteRemainSecs / totalSecs) * 100)}%`;
+  }
+  if (els.seatedGluteTimerTitle) {
+    if (isCompleted) {
+      els.seatedGluteTimerTitle.textContent = `✨ 座ったままストレッチ完了！（${enabledCount}種×${seatedGluteCfg.sets}セット）`;
+    } else if (seatedGluteIsRest) {
+      els.seatedGluteTimerTitle.textContent = `🌿 次の種目へ準備中...${setSuffix}`;
+    } else {
+      els.seatedGluteTimerTitle.textContent = `🪑 ${progressTag}${step.title}${setSuffix}`;
+    }
+  }
+  if (els.seatedGluteTimerMsg) {
+    if (isCompleted) {
+      els.seatedGluteTimerMsg.textContent = "お疲れさまでした！首・肩・腰・尻・足の血流と動きがスッキリ整いました。";
+    } else if (seatedGluteIsRest) {
+      const nextIdx = getFirstEnabledSeatedGluteIdx(seatedGluteStepIdx + 1);
+      const nextStep = nextIdx !== -1
+        ? SEATED_GLUTE_STEPS[nextIdx]
+        : (seatedGluteCurrentSet < seatedGluteCfg.sets ? SEATED_GLUTE_STEPS[getFirstEnabledSeatedGluteIdx(0)] : null);
+      els.seatedGluteTimerMsg.textContent = nextStep ? `つぎ：${nextStep.title}` : "まもなく完了です";
+    } else if (seatedGluteTimerId) {
+      els.seatedGluteTimerMsg.textContent = step.cue;
+    } else {
+      const totalSteps = enabledCount * seatedGluteCfg.sets;
+      const estSecs = totalSteps * seatedGluteCfg.secs + Math.max(0, totalSteps - 1) * seatedGluteCfg.rest;
+      const setsText = seatedGluteCfg.sets > 1 ? ` × ${seatedGluteCfg.sets}セット` : "";
+      els.seatedGluteTimerMsg.textContent = `選択中の ${enabledCount}種（各${seatedGluteCfg.secs}秒${setsText}・合計約${formatTimerClock(estSecs)}）を着席したままチャイムで案内します。`;
+    }
+  }
+  if (els.seatedGluteTimerStartBtn) {
+    els.seatedGluteTimerStartBtn.textContent = seatedGluteTimerId ? "⏸ 一時停止" : "▶ スタート";
+  }
+  if (typeof updateExerciseAnimStage === "function") {
+    updateExerciseAnimStage(els.seatedGluteAnimStage, {
+      animId: seatedGluteIsRest || isCompleted ? "rest_relax" : step.id,
+      state: seatedGluteIsRest ? "rest" : (seatedGluteTimerId ? "playing" : (isCompleted ? "done" : "preview")),
+      badgeText: seatedGluteIsRest ? "🌿 休憩中" : (seatedGluteTimerId ? "● 実行中" : (isCompleted ? "✨ 完了" : "▶ 動きプレビュー")),
+      captionText: seatedGluteIsRest ? "呼吸を整えて次のストレッチへ準備しましょう" : (isCompleted ? "お疲れさまでした！ひと呼吸おいて楽に座りましょう" : step.cue)
+    });
+  }
+}
+
+function stopSeatedGluteTimer() {
+  if (seatedGluteTimerId) {
+    clearInterval(seatedGluteTimerId);
+    seatedGluteTimerId = null;
+  }
+  renderSeatedGluteTimer();
+  renderSeatedGluteSteps();
+}
+
+function resetSeatedGluteTimer() {
+  stopSeatedGluteTimer();
+  const firstIdx = getFirstEnabledSeatedGluteIdx(0);
+  seatedGluteStepIdx = firstIdx === -1 ? 0 : firstIdx;
+  seatedGluteCurrentSet = 1;
+  seatedGluteIsRest = false;
+  seatedGluteRemainSecs = seatedGluteCfg.secs;
+  renderSeatedGluteTimer();
+  renderSeatedGluteSteps();
+}
+
+function advanceSeatedGluteAfterStep(markDone = false) {
+  if (markDone && SEATED_GLUTE_STEPS[seatedGluteStepIdx]) {
+    seatedGluteDone.add(SEATED_GLUTE_STEPS[seatedGluteStepIdx].id);
+  }
+  const nextIdx = getFirstEnabledSeatedGluteIdx(seatedGluteStepIdx + 1);
+  if (nextIdx !== -1) {
+    seatedGluteStepIdx = nextIdx;
+    seatedGluteIsRest = false;
+    seatedGluteRemainSecs = seatedGluteCfg.secs;
+    return true;
+  }
+  if (seatedGluteCurrentSet < seatedGluteCfg.sets) {
+    seatedGluteCurrentSet += 1;
+    seatedGluteStepIdx = getFirstEnabledSeatedGluteIdx(0);
+    seatedGluteIsRest = false;
+    seatedGluteRemainSecs = seatedGluteCfg.secs;
+    return true;
+  }
+  return false;
+}
+
+function nextSeatedGluteStep() {
+  if (getEnabledSeatedGluteCount() === 0) return;
+  const hasMore = advanceSeatedGluteAfterStep(false);
+  if (!hasMore) {
+    seatedGluteCurrentSet = 1;
+    seatedGluteStepIdx = getFirstEnabledSeatedGluteIdx(0);
+    seatedGluteIsRest = false;
+    seatedGluteRemainSecs = seatedGluteCfg.secs;
+  }
+  renderSeatedGluteSteps();
+  renderSeatedGluteTimer();
+}
+
+function toggleSeatedGluteTimer() {
+  if (seatedGluteTimerId) {
+    stopSeatedGluteTimer();
+    return;
+  }
+  if (getEnabledSeatedGluteCount() === 0) {
+    showToast("実施したい種目を1つ以上チェックしてください");
+    return;
+  }
+  if (seatedGluteRemainSecs <= 0) {
+    seatedGluteCurrentSet = 1;
+    seatedGluteStepIdx = getFirstEnabledSeatedGluteIdx(0);
+    seatedGluteIsRest = false;
+    seatedGluteRemainSecs = seatedGluteCfg.secs;
+  }
+  if (!seatedGluteEnabled[seatedGluteStepIdx]) {
+    seatedGluteStepIdx = getFirstEnabledSeatedGluteIdx(0);
+    seatedGluteIsRest = false;
+    seatedGluteRemainSecs = seatedGluteCfg.secs;
+  }
+  seatedGluteTimerId = setInterval(() => {
+    seatedGluteRemainSecs -= 1;
+    if (seatedGluteRemainSecs <= 0) {
+      if (!seatedGluteIsRest) {
+        const curStep = SEATED_GLUTE_STEPS[seatedGluteStepIdx];
+        if (curStep) seatedGluteDone.add(curStep.id);
+        const hasNextInSet = getFirstEnabledSeatedGluteIdx(seatedGluteStepIdx + 1) !== -1;
+        const hasNextSet = seatedGluteCurrentSet < seatedGluteCfg.sets;
+        if (hasNextInSet || hasNextSet) {
+          playGentleChime();
+          if (seatedGluteCfg.rest > 0) {
+            seatedGluteIsRest = true;
+            seatedGluteRemainSecs = seatedGluteCfg.rest;
+          } else {
+            advanceSeatedGluteAfterStep(false);
+          }
+        } else {
+          playGentleChime();
+          seatedGluteRemainSecs = 0;
+          seatedGluteIsRest = false;
+          stopSeatedGluteTimer();
+          showToast("座ったままストレッチを完了しました🪑✨");
+          return;
+        }
+      } else {
+        advanceSeatedGluteAfterStep(false);
+      }
+    }
+    renderSeatedGluteTimer();
+    renderSeatedGluteSteps();
+  }, 1000);
+  renderSeatedGluteTimer();
+  renderSeatedGluteSteps();
+}
+
+function renderSeatedGluteSteps() {
+  renderSeatedGluteIncludeChecks();
+  const list = els.seatedGluteStepList;
+  if (!list) return;
+  const enabledSteps = SEATED_GLUTE_STEPS.filter((_, i) => seatedGluteEnabled[i]);
+  const doneCount = enabledSteps.filter((s) => seatedGluteDone.has(s.id)).length;
+  if (els.seatedGluteProgressText) {
+    els.seatedGluteProgressText.textContent = `🪑 座ったままストレッチ進捗：${doneCount} / ${enabledSteps.length}`;
+  }
+  list.innerHTML = "";
+  let lastPhase = "";
+  SEATED_GLUTE_STEPS.forEach((step, idx) => {
+    if (step.phase !== lastPhase) {
+      lastPhase = step.phase;
+      const ph = document.createElement("div");
+      ph.className = "seated-phase-header";
+      ph.textContent = step.phase;
+      list.appendChild(ph);
+    }
+    const isEnabled = seatedGluteEnabled[idx];
+    const done = seatedGluteDone.has(step.id);
+    const isActive = isEnabled && !seatedGluteIsRest && idx === seatedGluteStepIdx && seatedGluteTimerId !== null;
+    const item = document.createElement("div");
+    item.className = `posture-step-item${done ? " is-done" : ""}${isActive ? " is-active" : ""}${!isEnabled ? " is-disabled" : ""}`;
+    item.innerHTML = `
+      <div class="posture-step-check">${!isEnabled ? "−" : (done ? "✓" : "")}</div>
+      <div class="posture-step-body">
+        <div class="posture-step-top">
+          <h4>${escapeHtml(step.title)}</h4>
+          <span class="posture-step-tag">${escapeHtml(step.tag)}</span>
+        </div>
+        <p>${escapeHtml(step.desc)}</p>
+        <span class="posture-step-meta">目安：${escapeHtml(step.meta)}</span>
+      </div>
+    `;
+    item.addEventListener("click", () => {
+      if (!isEnabled) return;
+      if (seatedGluteDone.has(step.id)) {
+        seatedGluteDone.delete(step.id);
+      } else {
+        seatedGluteDone.add(step.id);
+      }
+      if (!seatedGluteTimerId) {
+        seatedGluteStepIdx = idx;
+        seatedGluteRemainSecs = seatedGluteCfg.secs;
+      }
+      renderSeatedGluteSteps();
+      renderSeatedGluteTimer();
+      const nowEnabled = SEATED_GLUTE_STEPS.filter((_, i) => seatedGluteEnabled[i]);
+      if (nowEnabled.length > 0 && nowEnabled.every((s) => seatedGluteDone.has(s.id))) {
+        showToast("選択中の座ったままストレッチをすべて完了しました🪑✨");
       }
     });
     list.appendChild(item);

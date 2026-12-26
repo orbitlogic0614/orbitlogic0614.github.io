@@ -1015,6 +1015,62 @@ function bindEvents() {
     });
   }
 
+  // Seated Glute Relief & Functional Improvement Program
+  if (els.seatedGlutePresetBar) {
+    els.seatedGlutePresetBar.querySelectorAll("[data-sg-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => applySeatedGlutePreset(btn.dataset.sgPreset));
+    });
+  }
+  if (els.seatedGluteTimerStartBtn) {
+    els.seatedGluteTimerStartBtn.addEventListener("click", toggleSeatedGluteTimer);
+  }
+  if (els.seatedGluteTimerNextBtn) {
+    els.seatedGluteTimerNextBtn.addEventListener("click", nextSeatedGluteStep);
+  }
+  if (els.seatedGluteTimerResetBtn) {
+    els.seatedGluteTimerResetBtn.addEventListener("click", resetSeatedGluteTimer);
+  }
+  if (els.seatedGluteSecsInput) {
+    els.seatedGluteSecsInput.addEventListener("change", (e) => updateSeatedGluteCfg({ secs: e.target.value }));
+  }
+  if (els.seatedGluteSetsInput) {
+    els.seatedGluteSetsInput.addEventListener("change", (e) => updateSeatedGluteCfg({ sets: e.target.value }));
+  }
+  if (els.seatedGluteRestInput) {
+    els.seatedGluteRestInput.addEventListener("change", (e) => updateSeatedGluteCfg({ rest: e.target.value }));
+  }
+  if (els.seatedGluteResetBtn) {
+    els.seatedGluteResetBtn.addEventListener("click", () => {
+      seatedGluteDone.clear();
+      resetSeatedGluteTimer();
+    });
+  }
+  if (els.openPostureSitGuideFromSeatedBtn) {
+    els.openPostureSitGuideFromSeatedBtn.addEventListener("click", () => {
+      stopAllToolTimers();
+      if (els.toolsModal) els.toolsModal.hidden = true;
+      openGuideTab("posturesit");
+    });
+  }
+  if (els.seatedGluteMarkBtn) {
+    els.seatedGluteMarkBtn.addEventListener("click", () => {
+      const day = getDayData();
+      if (!Array.isArray(day.sittingActions)) day.sittingActions = [];
+      if (!day.sittingActions.includes("pelvic_hip_stretch")) {
+        day.sittingActions.push("pelvic_hip_stretch");
+      }
+      day.habits.sit_break = true;
+      saveStore();
+      renderSittingActions();
+      renderHabits();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+      showToast("着席対策「座ったままストレッチ」を完了にしました🪑");
+    });
+  }
+
   // Pelvic Floor Rhythm Timer & Home Sit-Break Timer
   if (els.pelvicSetsInput) {
     els.pelvicSetsInput.addEventListener("change", (e) => {
@@ -1194,6 +1250,7 @@ syncPostureCfgInputs();
 syncWorkoutCfgInputs();
 syncPelvicCfgInputs();
 syncPelvicStretchCfgInputs();
+syncSeatedGluteCfgInputs();
 syncTibetCfgInputs();
 renderPostureSteps();
 renderPostureTimer();
@@ -1201,6 +1258,9 @@ renderWorkoutSteps();
 renderWorkoutTimer();
 renderPelvicStretchSteps();
 renderPelvicStretchTimer();
+renderSeatedGlutePresets();
+renderSeatedGluteSteps();
+renderSeatedGluteTimer();
 renderErgoChecklist();
 setPsSimMode("challenge");
 renderCushionAdvisor();

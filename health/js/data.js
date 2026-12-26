@@ -16,6 +16,9 @@ const WORKOUT_CFG_KEY = "totonou_time_workout_cfg";
 const PELVIC_CFG_KEY = "totonou_time_pelvic_cfg";
 const PELVIC_STRETCH_ENABLED_KEY = "totonou_time_pelvic_stretch_enabled";
 const PELVIC_STRETCH_CFG_KEY = "totonou_time_pelvic_stretch_cfg";
+const SEATED_GLUTE_ENABLED_KEY = "totonou_time_seated_glute_enabled";
+const SEATED_GLUTE_CFG_KEY = "totonou_time_seated_glute_cfg";
+const SEATED_GLUTE_PRESET_KEY = "totonou_time_seated_glute_preset";
 const ERGO_CHECKS_KEY = "totonou_time_ergo_checks";
 const HOUR_HEIGHT = 108; // px per hour (1.8px = 1min, 15min = 27px)
 
