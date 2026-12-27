@@ -18,6 +18,8 @@ function renderAll() {
   renderTemplateModalLists();
   renderFodmapPanel();
   renderIbsGuidePanel();
+  if (typeof syncPostureHabitButton === "function") syncPostureHabitButton();
+  if (typeof renderPostureHourlyTimer === "function") renderPostureHourlyTimer();
   if (typeof renderDashboardSssPill === "function") renderDashboardSssPill();
   if (typeof renderMedsTracker === "function") renderMedsTracker();
   if (typeof renderFodmapChallenge === "function") renderFodmapChallenge();
@@ -248,6 +250,9 @@ function bindEvents() {
   }
   if (els.sitLivePill) {
     els.sitLivePill.addEventListener("click", () => openToolsTab("pelvic"));
+  }
+  if (els.postureHourlyLivePill) {
+    els.postureHourlyLivePill.addEventListener("click", () => openPosturePreset("hourly_quick"));
   }
   document.querySelectorAll("[data-qtool]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -621,6 +626,27 @@ function bindEvents() {
     });
   });
 
+  // Jump links inside Autonomic Guide (switch sub-tab or practice individual posture step)
+  document.querySelectorAll("[data-jump-asub]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openGuideTab("autonomic", btn.dataset.jumpAsub);
+    });
+  });
+  document.querySelectorAll("[data-practice-posture-step]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const stepIdx = Number(btn.dataset.practicePostureStep);
+      if (els.guideModal) els.guideModal.hidden = true;
+      openPostureToolAtStep(stepIdx);
+    });
+  });
+  document.querySelectorAll("[data-practice-posture-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const presetKey = btn.dataset.practicePosturePreset;
+      if (els.guideModal) els.guideModal.hidden = true;
+      openPosturePreset(presetKey);
+    });
+  });
+
   // School / Gas Leakage Guide sub-tabs
   document.querySelectorAll("[data-sgsub]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -830,6 +856,24 @@ function bindEvents() {
   if (els.postureTimerResetBtn) {
     els.postureTimerResetBtn.addEventListener("click", resetPostureTimer);
   }
+  if (els.posturePresetBar) {
+    els.posturePresetBar.querySelectorAll("[data-posture-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => applyPosturePreset(btn.dataset.posturePreset));
+    });
+  }
+  document.querySelectorAll("[data-phmins]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mins = Number(btn.dataset.phmins) || 60;
+      document.querySelectorAll("[data-phmins]").forEach((b) => b.classList.toggle("active", b === btn));
+      resetPostureHourlyTimer(mins);
+    });
+  });
+  if (els.postureHourlyStartBtn) {
+    els.postureHourlyStartBtn.addEventListener("click", togglePostureHourlyTimer);
+  }
+  if (els.postureHourlyResetBtn) {
+    els.postureHourlyResetBtn.addEventListener("click", () => resetPostureHourlyTimer());
+  }
   if (els.postureSecsInput) {
     els.postureSecsInput.addEventListener("change", (e) => updatePostureCfg({ secs: e.target.value }));
   }
@@ -848,6 +892,10 @@ function bindEvents() {
   if (els.postureMarkHabitBtn) {
     els.postureMarkHabitBtn.addEventListener("click", () => {
       const day = getDayData();
+      if (day.habits.neck_posture) {
+        showToast("今日の習慣「猫背・ストレートネックリセット」はすでに完了済みです✨");
+        return;
+      }
       day.habits.neck_posture = true;
       saveStore();
       renderHabits();
@@ -855,20 +903,26 @@ function bindEvents() {
       renderCalendar();
       renderBalanceAndAdvice();
       renderNowBanner();
+      syncPostureHabitButton();
       showToast("今日の習慣「猫背・ストレートネックリセット」を完了にしました🧍");
     });
   }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && typeof tickPostureHourlyTimer === "function") {
+      tickPostureHourlyTimer();
+    }
+  });
   if (els.openAutonomicGuideFromToolBtn) {
     els.openAutonomicGuideFromToolBtn.addEventListener("click", () => {
       stopAllToolTimers();
       if (els.toolsModal) els.toolsModal.hidden = true;
-      openGuideTab("autonomic");
+      openGuideTab("autonomic", "posture");
     });
   }
   if (els.openPostureToolFromGuideBtn) {
     els.openPostureToolFromGuideBtn.addEventListener("click", () => {
       if (els.guideModal) els.guideModal.hidden = true;
-      openToolsTab("posture");
+      openPosturePreset("full");
     });
   }
   if (els.openWorkoutToolFromGuideBtn) {
@@ -1389,6 +1443,8 @@ renderPsConcernResult();
 renderPsRiskCheck();
 renderPelvicTimer();
 renderSitTimer();
+renderPosturePresets();
+renderPostureHourlyTimer();
 renderTibetCounters();
 renderTibetTimer();
 renderToiletTimer();

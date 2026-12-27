@@ -339,28 +339,71 @@ function renderHabits() {
     label.appendChild(textWrap);
     row.appendChild(label);
 
-    if (h.benefit || subText) {
-      const infoBtn = document.createElement("button");
-      infoBtn.type = "button";
-      infoBtn.className = "habit-info-btn";
-      infoBtn.title = isItemExpanded ? "詳細を閉じる" : "ポイント・効能を見る";
-      infoBtn.setAttribute("aria-expanded", String(isItemExpanded));
-      infoBtn.textContent = isItemExpanded ? "▲" : "詳細";
-      infoBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (expandedHabitIds.has(h.id)) expandedHabitIds.delete(h.id);
-        else expandedHabitIds.add(h.id);
-        row.classList.toggle("is-expanded", expandedHabitIds.has(h.id));
-        infoBtn.textContent = expandedHabitIds.has(h.id) ? "▲" : "詳細";
-        infoBtn.setAttribute("aria-expanded", String(expandedHabitIds.has(h.id)));
-        if (els.habitViewStatus && !habitDetailsExpanded) {
-          els.habitViewStatus.textContent = expandedHabitIds.size > 0
-            ? `簡潔に表示中（${expandedHabitIds.size}件を個別表示中・スッキリ表示で一括閉じる）`
-            : "簡潔に表示中（各行の「詳細」で個別確認）";
-        }
-      });
-      row.appendChild(infoBtn);
+    const hasActions = Boolean(h.guideLink || h.toolLink || h.benefit || subText);
+    if (hasActions) {
+      const actionsWrap = document.createElement("div");
+      actionsWrap.className = "habit-item-actions";
+
+      if (h.guideLink) {
+        const guideBtn = document.createElement("button");
+        guideBtn.type = "button";
+        guideBtn.className = "btn btn-soft btn-xs habit-action-btn";
+        guideBtn.title = h.guideLink.title || "ガイドを開く";
+        guideBtn.textContent = h.guideLink.label || "📖 ガイド";
+        guideBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openGuideTab(h.guideLink.tab, h.guideLink.subTab || null, h.guideLink.sectionId || null);
+        });
+        actionsWrap.appendChild(guideBtn);
+      }
+
+      if (h.toolLink) {
+        const toolBtn = document.createElement("button");
+        toolBtn.type = "button";
+        toolBtn.className = "btn btn-primary btn-xs habit-action-btn";
+        toolBtn.title = h.toolLink.title || "実践ツールを開く";
+        toolBtn.textContent = h.toolLink.label || "▶ 実践";
+        toolBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (h.toolLink.tab === "posture" && h.toolLink.preset && typeof openPosturePreset === "function") {
+            openPosturePreset(h.toolLink.preset);
+          } else {
+            if (h.toolLink.tab === "workout" && typeof setWorkoutSubTab === "function") {
+              setWorkoutSubTab("standard");
+            }
+            openToolsTab(h.toolLink.tab, h.toolLink.sectionId || null);
+          }
+        });
+        actionsWrap.appendChild(toolBtn);
+      }
+
+      if (h.benefit || subText) {
+        const infoBtn = document.createElement("button");
+        infoBtn.type = "button";
+        infoBtn.className = "habit-info-btn";
+        infoBtn.title = isItemExpanded ? "詳細を閉じる" : "ポイント・効能を見る";
+        infoBtn.setAttribute("aria-expanded", String(isItemExpanded));
+        infoBtn.textContent = isItemExpanded ? "▲" : "詳細";
+        infoBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (expandedHabitIds.has(h.id)) expandedHabitIds.delete(h.id);
+          else expandedHabitIds.add(h.id);
+          row.classList.toggle("is-expanded", expandedHabitIds.has(h.id));
+          infoBtn.textContent = expandedHabitIds.has(h.id) ? "▲" : "詳細";
+          infoBtn.setAttribute("aria-expanded", String(expandedHabitIds.has(h.id)));
+          if (els.habitViewStatus && !habitDetailsExpanded) {
+            els.habitViewStatus.textContent = expandedHabitIds.size > 0
+              ? `簡潔に表示中（${expandedHabitIds.size}件を個別表示中・スッキリ表示で一括閉じる）`
+              : "簡潔に表示中（各行の「詳細」で個別確認）";
+          }
+        });
+        actionsWrap.appendChild(infoBtn);
+      }
+
+      row.appendChild(actionsWrap);
     }
 
     return row;

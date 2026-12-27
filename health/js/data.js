@@ -9,6 +9,7 @@ const NOTIFY_KEY = "totonou_time_notify";
 const MODE_KEY = "totonou_time_mode";
 const POSTURE_ENABLED_KEY = "totonou_time_posture_enabled";
 const POSTURE_CFG_KEY = "totonou_time_posture_cfg";
+const POSTURE_PRESET_KEY = "totonou_time_posture_preset";
 const TIBET_ENABLED_KEY = "totonou_time_tibet_enabled";
 const TIBET_CFG_KEY = "totonou_time_tibet_cfg";
 const WORKOUT_ENABLED_KEY = "totonou_time_workout_enabled";
@@ -440,105 +441,125 @@ const HABITS = [
     icon: "⏰",
     title: "自分で起きて朝日を浴び、余裕をもって動く",
     sub: "アラームで自分で起きる・カーテンを開ける・朝イチ水分とトイレの余裕時間を確保",
-    benefit: "体内時計と自律神経の切り替えを穏やかに整え、「待ち」ではなく「自分で腸をコントロールしている」という安心感が朝のバタバタや学校での予期不安を防ぎます"
+    benefit: "体内時計と自律神経の切り替えを穏やかに整え、「待ち」ではなく「自分で腸をコントロールしている」という安心感が朝のバタバタや学校での予期不安を防ぎます",
+    guideLink: { tab: "autonomic", subTab: "food", sectionId: "guideAutonomicMorning", label: "📖 ガイド", title: "朝の自律神経スイッチ（起床・朝日）ガイドを開く" }
   },
   {
     id: "electrolyte",
     icon: "💧",
     title: "朝イチの水（常温・冷水・白湯）／自家製電解質ウォーター",
     sub: "手軽な常温水・冷たい水でもOK（＋自然塩ひとつまみ＋にがり1〜2滴／下痢型は水・白湯のみ）",
-    benefit: "睡眠中の水分を補い胃結腸反射（腸のスイッチ）を入れます。便秘型は冷たい水の刺激が効くことも（下痢型・冷えやすい日は常温〜白湯が安心）"
+    benefit: "睡眠中の水分を補い胃結腸反射（腸のスイッチ）を入れます。便秘型は冷たい水の刺激が効くことも（下痢型・冷えやすい日は常温〜白湯が安心）",
+    guideLink: { tab: "recipes", sectionId: "guideRecipeElectrolyte", label: "📖 ガイド", title: "朝イチの水・自家製電解質ウォーターのガイドを開く" }
   },
   {
     id: "tibet",
     icon: "🧘",
     title: "チベット体操・軽いストレッチ（空腹時）",
     sub: "各3〜5回など無理のない回数で（めまい時は第1を省略OK）",
-    benefit: "お腹周りの血流と腹圧を整え、腸の押し出す動き（蠕動運動）と自律神経の切り替えを助けます"
+    benefit: "お腹周りの血流と腹圧を整え、腸の押し出す動き（蠕動運動）と自律神経の切り替えを助けます",
+    toolLink: { tab: "tibet", label: "🧘 実践", title: "チベット体操ガイド＆タイマーを開く" }
   },
   {
     id: "misoshiru",
     icon: "🥣",
     title: "みそ汁（低FODMAP・具は1〜2種でOK）",
     sub: "昆布だし・汁控えめ（わかめ・木綿豆腐・卵・ほうれん草・大根・にんじん・里芋・青ねぎ等／おすすめトッピング：オリーブオイルなどの良質な油を小さじ1）",
-    benefit: "わかめ(便軟化・Mg)／豆腐・卵(自律神経・血糖安定)／ほうれん草(疲労回復)／大根・にんじん(消化・粘膜保護)で無理なく腸を整えます（お好みで良質な油を足すと便の滑りもサポート）"
+    benefit: "わかめ(便軟化・Mg)／豆腐・卵(自律神経・血糖安定)／ほうれん草(疲労回復)／大根・にんじん(消化・粘膜保護)で無理なく腸を整えます（お好みで良質な油を足すと便の滑りもサポート）",
+    guideLink: { tab: "recipes", sectionId: "guideRecipeMisoshiru", label: "📖 ガイド", title: "低FODMAPみそ汁×オリーブオイルのガイドを開く" }
   },
   {
     id: "toilet",
     icon: "🚽",
     title: "食後30分以内のトイレタイム（5分以内）",
     sub: "前かがみ＋足台・スマホなし・出なくても5分で切り上げ",
-    benefit: "食後の「胃結腸反射」を活かし、直腸をまっすぐにして骨盤底筋を守りながら自然な排便・ガス抜きリズムを作ります"
+    benefit: "食後の「胃結腸反射」を活かし、直腸をまっすぐにして骨盤底筋を守りながら自然な排便・ガス抜きリズムを作ります",
+    guideLink: { tab: "posturesit", subTab: "sitting", sectionId: "guideToiletPosture", label: "📖 ガイド", title: "トイレ（排便姿勢）ガイドを開く" },
+    toolLink: { tab: "toilet", label: "🚽 実践", title: "朝のトイレ5分タイマーを開く" }
   },
   {
     id: "warmtea",
     icon: "🍵",
     title: "日中の適度な水分補給（◎最も効果的：無糖の温かい飲み物）",
     sub: "こまめにひと口ずつ目安6〜8杯（一気飲みNG）。常温〜温かい飲み物を基本に（◎ベスト：白湯・温かいほうじ茶・麦茶・ルイボス／張り時はペパーミント・無糖生姜湯／食後に薄い緑茶）。冷たい飲み物は暑い日・外出先などで氷少なめ・ひと口ずつならOK",
-    benefit: "【最も効能が高い方法】人肌〜温かい無糖飲料をこまめに飲むことで内臓を冷やさず腸の血流・便の水分・MMC・副交感神経リラックスを最大限にサポート（冷たい飲み物の一気飲みは腸のけいれんや呑気症を招きやすいため、冷たい時は口で温めながらゆっくり）"
+    benefit: "【最も効能が高い方法】人肌〜温かい無糖飲料をこまめに飲むことで内臓を冷やさず腸の血流・便の水分・MMC・副交感神経リラックスを最大限にサポート（冷たい飲み物の一気飲みは腸のけいれんや呑気症を招きやすいため、冷たい時は口で温めながらゆっくり）",
+    guideLink: { tab: "recipes", sectionId: "guideRecipeDrinks", label: "📖 ガイド", title: "日中のおすすめ飲み物と効能ガイドを開く" }
   },
   {
     id: "glucose_order",
     icon: "📈",
     title: "血糖値ケア（汁・タンパク質→主食の順で食べる）",
     sub: "温かい味噌汁・卵・魚肉を先に数口→白米へ／糖質単品食い・朝食抜きを避ける",
-    benefit: "食後の血糖値スパイクを防ぎ、強い眠気・だるさ・イライラと交感神経の過剰反応を抑え、朝のタンパク質で自律神経も整えます"
+    benefit: "食後の血糖値スパイクを防ぎ、強い眠気・だるさ・イライラと交感神経の過剰反応を抑え、朝のタンパク質で自律神経も整えます",
+    guideLink: { tab: "autonomic", subTab: "glucose", label: "📖 ガイド", title: "血糖値スパイク対策ガイドを開く" }
   },
   {
     id: "mmc",
     icon: "🧹",
     title: "食事間隔4〜5時間＋おやつは食後少量（MMC）",
     sub: "空腹間食なし（甘みは食後すぐ少量）・就寝3〜4時間前までに夕食",
-    benefit: "小腸のお掃除波（MMC）と血糖値の安定を両立させ、SIBO・ガス溜まり・食後の張りの元を洗い流します"
+    benefit: "小腸のお掃除波（MMC）と血糖値の安定を両立させ、SIBO・ガス溜まり・食後の張りの元を洗い流します",
+    guideLink: { tab: "mmc", label: "📖 ガイド", title: "MMC（腸のお掃除）ガイドを開く" }
   },
   {
     id: "sloweat",
     icon: "🍚",
     title: "消化力ケア（食前呼吸・よく噛む・食事中がぶ飲みしない）",
     sub: "食前に3回吐く・1口20〜30回よく噛む・食事中の水分は控えめに（胃酸を薄めない）・すすらず腹八分目",
-    benefit: "副交感神経（消化モード）をONにして胃酸・消化酵素の働きを高め、小腸に未消化物を残さないことで、悪玉菌の腐敗ガス・SIBO発酵・呑気症をまとめて防ぎます"
+    benefit: "副交感神経（消化モード）をONにして胃酸・消化酵素の働きを高め、小腸に未消化物を残さないことで、悪玉菌の腐敗ガス・SIBO発酵・呑気症をまとめて防ぎます",
+    guideLink: { tab: "roadmap", subTab: "plan", sectionId: "guideUpperDigestion", label: "📖 ガイド", title: "上流の消化力ケア5ルールを開く" }
   },
   {
     id: "posture_walk",
     icon: "🚶",
     title: "食後10分以内に少し歩く・骨盤立て＆噛みしめ解除",
     sub: "食後5〜10分立つ／歩く・坐骨で骨盤を立てる・上下の歯を離す",
-    benefit: "食後高血糖の予防とガス抜きの一石二鳥になり、猫背による腹圧や無意識の噛みしめ呑気症を和らげます"
+    benefit: "食後高血糖の予防とガス抜きの一石二鳥になり、猫背による腹圧や無意識の噛みしめ呑気症を和らげます",
+    guideLink: { tab: "schoolgas", subTab: "school", sectionId: "guideAfterMealRule", label: "📖 ガイド", title: "食後の5分ルール＆噛みしめ解除ガイドを開く" }
   },
   {
     id: "sit_break",
     icon: "🪑",
     title: "着席時間対策（30〜45分ごとに立ち上がる・座り環境ケア）",
     sub: "家勉強は30〜45分ごとに2分立つ／立ち暗記・授業中は座ったまま坐骨ゆらゆら＆かかと上げ・足を組まない坐骨座り",
-    benefit: "連続座位による陰部神経・骨盤底筋の圧迫疲労と血流低下を防ぎ、無意識のガス漏れ予防・下半身の巡り・集中力リセットにつながります"
+    benefit: "連続座位による陰部神経・骨盤底筋の圧迫疲労と血流低下を防ぎ、無意識のガス漏れ予防・下半身の巡り・集中力リセットにつながります",
+    guideLink: { tab: "posturesit", subTab: "sitting", label: "📖 ガイド", title: "適切な座り方・着座環境ガイドを開く" },
+    toolLink: { tab: "pelvic", sectionId: "sitTimerBox", label: "🪑 実践", title: "30/45分 立ち上がりリセットタイマーを開く" }
   },
   {
     id: "neck_posture",
     icon: "🧍",
     title: "猫背・ストレートネックリセット（胸開き・あご引き）",
     sub: "1時間に1回胸を開く・チンタック・スマホやPC画面を目線に近づける",
-    benefit: "胸郭・横隔膜と首の迷走神経への圧迫をほどき、深い呼吸・首肩こり予防・副交感神経の安定につなげます"
+    benefit: "胸郭・横隔膜と首の迷走神経への圧迫をほどき、深い呼吸・首肩こり予防・副交感神経の安定につなげます",
+    guideLink: { tab: "autonomic", subTab: "exercise", sectionId: "guidePostureExercises", label: "📖 ガイド", title: "猫背・ストレートネック改善体操ガイドを開く" },
+    toolLink: { tab: "posture", preset: "hourly_quick", label: "🧍 実践", title: "1時間に1回・胸開き＆チンタックを実践する" }
   },
   {
     id: "workout",
     icon: "💪",
     title: "自律神経に効く筋トレ（腕立て・プランク・スクワット等）",
     sub: "10種目からできるものを選んで無理なく実践（筋トレ＋首肩・背伸び・首トレ）",
-    benefit: "大きな筋肉と体幹を動かすことで血流促進・セロトニン活性・血糖値安定・姿勢改善につながり、自律神経の切り替えと深い睡眠を支えます"
+    benefit: "大きな筋肉と体幹を動かすことで血流促進・セロトニン活性・血糖値安定・姿勢改善につながり、自律神経の切り替えと深い睡眠を支えます",
+    guideLink: { tab: "autonomic", subTab: "exercise", sectionId: "guideWorkoutList", label: "📖 ガイド", title: "自律神経に効く筋トレ10種ガイドを開く" },
+    toolLink: { tab: "workout", label: "💪 実践", title: "自律神経筋トレ（12ステップ）を開く" }
   },
   {
     id: "private_time",
     icon: "🕊️",
     title: "自分のためのプライベートタイム（脳と心をオフにする）",
     sub: "15〜30分でも義務やSNS比較から離れ、好きな音楽・趣味・ぼーっとする時間を罪悪感なく味わう",
-    benefit: "「休んでもいい」という安心感が脳の過緊張とコルチゾールを下げ、副交感神経（迷走神経）を優位に。腸脳相関によるお腹の張り・過敏さ・噛みしめを和らげ、睡眠の質と回復力を高めます"
+    benefit: "「休んでもいい」という安心感が脳の過緊張とコルチゾールを下げ、副交感神経（迷走神経）を優位に。腸脳相関によるお腹の張り・過敏さ・噛みしめを和らげ、睡眠の質と回復力を高めます",
+    guideLink: { tab: "autonomic", subTab: "food", sectionId: "guidePrivateTime", label: "📖 ガイド", title: "質の高いプライベートタイムのコツを開く" }
   },
   {
     id: "relax",
     icon: "🛁",
     title: "入浴・深呼吸・十分な睡眠で自律神経ケア",
     sub: "ぬるめの入浴・4-7-8呼吸・起床と就寝のリズムを整える",
-    benefit: "副交感神経（迷走神経）を優位にして腸の知覚過敏やけいれんを鎮め、夜間のMMCと翌日の便通を整えます"
+    benefit: "副交感神経（迷走神経）を優位にして腸の知覚過敏やけいれんを鎮め、夜間のMMCと翌日の便通を整えます",
+    guideLink: { tab: "autonomic", subTab: "food", sectionId: "guideAutonomicNight", label: "📖 ガイド", title: "夜の自律神経ケア（入浴・睡眠）ガイドを開く" },
+    toolLink: { tab: "breathe", label: "🫧 実践", title: "4-7-8 深呼吸タイマーを開く" }
   }
 ];
 

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261227v3" />
+  <link rel="stylesheet" href="style.css?v=20261227v16" />
 </head>
 <body>
   <noscript>
@@ -80,6 +80,7 @@
       <div class="now-status" id="nowStatusText">読み込み中...</div>
       <div class="mmc-live-pill" id="mmcLivePill" hidden>🧹 MMC計算中...</div>
       <button type="button" class="sit-live-pill" id="sitLivePill" hidden title="クリックして座位リセットタイマーを開く">🪑 座位 --:--</button>
+      <button type="button" class="sit-live-pill" id="postureHourlyLivePill" hidden title="クリックして1時間リセット（胸開き＆チンタック）を開く">🧍 胸開き・あご引き --:--</button>
       <div class="now-progress-wrap">
         <span class="now-progress-label" id="completionSummary">達成 0 / 0</span>
         <div class="progress-bar-bg">
@@ -801,51 +802,37 @@
 
         <!-- Tool Tab 1b: Posture & Autonomic Reset Exercises -->
         <div class="guide-panel" data-tpanel="posture" hidden>
-          <p class="guide-note"><strong>ねらい</strong>：猫背でつぶれた胸・横隔膜・首・お腹を1〜2分でリセットし、深い呼吸と副交感神経（リラックス）を取り戻します。できた項目をタップしてチェックしましょう。</p>
-
-          <div class="tibet-toolbar">
-            <span class="quick-label" id="postureProgressText">姿勢リセット進捗：0 / 6</span>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-soft btn-xs" id="openPostureSimFromToolBtn">🪑 姿勢シミュレーター</button>
-              <button type="button" class="btn btn-soft btn-xs" id="openAutonomicGuideFromToolBtn">📖 仕組みガイド</button>
-              <button type="button" class="btn btn-ghost btn-xs" id="postureResetBtn">リセット</button>
-            </div>
-          </div>
-
-          <div class="tool-include-box">
-            <span class="tool-include-label">実施する体操（チェックを外すとタイマーから省けます）</span>
-            <div class="tool-include-checks" id="postureIncludeChecks">
-              <!-- Include checkboxes injected by JS -->
-            </div>
-            <div class="tool-config-row">
-              <label class="tool-cfg-item">
-                <span>1種目</span>
-                <input type="number" id="postureSecsInput" class="tool-num-input" min="10" max="180" step="5" value="30" />
-                <span>秒</span>
-              </label>
-              <label class="tool-cfg-item">
-                <span>セット数</span>
-                <input type="number" id="postureSetsInput" class="tool-num-input" min="1" max="5" step="1" value="1" />
-                <span>回</span>
-              </label>
-              <label class="tool-cfg-item">
-                <span>休憩</span>
-                <input type="number" id="postureRestInput" class="tool-num-input" min="0" max="30" step="1" value="3" />
-                <span>秒</span>
-              </label>
-            </div>
+          <div class="posture-preset-grid" id="posturePresetBar" role="group" aria-label="姿勢リセット体操メニュー選択">
+            <button type="button" class="seated-preset-btn" data-posture-preset="hourly_quick">
+              <span class="posture-preset-badge">1時間に1回</span>
+              <strong>⏰ 胸開き＆チンタック</strong>
+              <span>①胸開き＋②あご引き（2種・約1分）</span>
+            </button>
+            <button type="button" class="seated-preset-btn" data-posture-preset="neck_focus">
+              <span class="posture-preset-badge">首肩ケア</span>
+              <strong>📱 スマホ首・首肩集中</strong>
+              <span>胸開き＋あご引き＋首ほぐし（3種・約1分半）</span>
+            </button>
+            <button type="button" class="seated-preset-btn is-active" data-posture-preset="full">
+              <span class="posture-preset-badge">しっかり</span>
+              <strong>🧍 姿勢リセット全6種</strong>
+              <span>胸・首・骨盤・背骨・体幹（6種・約3分）</span>
+            </button>
           </div>
 
           <div class="toilet-timer-box tool-guide-timer" id="postureTimerBox">
             <div class="toilet-timer-top">
               <div>
                 <h3 class="toilet-timer-title" id="postureTimerTitle">⏱️ 姿勢リセット自動ガイド（全6種・約3分15秒）</h3>
-                <p class="toilet-timer-sub" id="postureTimerMsg">スタートを押すと、①胸開きから⑥座位ドローインまで順番にチャイムで案内します。</p>
+                <p class="toilet-timer-sub" id="postureTimerMsg">スタートを押すと、選択中の体操を順番にチャイムで案内します。</p>
               </div>
               <div class="toilet-timer-display" id="postureTimerDisplay">00:30</div>
             </div>
             <div class="barometer-track">
               <div class="barometer-fill" id="postureTimerBar" style="width: 100%"></div>
+            </div>
+            <div class="posture-step-pills" id="postureStepPills" role="group" aria-label="ステップ進捗">
+              <!-- Clickable step pills injected by JS -->
             </div>
             <div class="exercise-anim-stage" id="postureAnimStage" data-state="preview">
               <div class="ex-stage-figure" aria-hidden="true"></div>
@@ -862,8 +849,73 @@
             </div>
           </div>
 
+          <div class="posture-hourly-card" id="postureHourlyTimerBox">
+            <div class="posture-hourly-top">
+              <div class="posture-hourly-title-wrap">
+                <h3 class="posture-hourly-title">⏰ 1時間ごとリマインダー</h3>
+                <span class="posture-hourly-count" id="postureHourlyCountBadge">本日 0回実践</span>
+              </div>
+              <div class="posture-hourly-clock" id="postureHourlyTimerDisplay">60:00</div>
+            </div>
+            <p class="posture-hourly-sub" id="postureHourlyTimerMsg">起動しておくと1時間ごとにチャイムでお知らせします（画面を閉じても継続）。</p>
+            <div class="barometer-track posture-hourly-track">
+              <div class="barometer-fill" id="postureHourlyTimerBar" style="width: 100%"></div>
+            </div>
+            <div class="posture-hourly-actions">
+              <div class="posture-hourly-chips" role="group" aria-label="リマインダー間隔">
+                <button type="button" class="chip" data-phmins="30">30分</button>
+                <button type="button" class="chip active" data-phmins="60">60分</button>
+                <button type="button" class="chip" data-phmins="90">90分</button>
+              </div>
+              <div class="posture-hourly-btns">
+                <button type="button" class="btn btn-soft btn-xs" id="postureHourlyStartBtn">▶ スタート</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="postureHourlyResetBtn">リセット</button>
+                <label class="checkbox-label posture-hourly-repeat">
+                  <input type="checkbox" id="postureHourlyRepeat" checked />
+                  <span>🔁 くり返し</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <details class="posture-config-details">
+            <summary id="postureConfigSummary">⚙️ 種目・秒数をカスタマイズ（6種・各30秒・1セット）</summary>
+            <div class="tool-include-box posture-config-body">
+              <span class="tool-include-label">実施する体操（チェックを外すとタイマーから省けます）</span>
+              <div class="tool-include-checks" id="postureIncludeChecks">
+                <!-- Include checkboxes injected by JS -->
+              </div>
+              <div class="tool-config-row">
+                <label class="tool-cfg-item">
+                  <span>1種目</span>
+                  <input type="number" id="postureSecsInput" class="tool-num-input" min="10" max="180" step="5" value="30" />
+                  <span>秒</span>
+                </label>
+                <label class="tool-cfg-item">
+                  <span>セット数</span>
+                  <input type="number" id="postureSetsInput" class="tool-num-input" min="1" max="5" step="1" value="1" />
+                  <span>回</span>
+                </label>
+                <label class="tool-cfg-item">
+                  <span>休憩</span>
+                  <input type="number" id="postureRestInput" class="tool-num-input" min="0" max="30" step="1" value="3" />
+                  <span>秒</span>
+                </label>
+              </div>
+            </div>
+          </details>
+
+          <div class="tibet-toolbar">
+            <span class="quick-label" id="postureProgressText">姿勢リセット進捗：0 / 6</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-soft btn-xs" id="openPostureSimFromToolBtn">🪑 姿勢シミュレーター</button>
+              <button type="button" class="btn btn-soft btn-xs" id="openAutonomicGuideFromToolBtn">📖 仕組みガイド</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="postureResetBtn">進捗リセット</button>
+            </div>
+          </div>
+
           <div class="posture-step-list" id="postureStepList">
-            <!-- Interactive 4-step posture exercises injected by JS -->
+            <!-- Interactive posture exercise cards injected by JS -->
           </div>
 
           <div class="tibet-done-bar">
@@ -1231,7 +1283,7 @@
           </div>
 
           <!-- Home Sit-Break Timer (keeps running even if modal is closed) -->
-          <div class="toilet-timer-box tool-guide-timer">
+          <div class="toilet-timer-box tool-guide-timer" id="sitTimerBox">
             <div class="toilet-timer-top">
               <div>
                 <h3 class="toilet-timer-title">🏠 家の座りっぱなし防止（立ち上がりリセット）</h3>
@@ -1700,7 +1752,7 @@
           </div>
 
           <!-- 2. Upper Digestion Care (Missing Pillar) -->
-          <div class="guide-card">
+          <div class="guide-card" id="guideUpperDigestion">
             <h3>🔥 見落としがちな土台「上流の消化力ケア」5ルール</h3>
             <p class="ibs-sub-note">小腸に未消化物を残さないことが、悪玉菌の腐敗ガスやSIBO発酵を根本から減らす近道です。</p>
             <ul>
@@ -2073,10 +2125,10 @@
               </div>
             </div>
 
-            <div class="guide-card">
+            <div class="guide-card" id="guideAutonomicRhythm">
               <h3>🌿 1日の自律神経リズム行動（朝・昼・夜）</h3>
               <div class="sibo-compare-grid">
-                <div class="sibo-box sibo-small">
+                <div class="sibo-box sibo-small" id="guideAutonomicMorning">
                   <h4>🌅 朝：やさしく活動スイッチ</h4>
                   <ul>
                     <li>起床15分以内に<strong>朝日を浴びる</strong>（体内時計リセット）</li>
@@ -2092,7 +2144,7 @@
                     <li>吸うより<strong>吐く息を長く</strong>（4秒吸う→7〜8秒吐く）</li>
                   </ul>
                 </div>
-                <div class="sibo-box sibo-imo">
+                <div class="sibo-box sibo-imo" id="guideAutonomicNight">
                   <h4>🌙 夜：副交感神経へ切り替え</h4>
                   <ul>
                     <li>就寝90分前に<strong>ぬるめ入浴（38〜40℃・10〜15分）</strong></li>
@@ -2101,7 +2153,7 @@
                   </ul>
                 </div>
               </div>
-              <div class="sibo-loop-box" style="margin-top:8px;">
+              <div class="sibo-loop-box" id="guidePrivateTime" style="margin-top:8px;">
                 <strong>🕊️ 質の高い「プライベートタイム」のコツ（1日15〜30分から）</strong>
                 <p>SNSの比較や通知チェックは休んだつもりでも交感神経がONのままになりがちです。<strong>好きな音楽・読書・趣味・温かいお茶でぼーっとする</strong>など、「誰にも評価されない自分だけの時間」を罪悪感なく持つことが、脳と腸（腸脳相関）の緊張をほどく一番のリセットになります。</p>
               </div>
@@ -2260,30 +2312,55 @@
                   </ul>
                 </div>
               </div>
+              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" data-practice-posture-preset="hourly_quick">⏰ 1時間に1回・胸開き＆チンタック（約1分）を実践</button>
+                <button type="button" class="btn btn-soft btn-sm" data-practice-posture-preset="full">🧍 姿勢リセット体操（全6種）を実践</button>
+                <button type="button" class="btn btn-soft btn-sm" data-jump-asub="exercise">🤸 改善体操のやり方一覧を見る</button>
+              </div>
             </div>
           </div>
 
           <!-- Sub-panel 4: Reset Exercises & Action Links -->
           <div class="autonomic-subpanel" data-asubpanel="exercise" hidden>
-            <div class="guide-card">
+            <div class="guide-card" id="guidePostureExercises">
               <h3>🤸 猫背・ストレートネック改善＆自律神経リセット体操（1日1〜2分）</h3>
-              <p class="ibs-sub-note">全部まとめてやる必要はありません。デスクワークや勉強の合間に「いま硬い場所」を1つだけでも効果的です。</p>
-              <ul>
-                <li><strong>① 胸開き＆肩甲骨寄せ（W字ストレッチ）</strong>【猫背・呼吸】：肘を曲げてW字を作り、吸いながら胸を斜め上へ開いて肩甲骨を寄せる（5秒キープ→吐いて脱力×5回）。</li>
-                <li><strong>② あご引き＆首の後ろ伸ばし（チンタック）</strong>【スマホ首】：目線を水平にしたまま、あごを軽く後ろへ水平に引いて首の後ろを伸ばす（5秒×5回）。</li>
-                <li><strong>③ 坐骨で骨盤立て＋横隔膜ほぐし</strong>【お腹の張り】：椅子に深く座り坐骨で座面を押して骨盤を立て、みぞおち周りをやさしくさすりながら長く3回息を吐く。</li>
-                <li><strong>④ キャット＆カウ（背骨ゆらし体操）</strong>【背骨・自律神経】：四つん這い（または椅子で膝に手を置く）で、吐きながら背中を丸め、吸いながら胸を開く動きを5〜8往復。</li>
-                <li><strong>⑤ 首の付け根ほぐし＆バスタオル首枕</strong>【首の緊張】：後頭部と首の境目のくぼみに指の腹を当て、頭を軽く預けて10秒ずつゆるめる（強く揉まない）。就寝前に丸めたバスタオルを首の下に3分置くのも◎。</li>
+              <p class="ibs-sub-note">全部まとめてやる必要はありません。デスクワークや勉強の合間に「いま硬い場所」を1つだけでも効果的です。各種目の<strong>「▶ 実践」</strong>からタイマー＆動きガイドをすぐ起動できます。</p>
+              <ul class="guide-practice-list">
+                <li>
+                  <span><strong>① 胸開き＆肩甲骨寄せ（W字ストレッチ）</strong>【猫背・呼吸】：肘を曲げてW字を作り、吸いながら胸を斜め上へ開いて肩甲骨を寄せる（5秒キープ→吐いて脱力×5回）。</span>
+                  <button type="button" class="btn btn-soft btn-xs guide-step-practice-btn" data-practice-posture-step="0">▶ 実践</button>
+                </li>
+                <li>
+                  <span><strong>② あご引き＆深頸屈筋トレ（チンタック）</strong>【スマホ首】：目線を水平にしたまま、あごを軽く後ろへ水平に引いて首の後ろを伸ばす（5秒×5回）。</span>
+                  <button type="button" class="btn btn-soft btn-xs guide-step-practice-btn" data-practice-posture-step="1">▶ 実践</button>
+                </li>
+                <li>
+                  <span><strong>③ 坐骨で骨盤立て＋横隔膜ほぐし</strong>【お腹の張り】：椅子に深く座り坐骨で座面を押して骨盤を立て、みぞおち周りをやさしくさすりながら長く3回息を吐く。</span>
+                  <button type="button" class="btn btn-soft btn-xs guide-step-practice-btn" data-practice-posture-step="2">▶ 実践</button>
+                </li>
+                <li>
+                  <span><strong>④ キャット＆カウ（背骨ゆらし体操）</strong>【背骨・自律神経】：四つん這い（または椅子で膝に手を置く）で、吐きながら背中を丸め、吸いながら胸を開く動きを5〜8往復。</span>
+                  <button type="button" class="btn btn-soft btn-xs guide-step-practice-btn" data-practice-posture-step="3">▶ 実践</button>
+                </li>
+                <li>
+                  <span><strong>⑤ 首の付け根ほぐし＆バスタオル首枕</strong>【首の緊張】：後頭部と首の境目のくぼみに指の腹を当て、頭を軽く預けて10秒ずつゆるめる（強く揉まない）。就寝前に丸めたバスタオルを首の下に3分置くのも◎。</span>
+                  <button type="button" class="btn btn-soft btn-xs guide-step-practice-btn" data-practice-posture-step="4">▶ 実践</button>
+                </li>
+                <li>
+                  <span><strong>⑥ 座位ドローイン（骨盤を立てて支える体幹トレ）</strong>【骨盤支え体幹】：坐骨で骨盤を立てたまま鼻から吸い、口から細く吐きながらおへそを背骨へ薄く引き込み5〜10秒キープ×3回。</span>
+                  <button type="button" class="btn btn-soft btn-xs guide-step-practice-btn" data-practice-posture-step="5">▶ 実践</button>
+                </li>
               </ul>
               <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" id="openPostureToolFromGuideBtn">🧍 ケアツール「姿勢リセット体操（6種）」を実践</button>
+                <button type="button" class="btn btn-primary btn-sm" data-practice-posture-preset="hourly_quick">⏰ 「1時間に1回・胸開き＆チンタック」メニューを実践</button>
+                <button type="button" class="btn btn-primary btn-sm" id="openPostureToolFromGuideBtn">🧍 ケアツール「姿勢リセット体操（6種）」をまとめて実践</button>
                 <button type="button" class="btn btn-soft btn-sm" data-jump-gtab="posturesit">🎓 座り方マスター・シミュレーターへ</button>
                 <button type="button" class="btn btn-primary btn-sm" id="openWorkoutToolFromGuideBtn">💪 ケアツール「自律神経筋トレ」を実践</button>
                 <button type="button" class="btn btn-soft btn-sm" id="openBreatheToolFromGuideBtn">🫧 4-7-8 深呼吸タイマーを開く</button>
               </div>
             </div>
 
-            <div class="guide-card">
+            <div class="guide-card" id="guideWorkoutList">
               <h3>💪 自律神経に効く筋トレ＆仕上げ10種（呼吸を止めず無理なく）</h3>
               <ul>
                 <li><strong>① 腕立て伏せ（ひざつきOK）</strong>：胸と腕の血流を促し、猫背改善とセロトニン活性をサポート。</li>
@@ -2545,7 +2622,7 @@
                     <li>床に座るなら座布団を敷いた<strong>短時間の正座</strong></li>
                   </ul>
                 </div>
-                <div class="ps-scene-box">
+                <div class="ps-scene-box" id="guideToiletPosture">
                   <h4>🚽 トイレ（排便姿勢）</h4>
                   <ul>
                     <li>足台（15〜20cm目安）で<strong>膝を股関節より少し高く</strong></li>
@@ -2810,7 +2887,7 @@
                   <li><strong>感覚の誤作動を実況リセット</strong>：「出たかも…」と不安になったら「今は緊張で感覚が過敏なだけ」と心でつぶやき、黒板やノートへ意識を戻す。</li>
                 </ul>
               </div>
-              <div class="guide-card fodmap-good">
+              <div class="guide-card fodmap-good" id="guideAfterMealRule">
                 <h3>⏰ 昼休み・食後の5分ルール</h3>
                 <ul>
                   <li><strong>食後すぐのトイレリセット</strong>：午後の授業前に必ず一度トイレへ行き、座ってガスを抜いておく。</li>
@@ -2977,7 +3054,7 @@
         <div class="guide-panel" data-gpanel="recipes" hidden>
           <p class="guide-note"><strong>試すときの鉄則</strong>：一度にいろいろ始めると何が効いたか／合わなかったか分かりにくくなります。<strong>1つずつ・少量から</strong>試し、体調記録で自分のタイプとの相性を見極めましょう。</p>
 
-          <div class="guide-card">
+          <div class="guide-card" id="guideRecipeElectrolyte">
             <h3>💧 朝イチの水（常温・冷水・白湯）／自家製電解質ウォーター</h3>
             <ul>
               <li><strong>材料（200〜250ml）</strong>：<strong>手軽な常温水・冷たい水・人肌の白湯</strong>のいずれか ＋ 自然塩ほんのひとつまみ（約0.2g） ＋ 液体にがり <strong>1〜2滴</strong>（最初は必ず1滴から／水だけでもOK）</li>
@@ -2985,7 +3062,7 @@
               <li><strong>注意点</strong>：<strong>下痢型（IBS-D）・お腹が冷えやすい日・腹痛がある日</strong>は、冷たい水やにがりを避けて<strong>「常温水〜人肌の白湯のみ」</strong>にすると安心です。腎臓に持病がある場合はにがりを控え医師に相談してください。</li>
             </ul>
           </div>
-          <div class="guide-card">
+          <div class="guide-card" id="guideRecipeMisoshiru">
             <h3>🥣 みそ汁 × オリーブオイル（具材は1〜2種類からでOK）</h3>
             <p class="ibs-sub-note">毎日たくさん具を入れなくて大丈夫です。作る人の負担にならないよう、家にある低FODMAP具材を1〜2種類入れるだけでも十分に腸と自律神経のケアになります。</p>
             <ul>
@@ -3000,7 +3077,7 @@
               <li><strong>ねぎの青い部分</strong>：<br>✨ <strong>効能</strong>：白い部分と違い低FODMAPで安心。香り成分が体を温め、胃腸の巡りをサポートします（玉ねぎ・きのこ・ごぼうは張りやすいので控えめに）。</li>
             </ul>
           </div>
-          <div class="guide-card">
+          <div class="guide-card" id="guideRecipeDrinks">
             <h3>🍵 日中のおすすめ飲み物と効能（すべて無糖・ホット基本）</h3>
             <p class="ibs-sub-note">※ 飲み物だけでSIBOの細菌を完全に除菌することはできませんが、穏やかな抗菌・抗ガス作用やMMC（小腸のお掃除）・自律神経リラックスの後押しに役立ちます。</p>
             <ul>
@@ -3314,14 +3391,14 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=20261227v3"></script>
-  <script src="js/store.js?v=20261227v4"></script>
+  <script src="js/data.js?v=20261227v14"></script>
+  <script src="js/store.js?v=20261227v8"></script>
   <script src="js/timeline.js?v=20261225mmcfit"></script>
-  <script src="js/dashboard.js?v=20261227v3"></script>
+  <script src="js/dashboard.js?v=20261227v13"></script>
   <script src="js/animations.js?v=20261227v3"></script>
   <script src="js/mountain.js?v=20261227v3"></script>
-  <script src="js/modals.js?v=20261227v4"></script>
+  <script src="js/modals.js?v=20261227v16"></script>
   <script src="js/ibs_tools.js?v=20261225refined"></script>
-  <script src="js/app.js?v=20261227v3"></script>
+  <script src="js/app.js?v=20261227v15"></script>
 </body>
 </html>

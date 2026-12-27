@@ -7,7 +7,24 @@
 const selectedSelfChecks = new Set();
 let activeIbsDetailTab = "ibs_c";
 
-function openToolsTab(tabName = "breathe") {
+function scrollToModalSection(modalEl, sectionId) {
+  if (!modalEl || !sectionId) return;
+  const body = modalEl.querySelector(".modal-body");
+  const target = document.getElementById(sectionId);
+  if (!body || !target) return;
+  const reduceMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  requestAnimationFrame(() => {
+    const bodyRect = body.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const nextTop = Math.max(0, body.scrollTop + (targetRect.top - bodyRect.top) - 12);
+    body.scrollTo({ top: nextTop, behavior: reduceMotion ? "auto" : "smooth" });
+    target.classList.remove("section-jump-highlight");
+    void target.offsetWidth;
+    target.classList.add("section-jump-highlight");
+  });
+}
+
+function openToolsTab(tabName = "breathe", sectionId = null) {
   const openTabataDirect = tabName === "tabata";
   const resolvedTab = openTabataDirect ? "workout" : tabName;
   document.querySelectorAll("[data-ttab]").forEach((t) => {
@@ -18,6 +35,10 @@ function openToolsTab(tabName = "breathe") {
   });
   if (resolvedTab !== "breathe") stopBreathing(true);
   if (resolvedTab !== "posture") stopPostureTimer();
+  else {
+    syncPostureHabitButton();
+    renderPostureHourlyTimer();
+  }
   if (resolvedTab !== "workout") {
     stopWorkoutTimer();
     stopTabataTimer();
@@ -34,8 +55,9 @@ function openToolsTab(tabName = "breathe") {
   if (resolvedTab !== "toilet") stopToiletTimer();
   if (resolvedTab !== "guthypno" && typeof stopGutHypno === "function") stopGutHypno();
   const body = els.toolsModal?.querySelector(".modal-body");
-  if (body) body.scrollTop = 0;
+  if (body && !sectionId) body.scrollTop = 0;
   els.toolsModal.hidden = false;
+  if (sectionId) scrollToModalSection(els.toolsModal, sectionId);
   if (typeof ensureExerciseAnimLoop === "function") {
     ensureExerciseAnimLoop();
   }
@@ -55,13 +77,31 @@ function stopAllToolTimers() {
   if (typeof stopGutHypno === "function") stopGutHypno();
 }
 
-function openGuideTab(tabName) {
+function openGuideTab(tabName, subTab = null, sectionId = null) {
   document.querySelectorAll("[data-gtab]").forEach((t) => {
     t.classList.toggle("active", t.dataset.gtab === tabName);
   });
   document.querySelectorAll("[data-gpanel]").forEach((p) => {
     p.hidden = p.dataset.gpanel !== tabName;
   });
+  if (subTab) {
+    const subAttrMap = {
+      autonomic: ["asub", "asubpanel"],
+      posturesit: ["pssub", "pssubpanel"],
+      roadmap: ["rsub", "rsubpanel"],
+      schoolgas: ["sgsub", "sgsubpanel"]
+    };
+    const pair = subAttrMap[tabName];
+    if (pair) {
+      const [btnAttr, panelAttr] = pair;
+      document.querySelectorAll(`[data-${btnAttr}]`).forEach((b) => {
+        b.classList.toggle("active", b.dataset[btnAttr] === subTab);
+      });
+      document.querySelectorAll(`[data-${panelAttr}]`).forEach((p) => {
+        p.hidden = p.dataset[panelAttr] !== subTab;
+      });
+    }
+  }
   if (tabName === "ibstype") {
     activeIbsDetailTab = getIbsType();
     renderIbsGuidePanel();
@@ -71,8 +111,9 @@ function openGuideTab(tabName) {
     renderFodmapChallenge();
   }
   const body = els.guideModal?.querySelector(".modal-body");
-  if (body) body.scrollTop = 0;
+  if (body && !sectionId) body.scrollTop = 0;
   els.guideModal.hidden = false;
+  if (sectionId) scrollToModalSection(els.guideModal, sectionId);
 }
 
 function applyIbsType(typeKey) {
@@ -1062,17 +1103,84 @@ function loadTimerCfg(storageKey, defaults) {
   return { ...defaults };
 }
 
+const POSTURE_PRESETS = {
+  hourly_quick: {
+    label: "⏰ 1時間に1回・胸開き＆チンタック",
+    enabled: [true, true, false, false, false, false],
+    secs: 30,
+    sets: 1,
+    rest: 3
+  },
+  neck_focus: {
+    label: "📱 スマホ首・首肩集中",
+    enabled: [true, true, false, false, true, false],
+    secs: 30,
+    sets: 1,
+    rest: 3
+  },
+  full: {
+    label: "🧍 姿勢リセット全6種（フル）",
+    enabled: [true, true, true, true, true, true],
+    secs: 30,
+    sets: 1,
+    rest: 3
+  }
+};
+
 let postureEnabled = loadEnabledFlags(POSTURE_ENABLED_KEY, POSTURE_STEPS.length);
 let postureCfg = loadTimerCfg(POSTURE_CFG_KEY, { secs: 30, sets: 1, rest: 3 });
 postureCfg.secs = clampInt(postureCfg.secs, 10, 180, 30);
 postureCfg.sets = clampInt(postureCfg.sets, 1, 5, 1);
 postureCfg.rest = clampInt(postureCfg.rest, 0, 30, 3);
+const _savedPosturePreset = safeGetStorage(POSTURE_PRESET_KEY);
+let posturePreset = (_savedPosturePreset && (POSTURE_PRESETS[_savedPosturePreset] || _savedPosturePreset === "custom"))
+  ? _savedPosturePreset
+  : (postureEnabled.every(Boolean) ? "full" : "custom");
 let postureDone = new Set();
 let postureStepIdx = 0;
 let postureCurrentSet = 1;
 let postureIsRest = false;
 let postureRemainSecs = postureCfg.secs;
 let postureTimerId = null;
+
+function renderPosturePresets() {
+  const bar = els.posturePresetBar;
+  if (!bar) return;
+  bar.querySelectorAll("[data-posture-preset]").forEach((btn) => {
+    const isActive = btn.dataset.posturePreset === posturePreset;
+    btn.classList.toggle("is-active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+function applyPosturePreset(presetKey, silent = false) {
+  const preset = POSTURE_PRESETS[presetKey];
+  if (!preset) return;
+  stopPostureTimer();
+  posturePreset = presetKey;
+  postureEnabled = preset.enabled.slice();
+  postureCfg = { secs: preset.secs, sets: preset.sets, rest: preset.rest };
+  safeSetStorage(POSTURE_PRESET_KEY, presetKey);
+  safeSetStorage(POSTURE_ENABLED_KEY, JSON.stringify(postureEnabled));
+  safeSetStorage(POSTURE_CFG_KEY, JSON.stringify(postureCfg));
+  syncPostureCfgInputs();
+  postureCurrentSet = 1;
+  postureIsRest = false;
+  const firstIdx = getFirstEnabledPostureIdx(0);
+  postureStepIdx = firstIdx === -1 ? 0 : firstIdx;
+  postureRemainSecs = postureCfg.secs;
+  renderPosturePresets();
+  renderPostureTimer();
+  renderPostureSteps();
+  if (!silent) {
+    showToast(`${preset.label}メニューに切り替えました`);
+  }
+}
+
+function openPosturePreset(presetKey) {
+  applyPosturePreset(presetKey, true);
+  openToolsTab("posture");
+}
 
 function syncPostureCfgInputs() {
   if (els.postureSecsInput) els.postureSecsInput.value = String(postureCfg.secs);
@@ -1123,7 +1231,10 @@ function renderPostureIncludeChecks() {
     cb.checked = postureEnabled[idx];
     cb.addEventListener("change", () => {
       postureEnabled[idx] = cb.checked;
+      posturePreset = "custom";
+      safeSetStorage(POSTURE_PRESET_KEY, "custom");
       safeSetStorage(POSTURE_ENABLED_KEY, JSON.stringify(postureEnabled));
+      renderPosturePresets();
       if (!postureEnabled[postureStepIdx]) {
         const nextIdx = getFirstEnabledPostureIdx(postureStepIdx + 1);
         const fallbackIdx = nextIdx !== -1 ? nextIdx : getFirstEnabledPostureIdx(0);
@@ -1146,8 +1257,52 @@ function renderPostureIncludeChecks() {
   });
 }
 
+function renderPostureStepPills() {
+  const wrap = els.postureStepPills;
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  POSTURE_STEPS.forEach((step, idx) => {
+    if (!postureEnabled[idx]) return;
+    const isDone = postureDone.has(step.id);
+    const isCurrent = idx === postureStepIdx;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `posture-step-pill${isCurrent ? " is-active" : ""}${isDone ? " is-done" : ""}`;
+    btn.textContent = `${isDone ? "✓ " : ""}${step.shortLabel}`;
+    btn.title = `${step.title} に移動`;
+    btn.addEventListener("click", () => {
+      stopPostureTimer();
+      postureStepIdx = idx;
+      postureIsRest = false;
+      postureRemainSecs = postureCfg.secs;
+      renderPostureTimer();
+      renderPostureSteps();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderPostureConfigSummary() {
+  if (!els.postureConfigSummary) return;
+  const enabledCount = postureEnabled.filter(Boolean).length;
+  els.postureConfigSummary.textContent = `⚙️ 種目・秒数をカスタマイズ（現在：${enabledCount}種・各${postureCfg.secs}秒・${postureCfg.sets}セット）`;
+}
+
+function syncPostureHabitButton() {
+  const btn = els.postureMarkHabitBtn;
+  if (!btn) return;
+  const day = getDayData();
+  const isDone = Boolean(day?.habits?.neck_posture);
+  btn.classList.toggle("is-completed", isDone);
+  btn.textContent = isDone
+    ? "✓ 今日の習慣「猫背・ストレートネックリセット」は完了済み✨"
+    : "✅ 今日の習慣「猫背・ストレートネックリセット」を完了にする";
+}
+
 function renderPostureTimer() {
   if (!els.postureTimerDisplay) return;
+  renderPostureConfigSummary();
+  renderPostureStepPills();
   const enabledCount = postureEnabled.filter(Boolean).length;
   if (enabledCount === 0) {
     els.postureTimerDisplay.textContent = "--:--";
@@ -1234,12 +1389,34 @@ function resetPostureTimer() {
   renderPostureSteps();
 }
 
+function openPostureToolAtStep(stepIdx) {
+  if (typeof stepIdx === "number" && stepIdx >= 0 && stepIdx < POSTURE_STEPS.length) {
+    if (!postureEnabled[stepIdx]) {
+      postureEnabled[stepIdx] = true;
+      posturePreset = "custom";
+      safeSetStorage(POSTURE_PRESET_KEY, "custom");
+      safeSetStorage(POSTURE_ENABLED_KEY, JSON.stringify(postureEnabled));
+      renderPosturePresets();
+      renderPostureIncludeChecks();
+    }
+    stopPostureTimer();
+    postureStepIdx = stepIdx;
+    postureCurrentSet = 1;
+    postureIsRest = false;
+    postureRemainSecs = postureCfg.secs;
+    renderPostureTimer();
+    renderPostureSteps();
+  }
+  openToolsTab("posture");
+}
+
 function nextPostureStep() {
   const first = getFirstEnabledPostureIdx(0);
   if (first === -1) {
     showToast("実施する体操を1つ以上チェックしてください");
     return;
   }
+  if (typeof unlockAudioCtx === "function") unlockAudioCtx();
   const wasRunning = Boolean(postureTimerId);
   postureIsRest = false;
   const nextIdx = getFirstEnabledPostureIdx(postureStepIdx + 1);
@@ -1270,7 +1447,9 @@ function togglePostureTimer() {
     showToast("実施する体操を1つ以上チェックしてください");
     return;
   }
-  if (postureRemainSecs <= 0) {
+  if (typeof unlockAudioCtx === "function") unlockAudioCtx();
+  const allEnabledDone = POSTURE_STEPS.every((s, i) => !postureEnabled[i] || postureDone.has(s.id));
+  if (postureRemainSecs <= 0 || allEnabledDone) {
     postureDone.clear();
   }
   if (!postureEnabled[postureStepIdx] || postureRemainSecs <= 0) {
@@ -1306,10 +1485,24 @@ function togglePostureTimer() {
           stopPostureTimer();
           postureRemainSecs = 0;
           const enabledCount = postureEnabled.filter(Boolean).length;
+          const day = getDayData();
+          day.postureResetCount = (day.postureResetCount || 0) + 1;
+          const wasChecked = Boolean(day.habits.neck_posture);
+          day.habits.neck_posture = true;
+          saveStore();
+          renderHabits();
+          renderBarometerAndScore();
+          renderCalendar();
+          renderBalanceAndAdvice();
+          renderNowBanner();
+          renderPostureHourlyTimer();
           if (els.postureTimerTitle) els.postureTimerTitle.textContent = `✨ 姿勢リセット体操（${enabledCount}種×${postureCfg.sets}セット）完了！`;
-          if (els.postureTimerMsg) els.postureTimerMsg.textContent = "お疲れさまでした！下のボタンで今日の習慣を完了にできます。";
+          if (els.postureTimerMsg) els.postureTimerMsg.textContent = `お疲れさまでした！本日 ${day.postureResetCount}回目のリセット完了です。`;
           renderPostureSteps();
-          showToast(`姿勢リセット体操（${enabledCount}種）完了！呼吸とお腹が軽くなりました🧍✨`);
+          showToast(wasChecked
+            ? `姿勢リセット体操（${enabledCount}種）完了！本日 ${day.postureResetCount}回目です🧍✨`
+            : `姿勢リセット体操（${enabledCount}種）完了！習慣「猫背・ストレートネックリセット」も自動チェックしました🧍✨`
+          );
           return;
         }
         if (postureCfg.rest > 0) {
@@ -1336,6 +1529,9 @@ function togglePostureTimer() {
 
 function renderPostureSteps() {
   renderPostureIncludeChecks();
+  renderPostureConfigSummary();
+  renderPostureStepPills();
+  syncPostureHabitButton();
   const list = els.postureStepList;
   if (!list) return;
   list.innerHTML = "";
@@ -1347,8 +1543,11 @@ function renderPostureSteps() {
       : "姿勢リセット進捗：実施項目なし";
   }
 
+  const hideExcluded = posturePreset !== "full" && posturePreset !== "custom";
+
   POSTURE_STEPS.forEach((step, idx) => {
     const isEnabled = postureEnabled[idx];
+    if (hideExcluded && !isEnabled) return;
     const isDone = isEnabled && postureDone.has(step.id);
     const isCurrent = isEnabled && Boolean(postureTimerId) && !postureIsRest && idx === postureStepIdx;
     const card = document.createElement("button");
@@ -5746,6 +5945,118 @@ function toggleSitTimer() {
     }
   }, 1000);
   renderSitTimer();
+}
+
+// Hourly Chest-Open & Chin-Tuck Reminder Timer (default 60 min, wall-clock accurate even in background tabs)
+let postureHourlyTotalSecs = 60 * 60;
+let postureHourlyRemainSecs = postureHourlyTotalSecs;
+let postureHourlyEndAt = 0;
+let postureHourlyTimerId = null;
+
+function renderPostureHourlyTimer() {
+  if (!els.postureHourlyTimerDisplay) return;
+  const clockStr = formatTimerClock(postureHourlyRemainSecs);
+  els.postureHourlyTimerDisplay.textContent = clockStr;
+  if (els.postureHourlyTimerBar) {
+    els.postureHourlyTimerBar.style.width = `${Math.round((postureHourlyRemainSecs / Math.max(1, postureHourlyTotalSecs)) * 100)}%`;
+  }
+  if (els.postureHourlyStartBtn) {
+    els.postureHourlyStartBtn.textContent = postureHourlyTimerId ? "⏸ 一時停止" : "▶ スタート";
+  }
+  if (els.postureHourlyCountBadge) {
+    const day = getDayData();
+    const count = day?.postureResetCount || 0;
+    els.postureHourlyCountBadge.textContent = `本日 ${count}回実践`;
+    els.postureHourlyCountBadge.classList.toggle("has-count", count > 0);
+  }
+  if (els.postureHourlyLivePill) {
+    els.postureHourlyLivePill.hidden = !postureHourlyTimerId;
+    if (postureHourlyTimerId) {
+      els.postureHourlyLivePill.textContent = `🧍 胸開き・あご引き ${clockStr}`;
+    }
+  }
+}
+
+function stopPostureHourlyTimer() {
+  if (postureHourlyTimerId) {
+    if (postureHourlyEndAt > 0) {
+      postureHourlyRemainSecs = Math.max(0, Math.ceil((postureHourlyEndAt - Date.now()) / 1000));
+    }
+    clearInterval(postureHourlyTimerId);
+    postureHourlyTimerId = null;
+    postureHourlyEndAt = 0;
+  }
+  renderPostureHourlyTimer();
+}
+
+function formatPostureHourlyIntervalLabel() {
+  const mins = Math.round(postureHourlyTotalSecs / 60);
+  return mins === 60 ? "1時間" : `${mins}分`;
+}
+
+function resetPostureHourlyTimer(mins = null) {
+  stopPostureHourlyTimer();
+  if (mins !== null) {
+    postureHourlyTotalSecs = mins * 60;
+  }
+  postureHourlyRemainSecs = postureHourlyTotalSecs;
+  if (els.postureHourlyTimerMsg) {
+    const label = formatPostureHourlyIntervalLabel();
+    els.postureHourlyTimerMsg.textContent = `起動しておくと${label}ごとにチャイムでお知らせし、「胸開き＆チンタック（約1分）」をすぐ実践できます（画面を閉じても継続）。`;
+  }
+  renderPostureHourlyTimer();
+}
+
+function tickPostureHourlyTimer() {
+  if (!postureHourlyTimerId) return;
+  postureHourlyRemainSecs = Math.max(0, Math.ceil((postureHourlyEndAt - Date.now()) / 1000));
+  renderPostureHourlyTimer();
+  if (postureHourlyRemainSecs <= 0) {
+    const label = formatPostureHourlyIntervalLabel();
+    playGentleChime();
+    applyPosturePreset("hourly_quick", true);
+    if (typeof Notification !== "undefined" && Notification.permission === "granted" && safeGetStorage(NOTIFY_KEY) === "on") {
+      try {
+        new Notification("⏰ 胸開き＆チンタックの時間です", {
+          body: `${label}経過しました！約1分の胸開き＆チンタックで猫背・スマホ首をリセットしましょう。`
+        });
+      } catch {
+        // Ignore notification failure
+      }
+    }
+    showToast(`⏰ ${label}経過！胸開き＆チンタック（約1分）で猫背・スマホ首をリセットしましょう🧍`);
+    const shouldRepeat = Boolean(els.postureHourlyRepeat && els.postureHourlyRepeat.checked);
+    if (shouldRepeat) {
+      postureHourlyRemainSecs = postureHourlyTotalSecs;
+      postureHourlyEndAt = Date.now() + postureHourlyTotalSecs * 1000;
+      if (els.postureHourlyTimerMsg) {
+        els.postureHourlyTimerMsg.textContent = `✨ 時間です！上の「▶ スタート」で胸開き＆チンタックを実践しましょう（次の${label}を自動計測中）。`;
+      }
+      renderPostureHourlyTimer();
+    } else {
+      stopPostureHourlyTimer();
+      if (els.postureHourlyTimerMsg) {
+        els.postureHourlyTimerMsg.textContent = "✨ 時間です！上の「▶ スタート」で胸開き＆チンタック（約1分）を実践しましょう。";
+      }
+    }
+  }
+}
+
+function togglePostureHourlyTimer() {
+  if (postureHourlyTimerId) {
+    stopPostureHourlyTimer();
+    return;
+  }
+  if (postureHourlyRemainSecs <= 0) {
+    postureHourlyRemainSecs = postureHourlyTotalSecs;
+  }
+  if (typeof unlockAudioCtx === "function") unlockAudioCtx();
+  postureHourlyEndAt = Date.now() + postureHourlyRemainSecs * 1000;
+  if (els.postureHourlyTimerMsg) {
+    els.postureHourlyTimerMsg.textContent = "計測中（別タブ作業中でも正確に計測します）。時間になったらチャイムでお知らせします🧍";
+  }
+  postureHourlyTimerId = setInterval(tickPostureHourlyTimer, 1000);
+  renderPostureHourlyTimer();
 }
 
 // --- Morning Toilet 5-Minute Timer ---
