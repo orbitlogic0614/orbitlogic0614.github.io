@@ -52,6 +52,29 @@ const EXERCISE_ANIM_META = {
   overhead_stretch: { label: "手を上げて背伸び",                tip: "吸いながら伸び、吐いてストンと脱力" },
   neck_train:       { label: "首トレ＆ストレッチ",              tip: "お尻に手を添え肩を下げて上を向く" },
 
+  // Tabata HIIT (5)
+  tabata_dash:      { label: "その場もも上げ全力ダッシュ",      tip: "腕を大きく振り、太ももを高く上げてその場で全力ダッシュ" },
+  tabata_knee:      { label: "ハイニー（その場もも上げ）",      tip: "腕を振り、背筋を伸ばして太ももを高くテンポよく上げる" },
+  tabata_climber:   { label: "マウンテンクライマー",            tip: "プランク姿勢で左右の膝をテンポよく胸へ引き寄せる" },
+  tabata_jack:      { label: "ジャンピングジャック",            tip: "手足をリズムよく開閉（低衝撃なら片足ステップでOK）" },
+  tabata_burpee:    { label: "簡易バーピー（ジャンプ任意）",    tip: "しゃがむ→足を後ろへ→戻して立つ（背伸びでもOK）" },
+
+  // IBS & Full-Body Flexibility Stretches (10)
+  ibs_gas_hug:       { label: "ガス抜き抱え（右→左→両膝）",     tip: "仰向けで右膝→左膝→両膝の順に胸へやさしく抱える" },
+  ibs_twist:         { label: "仰向けワニのポーズ（腸ひねり）",   tip: "吐く息で両膝をゆっくり左右へ倒し、お腹と腰をゆるめる" },
+  ibs_cat_cow:       { label: "キャット＆カウ（背骨波打ち）",     tip: "吸って胸を開き、吐いておへそを覗き込むように丸める" },
+  ibs_shoulder_open: { label: "肩・胸ひらき（糸通しストレッチ）", tip: "四つん這いから片腕を胸の下へ通し、肩と胸郭をほぐす" },
+  ibs_happy_baby:    { label: "ハッピーベイビー（股関節ゆるめ）", tip: "仰向けで両膝を大きく開き、股関節と骨盤底を脱力" },
+  ibs_quad_hip:      { label: "腸腰筋＆前もも伸ばし（ローランジ）", tip: "片膝立ちで骨盤を前へスライドし、股関節前と前ももを伸ばす" },
+  ibs_hamstring:     { label: "太もも裏（ハムストリングス）伸ばし", tip: "片脚を前へ伸ばし、背筋を保ったまま股関節から前傾" },
+  ibs_achilles:      { label: "アキレス腱＆ふくらはぎ伸ばし",     tip: "後ろ脚のかかとを床につけ、ふくらはぎとアキレス腱を伸ばす" },
+  ibs_prone_roll:    { label: "うつ伏せゴロゴロ（重力ガス抜き）", tip: "うつ伏せで力を抜き、腰を左右へゆっくりゆらゆら揺らす" },
+  ibs_butterfly:     { label: "仰向けバタフライ＋長い吐く息",     tip: "足裏を合わせて膝を開き、おへそに手を当てて長く吐く" },
+
+  // General Full-Body Stretches (additional 2)
+  std_arm_cross:     { label: "腕クロス・肩うら伸ばし",           tip: "片腕を胸の前へ伸ばし、反対の腕で抱えて肩うらを伸ばす" },
+  std_straddle:      { label: "開脚ストレッチ（内もも・股関節）",  tip: "両脚を無理なく開き、背筋を伸ばして前へじんわり前傾" },
+
   // Tibetan Rites (5)
   tibet_1:          { label: "第1の儀式（右回りの回転）",        tip: "両腕を広げて時計回りにゆっくり" },
   tibet_2:          { label: "第2の儀式（仰向け脚上げ）",        tip: "吸って頭と脚を上げ、吐いて下ろす" },
@@ -938,6 +961,486 @@ function computeExerciseFrame(animId, elapsedSec, state, phase, phaseBlend) {
         ring: { cx: 112, cy: 42, r: exLerp(5, 11, k), opacity: exLerp(0.14, 0.48, k) },
         arrow: k > 0.35 ? "M 127 30 L 135 22 M 130 22 L 135 22 L 135 27" : "",
         motionCue: k > 0.5 ? "肩を下げ、あごを上げて首の前を伸ばす" : "ゆっくり正面へ戻してリラックス"
+      };
+    }
+
+    // ========================================================
+    // 2b. TABATA HIIT (5)
+    // ========================================================
+    case "tabata_dash": {
+      const k = exPingPong(elapsedSec, 0.72, 0.06);
+      const liftR = {
+        head: [112, 26], headR: 10.5,
+        spine: [[107, 74], [109, 58], [112, 42]],
+        legL: [[107, 74], [108, 96], [106, 118]],
+        legR: [[107, 74], [134, 65], [128, 91]],
+        armL: [[112, 46], [125, 57], [138, 44]],
+        armR: [[109, 46], [95, 59], [85, 69]]
+      };
+      const liftL = {
+        head: [112, 26], headR: 10.5,
+        spine: [[107, 74], [109, 58], [112, 42]],
+        legR: [[107, 74], [108, 96], [106, 118]],
+        legL: [[107, 74], [134, 65], [128, 91]],
+        armR: [[112, 46], [125, 57], [138, 44]],
+        armL: [[109, 46], [95, 59], [85, 69]]
+      };
+      const p = exInterpPose(liftR, liftL, k);
+      return {
+        ...p,
+        facing: 1,
+        floor: true,
+        motionCue: "腕を大きく振り、太ももを高く上げてその場で全力ダッシュ"
+      };
+    }
+
+    case "tabata_knee": {
+      const k = exPingPong(elapsedSec, 1.1, 0.08);
+      const liftR = {
+        head: [110, 26], headR: 10.5,
+        spine: [[108, 74], [109, 58], [110, 42]],
+        legL: [[108, 74], [109, 96], [108, 118]],
+        legR: [[108, 74], [131, 69], [126, 94]],
+        armL: [[110, 46], [122, 58], [134, 48]],
+        armR: [[108, 46], [96, 60], [88, 70]]
+      };
+      const liftL = {
+        head: [110, 26], headR: 10.5,
+        spine: [[108, 74], [109, 58], [110, 42]],
+        legR: [[108, 74], [109, 96], [108, 118]],
+        legL: [[108, 74], [131, 69], [126, 94]],
+        armR: [[110, 46], [122, 58], [134, 48]],
+        armL: [[108, 46], [96, 60], [88, 70]]
+      };
+      const p = exInterpPose(liftR, liftL, k);
+      return {
+        ...p,
+        facing: 1,
+        floor: true,
+        motionCue: "背筋を伸ばし、腕を振ってテンポよくもも上げ"
+      };
+    }
+
+    case "tabata_climber": {
+      const k = exPingPong(elapsedSec, 1.0, 0.08);
+      const kneeR = {
+        head: [163, 68], headR: 10,
+        spine: [[96, 98], [122, 88], [146, 78]],
+        legL: [[96, 98], [74, 107], [52, 116]],
+        legR: [[96, 98], [123, 102], [110, 115]],
+        armL: [[146, 78], [146, 98], [148, 116]],
+        armR: [[142, 80], [142, 99], [144, 116]]
+      };
+      const kneeL = {
+        head: [163, 68], headR: 10,
+        spine: [[96, 98], [122, 88], [146, 78]],
+        legR: [[96, 98], [74, 107], [52, 116]],
+        legL: [[96, 98], [123, 102], [110, 115]],
+        armL: [[146, 78], [146, 98], [148, 116]],
+        armR: [[142, 80], [142, 99], [144, 116]]
+      };
+      const p = exInterpPose(kneeR, kneeL, k);
+      return {
+        ...p,
+        facing: 1,
+        mat: true,
+        motionCue: "体幹を安定させ、左右の膝をリズムよく胸へ引き寄せる"
+      };
+    }
+
+    case "tabata_jack": {
+      const k = exPingPong(elapsedSec, 1.2, 0.1);
+      const closed = {
+        head: [110, 29], headR: 10.5,
+        spine: [[110, 77], [110, 61], [110, 45]],
+        legL: [[106, 77], [105, 97], [104, 118]],
+        legR: [[114, 77], [115, 97], [116, 118]],
+        armL: [[100, 48], [94, 65], [92, 81]],
+        armR: [[120, 48], [126, 65], [128, 81]]
+      };
+      const open = {
+        head: [110, 25], headR: 10.5,
+        spine: [[110, 73], [110, 57], [110, 41]],
+        legL: [[105, 73], [92, 95], [82, 118]],
+        legR: [[115, 73], [128, 95], [138, 118]],
+        armL: [[100, 44], [84, 30], [98, 15]],
+        armR: [[120, 44], [136, 30], [122, 15]]
+      };
+      const p = exInterpPose(closed, open, k);
+      return {
+        ...p,
+        torsoWidth: 19,
+        frontView: true,
+        floor: true,
+        motionCue: k > 0.5 ? "パッと手足を開いて大きく呼吸" : "リズミカルに閉じる（片足ステップでもOK）"
+      };
+    }
+
+    case "tabata_burpee": {
+      const u = (((elapsedSec % 2.8) + 2.8) % 2.8) / 2.8;
+      const stand = {
+        head: [112, 24], headR: 10,
+        spine: [[110, 70], [111, 54], [112, 39]],
+        legL: [[110, 70], [112, 94], [110, 118]],
+        legR: [[106, 70], [108, 94], [106, 118]],
+        armL: [[112, 41], [114, 24], [116, 10]],
+        armR: [[110, 41], [108, 24], [106, 10]]
+      };
+      const crouch = {
+        head: [128, 72], headR: 10,
+        spine: [[96, 98], [108, 90], [120, 82]],
+        legL: [[96, 98], [118, 95], [112, 117]],
+        legR: [[93, 98], [114, 95], [108, 117]],
+        armL: [[120, 82], [127, 99], [130, 117]],
+        armR: [[118, 83], [124, 100], [127, 117]]
+      };
+      const plankPose = {
+        head: [162, 70], headR: 10,
+        spine: [[96, 98], [122, 89], [146, 80]],
+        legL: [[96, 98], [75, 107], [54, 117]],
+        legR: [[99, 99], [79, 108], [60, 117]],
+        armL: [[146, 80], [146, 98], [148, 117]],
+        armR: [[142, 81], [142, 99], [144, 117]]
+      };
+      let p;
+      let cue;
+      if (u < 0.25) {
+        p = exInterpPose(stand, crouch, exEase(u / 0.25));
+        cue = "しゃがんで両手を床につく";
+      } else if (u < 0.52) {
+        p = exInterpPose(crouch, plankPose, exEase((u - 0.25) / 0.27));
+        cue = "足を後ろへ伸ばしてプランク姿勢";
+      } else if (u < 0.76) {
+        p = exInterpPose(plankPose, crouch, exEase((u - 0.52) / 0.24));
+        cue = "足を戻して立ち上がる準備";
+      } else {
+        p = exInterpPose(crouch, stand, exEase((u - 0.76) / 0.24));
+        cue = "吐きながら伸び上がる（背伸びor小ジャンプ）";
+      }
+      return {
+        ...p,
+        facing: 1,
+        mat: true,
+        motionCue: cue
+      };
+    }
+
+    // ========================================================
+    // 2c. IBS & FULL-BODY FLEXIBILITY STRETCHES (10)
+    // ========================================================
+    case "ibs_gas_hug": {
+      const k = exPingPong(elapsedSec, 4.2, 0.2);
+      const open = {
+        head: [48, 106], headR: 10,
+        spine: [[108, 111], [86, 110], [64, 108]],
+        legL: [[108, 111], [140, 112], [172, 114]],
+        legR: [[108, 111], [132, 92], [154, 113]],
+        armL: [[66, 108], [88, 104], [112, 100]]
+      };
+      const hug = {
+        head: [48, 106], headR: 10,
+        spine: [[108, 111], [86, 110], [64, 108]],
+        legL: [[108, 111], [140, 112], [172, 114]],
+        legR: [[108, 111], [94, 78], [116, 86]],
+        armL: [[66, 108], [84, 92], [96, 80]]
+      };
+      const p = exInterpPose(open, hug, k);
+      return {
+        ...p,
+        facing: 1,
+        mat: true,
+        ring: { cx: 92, cy: 102, r: exLerp(7, 13, k), opacity: exLerp(0.18, 0.45, k) },
+        motionCue: k > 0.5 ? "吐く息：膝を胸へやさしく引き寄せる（右→左→両膝）" : "吸う息：少しゆるめてお腹をふわっと広げる"
+      };
+    }
+
+    case "ibs_twist": {
+      const k = exPingPong(elapsedSec, 4.8, 0.2);
+      const center = {
+        head: [48, 107], headR: 10,
+        spine: [[108, 112], [86, 111], [64, 109]],
+        legL: [[108, 112], [126, 82], [146, 113]],
+        legR: [[108, 112], [122, 84], [142, 113]],
+        armL: [[64, 109], [52, 92], [44, 78]]
+      };
+      const twisted = {
+        head: [48, 107], headR: 10,
+        spine: [[108, 112], [86, 111], [64, 109]],
+        legL: [[108, 112], [134, 102], [158, 114]],
+        legR: [[108, 112], [132, 95], [154, 109]],
+        armL: [[64, 109], [50, 95], [40, 84]]
+      };
+      const p = exInterpPose(center, twisted, k);
+      return {
+        ...p,
+        facing: 1,
+        mat: true,
+        ring: { cx: 98, cy: 107, r: exLerp(6, 12, k), opacity: exLerp(0.16, 0.44, k) },
+        motionCue: k > 0.5 ? "吐く息：両膝をゆっくり倒してお腹と腰をひねる" : "吸う息：中央へ戻して反対側へ"
+      };
+    }
+
+    case "ibs_cat_cow": {
+      const k = exPingPong(elapsedSec, 4.4, 0.18);
+      const cow = {
+        head: [158, 63], headR: 10,
+        spine: [[86, 82], [116, 89], [144, 74]],
+        legL: [[86, 82], [86, 114], [60, 115]],
+        armL: [[144, 74], [145, 95], [146, 115]]
+      };
+      const cat = {
+        head: [154, 83], headR: 10,
+        spine: [[86, 84], [116, 62], [144, 76]],
+        legL: [[86, 84], [86, 114], [60, 115]],
+        armL: [[144, 76], [145, 96], [146, 115]]
+      };
+      const p = exInterpPose(cow, cat, k);
+      return {
+        ...p,
+        facing: 1,
+        mat: true,
+        arrow: k > 0.5 ? "M 116 54 L 116 42 M 112 46 L 116 42 L 120 46" : "M 116 96 L 116 106 M 112 102 L 116 106 L 120 102",
+        motionCue: k > 0.5 ? "吐く息：おへそを覗き込むように背中を丸める" : "吸う息：胸を軽く開いて目線を前へ"
+      };
+    }
+
+    case "ibs_shoulder_open": {
+      const k = exPingPong(elapsedSec, 4.6, 0.22);
+      const start = {
+        head: [156, 70], headR: 10,
+        spine: [[84, 82], [114, 80], [142, 76]],
+        legL: [[84, 82], [84, 114], [58, 115]],
+        armL: [[142, 76], [144, 96], [146, 115]],
+        armR: [[138, 77], [150, 56], [160, 38]]
+      };
+      const thread = {
+        head: [152, 102], headR: 10,
+        spine: [[84, 82], [114, 90], [140, 100]],
+        legL: [[84, 82], [84, 114], [58, 115]],
+        armL: [[140, 100], [156, 106], [170, 114]],
+        armR: [[138, 100], [118, 109], [98, 114]]
+      };
+      const p = exInterpPose(start, thread, k);
+      return {
+        ...p,
+        facing: 1,
+        mat: true,
+        ring: { cx: 140, cy: 96, r: exLerp(6, 12, k), opacity: exLerp(0.16, 0.46, k) },
+        motionCue: k > 0.5 ? "吐く息：片腕を胸の下へ通し、肩と肩甲骨をじんわり伸ばす" : "吸う息：胸を開いて呼吸を深く入れる"
+      };
+    }
+
+    case "ibs_happy_baby": {
+      const k = exPingPong(elapsedSec, 4.4, 0.2);
+      const rest = {
+        head: [110, 34], headR: 10.5,
+        torsoWidth: 22,
+        spine: [[110, 78], [110, 63], [110, 48]],
+        legL: [[102, 78], [82, 86], [76, 62]],
+        legR: [[118, 78], [138, 86], [144, 62]],
+        armL: [[98, 52], [84, 62], [77, 64]],
+        armR: [[122, 52], [136, 62], [143, 64]]
+      };
+      const open = {
+        head: [110, 34], headR: 10.5,
+        torsoWidth: 22,
+        spine: [[110, 78], [110, 63], [110, 48]],
+        legL: [[102, 78], [72, 92], [68, 66]],
+        legR: [[118, 78], [148, 92], [152, 66]],
+        armL: [[98, 52], [80, 64], [70, 67]],
+        armR: [[122, 52], [140, 64], [150, 67]]
+      };
+      const p = exInterpPose(rest, open, k);
+      return {
+        ...p,
+        frontView: true,
+        mat: true,
+        ring: { cx: 110, cy: 84, r: exLerp(8, 15, k), opacity: exLerp(0.2, 0.48, k) },
+        motionCue: k > 0.5 ? "吐く息：股関節と骨盤の底をふわっと脱力" : "吸う息：お腹と骨盤底が広がるイメージ"
+      };
+    }
+
+    case "ibs_quad_hip": {
+      const k = exPingPong(elapsedSec, 4.4, 0.2);
+      const start = {
+        head: [112, 34], headR: 10.5,
+        spine: [[106, 80], [108, 65], [110, 50]],
+        legR: [[106, 80], [102, 114], [72, 115]],
+        legL: [[106, 80], [136, 84], [138, 116]],
+        armL: [[110, 55], [122, 70], [134, 82]]
+      };
+      const lunge = {
+        head: [125, 38], headR: 10.5,
+        spine: [[120, 84], [122, 69], [124, 54]],
+        legR: [[120, 84], [102, 114], [72, 115]],
+        legL: [[120, 84], [148, 86], [146, 116]],
+        armL: [[124, 58], [136, 72], [146, 84]]
+      };
+      const p = exInterpPose(start, lunge, k);
+      return {
+        ...p,
+        facing: 1,
+        mat: true,
+        ring: { cx: 112, cy: 96, r: exLerp(6, 12, k), opacity: exLerp(0.18, 0.46, k) },
+        motionCue: k > 0.5 ? "吐く息：骨盤を前へスライドし、股関節前と前ももを伸ばす" : "吸う息：腰を反らさず軽く戻す（左右交代）"
+      };
+    }
+
+    case "ibs_hamstring": {
+      const k = exPingPong(elapsedSec, 4.4, 0.2);
+      const upright = {
+        head: [92, 46], headR: 10.5,
+        spine: [[92, 98], [92, 81], [92, 63]],
+        legL: [[92, 98], [126, 105], [162, 112]],
+        legR: [[92, 98], [106, 112], [86, 114]],
+        armL: [[92, 68], [110, 82], [126, 94]]
+      };
+      const fold = {
+        head: [122, 64], headR: 10.5,
+        spine: [[92, 98], [104, 86], [116, 76]],
+        legL: [[92, 98], [126, 105], [162, 112]],
+        legR: [[92, 98], [106, 112], [86, 114]],
+        armL: [[116, 78], [136, 92], [156, 106]]
+      };
+      const p = exInterpPose(upright, fold, k);
+      return {
+        ...p,
+        facing: 1,
+        mat: true,
+        ring: { cx: 128, cy: 108, r: exLerp(6, 11, k), opacity: exLerp(0.16, 0.44, k) },
+        motionCue: k > 0.5 ? "吐く息：背筋を伸ばしたまま股関節から前傾し太もも裏を伸ばす" : "吸う息：上体を戻してリラックス（左右交代）"
+      };
+    }
+
+    case "ibs_achilles": {
+      const k = exPingPong(elapsedSec, 4.2, 0.2);
+      const start = {
+        head: [119, 31], headR: 10.5,
+        spine: [[104, 76], [109, 61], [114, 46]],
+        legR: [[104, 76], [88, 97], [72, 118]],
+        legL: [[104, 76], [129, 91], [138, 118]],
+        armL: [[114, 52], [124, 72], [129, 86]]
+      };
+      const stretch = {
+        head: [130, 33], headR: 10.5,
+        spine: [[113, 78], [119, 63], [125, 48]],
+        legR: [[113, 78], [92, 98], [72, 118]],
+        legL: [[113, 78], [138, 92], [138, 118]],
+        armL: [[124, 54], [133, 74], [137, 88]]
+      };
+      const p = exInterpPose(start, stretch, k);
+      return {
+        ...p,
+        facing: 1,
+        floor: true,
+        ring: { cx: 78, cy: 112, r: exLerp(5, 11, k), opacity: exLerp(0.16, 0.48, k) },
+        motionCue: k > 0.5 ? "吐く息：後ろのかかとを床につけアキレス腱・ふくらはぎを伸ばす" : "吸う息：軽く緩めて左右交代"
+      };
+    }
+
+    case "ibs_prone_roll": {
+      const k = exPingPong(elapsedSec, 3.2, 0.14);
+      const shift = exLerp(-7, 7, k);
+      return {
+        head: [164, 106], headR: 10,
+        spine: [[100, 112 + shift * 0.25], [124, 112 + shift * 0.15], [148, 110]],
+        legL: [[100, 112 + shift * 0.25], [74, 113 + shift * 0.3], [48, 114 + shift * 0.35]],
+        legR: [[100, 112 - shift * 0.25], [76, 115 - shift * 0.25], [52, 116 - shift * 0.3]],
+        armL: [[148, 110], [160, 115], [174, 112]],
+        facing: 1,
+        mat: true,
+        ring: { cx: 114, cy: 112, r: 9 + Math.abs(shift) * 0.5, opacity: 0.35 },
+        motionCue: "うつ伏せで脱力し、腰とお腹を左右へゆらゆら揺らす"
+      };
+    }
+
+    case "ibs_butterfly": {
+      const k = exPingPong(elapsedSec, 5.2, 0.22);
+      const exhale = {
+        head: [110, 29], headR: 10.5,
+        torsoWidth: 21,
+        spine: [[110, 74], [110, 59], [110, 44]],
+        legL: [[103, 74], [78, 92], [104, 114]],
+        legR: [[117, 74], [142, 92], [116, 114]],
+        armL: [[98, 48], [92, 64], [105, 68]],
+        armR: [[122, 48], [128, 64], [115, 68]]
+      };
+      const inhale = {
+        head: [110, 29], headR: 10.5,
+        torsoWidth: 23,
+        spine: [[110, 74], [110, 59], [110, 44]],
+        legL: [[103, 74], [74, 94], [104, 114]],
+        legR: [[117, 74], [146, 94], [116, 114]],
+        armL: [[98, 48], [90, 64], [105, 66]],
+        armR: [[122, 48], [130, 64], [115, 66]]
+      };
+      const p = exInterpPose(exhale, inhale, k);
+      return {
+        ...p,
+        frontView: true,
+        mat: true,
+        ring: { cx: 110, cy: 68, r: exLerp(7, 15, k), opacity: exLerp(0.18, 0.52, k) },
+        motionCue: k > 0.5 ? "吸う息（4秒）：手のひらの下のお腹をふわっと膨らませる" : "吐く息（6〜8秒）：細く長く吐いて腸と股関節を脱力"
+      };
+    }
+
+    case "std_arm_cross": {
+      const k = exPingPong(elapsedSec, 4.0, 0.22);
+      const start = {
+        head: [110, 29], headR: 11,
+        torsoWidth: 22,
+        spine: [[110, 82], [110, 65], [110, 48]],
+        legL: [[105, 82], [104, 100], [103, 118]],
+        legR: [[115, 82], [116, 100], [117, 118]],
+        armR: [[121, 52], [134, 62], [138, 76]],
+        armL: [[99, 52], [88, 66], [92, 80]]
+      };
+      const pull = {
+        head: [110, 29], headR: 11,
+        torsoWidth: 22,
+        spine: [[110, 82], [110, 65], [110, 48]],
+        legL: [[105, 82], [104, 100], [103, 118]],
+        legR: [[115, 82], [116, 100], [117, 118]],
+        armR: [[121, 52], [106, 55], [88, 55]],
+        armL: [[99, 52], [95, 67], [104, 57]]
+      };
+      const p = exInterpPose(start, pull, k);
+      return {
+        ...p,
+        frontView: true,
+        floor: true,
+        ring: { cx: 122, cy: 54, r: exLerp(5, 11, k), opacity: exLerp(0.16, 0.46, k) },
+        motionCue: k > 0.5 ? "吐く息：肩が上がらないよう腕を胸へ引き寄せる（左右交代）" : "吸う息：肩の力を抜いてリラックス"
+      };
+    }
+
+    case "std_straddle": {
+      const k = exPingPong(elapsedSec, 4.6, 0.22);
+      const upright = {
+        head: [110, 38], headR: 10.5,
+        torsoWidth: 20,
+        spine: [[110, 88], [110, 72], [110, 56]],
+        legL: [[104, 88], [76, 102], [48, 114]],
+        legR: [[116, 88], [144, 102], [172, 114]],
+        armL: [[100, 60], [98, 78], [104, 94]],
+        armR: [[120, 60], [122, 78], [116, 94]]
+      };
+      const fold = {
+        head: [110, 66], headR: 10.5,
+        torsoWidth: 20,
+        spine: [[110, 88], [110, 82], [110, 76]],
+        legL: [[104, 88], [76, 102], [48, 114]],
+        legR: [[116, 88], [144, 102], [172, 114]],
+        armL: [[100, 78], [96, 96], [102, 113]],
+        armR: [[120, 78], [124, 96], [118, 113]]
+      };
+      const p = exInterpPose(upright, fold, k);
+      return {
+        ...p,
+        frontView: true,
+        mat: true,
+        ring: { cx: 110, cy: 96, r: exLerp(7, 14, k), opacity: exLerp(0.18, 0.48, k) },
+        motionCue: k > 0.5 ? "吐く息：背筋を伸ばしたまま前へじんわり倒し、内もも・股関節を伸ばす" : "吸う息：上体を少し戻して深呼吸"
       };
     }
 

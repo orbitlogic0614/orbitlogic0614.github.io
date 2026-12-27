@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261226seatedv4" />
+  <link rel="stylesheet" href="style.css?v=20261227v3" />
 </head>
 <body>
   <noscript>
@@ -55,7 +55,7 @@
         <button type="button" class="btn btn-sos" id="sosBtn" title="いまお腹がつらい時の即効セルフケアを開く">
           <span>🆘</span><span class="hide-sm">お腹SOS</span>
         </button>
-        <button type="button" class="btn btn-soft" id="toolsBtn" title="深呼吸・姿勢リセット（6種）・自律神経筋トレ・骨盤底＆座位リセット・座ったまま全身ストレッチ（首・肩・腰・尻・足）・チベット体操・トイレ5分を開く">
+        <button type="button" class="btn btn-soft" id="toolsBtn" title="深呼吸・姿勢リセット（6種）・自律神経筋トレ＆タバタ式・IBS＆通常ストレッチ・骨盤底＆座位リセット・座ったまま全身ストレッチ・チベット体操・トイレ5分を開く">
           <span>🧰</span><span class="hide-sm">ケアツール</span>
         </button>
         <button type="button" class="btn btn-soft" id="guideBtn" title="改善ロードマップ・IBSタイプ診断・自律神経・姿勢＆着座マスターシミュレーター・FODMAP食材・レシピ＆MMCガイドを開く">
@@ -248,7 +248,6 @@
           <div class="card-header">
             <h2>今日の整え習慣チェック</h2>
             <div class="card-header-right">
-              <button type="button" class="btn btn-ghost btn-xs habit-detail-toggle" id="habitDetailsToggleBtn" aria-pressed="false" title="各習慣の詳しい効能・ポイントの表示を切り替え">📖 効能を表示</button>
               <button type="button" class="ibs-pill-btn" id="habitIbsPill" title="クリックしてIBSタイプを変更">🩺 便秘型</button>
               <span class="badge" id="habitProgressBadge">0 / 15</span>
             </div>
@@ -284,11 +283,25 @@
             <button type="button" class="quick-tool-pill" data-qtool="breathe">🫧 深呼吸</button>
             <button type="button" class="quick-tool-pill" data-qtool="posture">🧍 姿勢リセット</button>
             <button type="button" class="quick-tool-pill" data-qtool="workout">💪 筋トレ10種</button>
+            <button type="button" class="quick-tool-pill" data-qtool="tabata">🔥 タバタ4分</button>
+            <button type="button" class="quick-tool-pill" data-qtool="ibsStretch">🌿 IBS・通常ストレッチ</button>
             <button type="button" class="quick-tool-pill" data-qtool="pelvic">🪑 骨盤/座位タイマー</button>
             <button type="button" class="quick-tool-pill" data-qtool="seatedGlute">🪑 座位ストレッチ(全身)</button>
             <button type="button" class="quick-tool-pill" data-qtool="tibet">🧘 チベット</button>
             <button type="button" class="quick-tool-pill" data-qtool="guthypno">🧠 腸リラックス5分</button>
             <button type="button" class="quick-tool-pill" data-qtool="toilet">🚽 トイレ5分</button>
+          </div>
+
+          <!-- Habit Display Mode Switcher -->
+          <div class="habit-view-bar" aria-label="習慣の表示切替">
+            <div class="habit-view-bar-left">
+              <span class="habit-view-label">表示</span>
+              <div class="habit-view-switch" id="habitViewSwitch" role="group" aria-label="スッキリ表示と効能表示の切替">
+                <button type="button" class="habit-view-btn active" data-habit-view="compact" aria-pressed="true">✨ スッキリ表示</button>
+                <button type="button" class="habit-view-btn" data-habit-view="detail" aria-pressed="false">📖 効能表示</button>
+              </div>
+            </div>
+            <span class="habit-view-status" id="habitViewStatus">簡潔に表示中（各行の「詳細」で個別確認）</span>
           </div>
 
           <div class="habit-list" id="habitList">
@@ -758,7 +771,8 @@
         <div class="guide-tabs" role="tablist">
           <button type="button" class="chip active" data-ttab="breathe">🫧 深呼吸タイマー</button>
           <button type="button" class="chip" data-ttab="posture">🧍 姿勢リセット体操</button>
-          <button type="button" class="chip" data-ttab="workout">💪 自律神経筋トレ</button>
+          <button type="button" class="chip" data-ttab="workout">💪 筋トレ・タバタ</button>
+          <button type="button" class="chip" data-ttab="ibsStretch">🌿 IBS・通常ストレッチ</button>
           <button type="button" class="chip" data-ttab="pelvic">🪑 骨盤底・股関節＆座位</button>
           <button type="button" class="chip" data-ttab="seatedGlute">🪑 座ったままストレッチ（首〜足）</button>
           <button type="button" class="chip" data-ttab="tibet">🧘 チベット体操</button>
@@ -857,8 +871,16 @@
           </div>
         </div>
 
-        <!-- Tool Tab 1c: Autonomic Nervous System Strength & Mobility Workout -->
+        <!-- Tool Tab 1c: Autonomic Nervous System Strength & Mobility Workout + Tabata -->
         <div class="guide-panel" data-tpanel="workout" hidden>
+          <div class="workout-sub-bar" aria-label="トレーニングモード切替">
+            <div class="workout-sub-switch" id="workoutSubSwitch" role="tablist" aria-label="自律神経筋トレとタバタ式トレーニングの切替">
+              <button type="button" class="workout-sub-btn active" data-wsub="standard" role="tab" aria-selected="true">💪 自律神経筋トレ（12ステップ）</button>
+              <button type="button" class="workout-sub-btn" data-wsub="tabata" role="tab" aria-selected="false">🔥 タバタ式トレーニング（4分）</button>
+            </div>
+          </div>
+
+          <div id="workoutStandardPane">
           <p class="guide-note"><strong>ねらい</strong>：息を止めずに大きな筋肉・体幹・ふくらはぎ・肩甲骨を動かすことで、血流・セロトニン活性・血糖値安定・自律神経の切り替えを促します（食直後や就寝直前は避け、無理のない範囲で）。</p>
 
           <div class="tibet-toolbar">
@@ -922,6 +944,176 @@
 
           <div class="tibet-done-bar">
             <button type="button" class="btn btn-soft btn-sm full-width" id="workoutMarkHabitBtn">✅ 今日の習慣「自律神経に効く筋トレ」を完了にする</button>
+          </div>
+          </div>
+
+          <!-- Sub-pane 2: Tabata HIIT Training (20s Work / 10s Rest x 8 Rounds = 4 mins) -->
+          <div id="workoutTabataPane" hidden>
+            <p class="guide-note"><strong>タバタ式とは</strong>：<strong>「20秒の集中運動 ＋ 10秒の休憩 × 8ラウンド（合計4分）」</strong>で心肺機能・血流・ミトコンドリア活性・代謝を短時間で高める高強度インターバル（HIIT）です。<br><small>※ 息を止めずにリズミカルに。食後2時間以内・お腹の張りや下痢がつらい日・就寝2時間前は避け、体調に合わせて「やさしい低衝撃」や通常の筋トレを選んでください。</small></p>
+
+            <div class="tool-include-box tabata-setup-box">
+              <div class="tabata-preset-header">
+                <span class="tool-include-label">コースを選ぶ（基本：20秒運動 ＋ 10秒休憩 × 8ラウンド）</span>
+                <div class="tabata-preset-bar" id="tabataPresetBar" role="group" aria-label="タバタ式コース選択">
+                  <button type="button" class="tabata-preset-btn" data-tabata-preset="kodenmako">🧬 小伝馬子さん式（その場ダッシュ）</button>
+                  <button type="button" class="tabata-preset-btn active" data-tabata-preset="balanced">🌿 標準バランス</button>
+                  <button type="button" class="tabata-preset-btn" data-tabata-preset="gentle">🪶 やさしい低衝撃</button>
+                  <button type="button" class="tabata-preset-btn" data-tabata-preset="intense">🔥 しっかり燃焼</button>
+                </div>
+              </div>
+              <p class="tabata-preset-desc" id="tabataPresetDesc">スクワット・腕立て・もも上げ・マウンテンクライマーで全身と心肺をバランスよく刺激します。</p>
+
+              <details class="tabata-kodenmako-guide" id="tabataCourseGuide">
+                <summary id="tabataGuideSummary">🌿 「標準バランス」コースのポイント（4種目×2周・計4分）</summary>
+                <ul class="tabata-guide-list" id="tabataGuideList">
+                  <!-- Course-specific tips injected by JS -->
+                </ul>
+              </details>
+
+              <div class="tool-config-row tabata-config-row">
+                <label class="tool-cfg-item">
+                  <span>運動</span>
+                  <input type="number" id="tabataWorkInput" class="tool-num-input" min="10" max="60" step="5" value="20" />
+                  <span>秒</span>
+                </label>
+                <label class="tool-cfg-item">
+                  <span>休憩</span>
+                  <input type="number" id="tabataRestInput" class="tool-num-input" min="5" max="30" step="5" value="10" />
+                  <span>秒</span>
+                </label>
+                <label class="tool-cfg-item">
+                  <span>ラウンド</span>
+                  <input type="number" id="tabataRoundsInput" class="tool-num-input" min="3" max="12" step="1" value="8" />
+                  <span>本</span>
+                </label>
+                <button type="button" class="btn btn-ghost btn-xs" id="tabataBeginnerBtn" title="初心者向けの3ラウンド設定（20秒運動・10秒休憩・3本）">初心者(3本)</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="tabataStandardBtn" title="標準のタバタ設定（20秒運動・10秒休憩・8本）に戻す">標準(20/10×8)</button>
+              </div>
+            </div>
+
+            <div class="toilet-timer-box tool-guide-timer tabata-timer-box" id="tabataTimerBox" data-phase="ready">
+              <div class="toilet-timer-top">
+                <div>
+                  <span class="tabata-phase-badge" id="tabataPhaseBadge">⏱️ 待機中</span>
+                  <h3 class="toilet-timer-title" id="tabataTimerTitle">🔥 タバタ式トレーニング（20秒 × 8本・4分00秒）</h3>
+                  <p class="toilet-timer-sub" id="tabataTimerMsg">スタートを押すと3秒カウントダウン後に開始し、切替の3秒前から音で合図します。</p>
+                </div>
+                <div class="toilet-timer-display tabata-clock" id="tabataTimerDisplay">00:20</div>
+              </div>
+              <div class="barometer-track">
+                <div class="barometer-fill tabata-bar-fill" id="tabataTimerBar" style="width: 100%"></div>
+              </div>
+              <div class="tabata-round-dots" id="tabataRoundDots" aria-label="ラウンド進捗">
+                <!-- 8 round pills injected by JS -->
+              </div>
+              <div class="exercise-anim-stage" id="tabataAnimStage" data-state="preview">
+                <div class="ex-stage-figure" aria-hidden="true"></div>
+                <div class="ex-stage-info">
+                  <span class="ex-stage-badge">▶ 動きプレビュー</span>
+                  <strong class="ex-stage-title">スクワット</strong>
+                  <span class="ex-stage-tip">お尻を後ろへ引き、テンポよく立ち上がる</span>
+                </div>
+              </div>
+              <div class="toilet-timer-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="tabataTimerStartBtn">▶ スタート（3秒準備）</button>
+                <button type="button" class="btn btn-soft btn-sm" id="tabataTimerNextBtn">次のラウンドへ ⏭</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="tabataTimerResetBtn">リセット</button>
+              </div>
+            </div>
+
+            <div class="posture-step-list" id="tabataStepList">
+              <!-- Tabata 8-round schedule injected by JS -->
+            </div>
+
+            <div class="tibet-done-bar">
+              <button type="button" class="btn btn-soft btn-sm full-width" id="tabataMarkHabitBtn">✅ 今日の習慣「自律神経に効く筋トレ」を完了にする</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tool Tab 1c2: IBS & General Full-Body Flexibility Stretch (10 + 10 exercises) -->
+        <div class="guide-panel" data-tpanel="ibsStretch" hidden>
+          <div class="workout-sub-bar" aria-label="ストレッチモード切替">
+            <div class="workout-sub-switch" id="ibsStretchModeSwitch" role="tablist" aria-label="IBS特化ストレッチと通常ストレッチの切替">
+              <button type="button" class="workout-sub-btn active" data-stretch-mode="ibs" role="tab" aria-selected="true">🌿 IBS腸活＆全身（10種）</button>
+              <button type="button" class="workout-sub-btn" data-stretch-mode="normal" role="tab" aria-selected="false">🤸 通常ストレッチ（全身柔軟10種）</button>
+            </div>
+          </div>
+
+          <p class="guide-note" id="ibsStretchNote"><strong>ねらい</strong>：過敏性腸症候群（IBS）の<strong>ガス抜き・ぜん動調整・骨盤底リラックス・自律神経の鎮静</strong>に、<strong>肩・背骨・股関節・太もも（前/裏）・アキレス腱</strong>の全身柔軟を組み合わせた10種目メニューです。<br><small>※ 食後1〜2時間以内は避け、息を止めずに「痛気持ちいい手前」で行いましょう。</small></p>
+
+          <div class="tibet-toolbar">
+            <span class="quick-label" id="ibsStretchProgressText">IBS＆全身ストレッチ進捗：0 / 10</span>
+            <button type="button" class="btn btn-ghost btn-xs" id="ibsStretchResetBtn">リセット</button>
+          </div>
+
+          <div class="tool-include-box">
+            <div class="tabata-preset-header" id="ibsStretchPresetWrap">
+              <span class="tool-include-label">症状・目的に合わせたコースを選ぶ</span>
+              <div class="tabata-preset-bar" id="ibsStretchPresetBar" role="group" aria-label="IBS＆全身ストレッチコース選択">
+                <button type="button" class="tabata-preset-btn active" data-ibs-preset="full">🌟 全身＋IBSフル（10種）</button>
+                <button type="button" class="tabata-preset-btn" data-ibs-preset="gas">🫧 ガス・張りスッキリ（6種）</button>
+                <button type="button" class="tabata-preset-btn" data-ibs-preset="constipation">🌿 便秘・全身めぐり（7種）</button>
+                <button type="button" class="tabata-preset-btn" data-ibs-preset="diarrhea">😣 下痢・腹痛やさしい（5種）</button>
+              </div>
+              <p class="tabata-preset-desc" id="ibsStretchPresetDesc">腸ケア6種＋肩・股関節・太もも・アキレス腱まで全身をしなやかにほぐすフルコース（約5分30秒）。</p>
+            </div>
+
+            <span class="tool-include-label">実施するストレッチ（チェックで個別に調整できます）</span>
+            <div class="tool-include-checks" id="ibsStretchIncludeChecks">
+              <!-- Include checkboxes injected by JS -->
+            </div>
+            <div class="tool-config-row">
+              <label class="tool-cfg-item">
+                <span>1種目</span>
+                <input type="number" id="ibsStretchSecsInput" class="tool-num-input" min="15" max="120" step="5" value="30" />
+                <span>秒</span>
+              </label>
+              <label class="tool-cfg-item">
+                <span>セット数</span>
+                <input type="number" id="ibsStretchSetsInput" class="tool-num-input" min="1" max="3" step="1" value="1" />
+                <span>回</span>
+              </label>
+              <label class="tool-cfg-item">
+                <span>休憩</span>
+                <input type="number" id="ibsStretchRestInput" class="tool-num-input" min="0" max="30" step="1" value="5" />
+                <span>秒</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="toilet-timer-box tool-guide-timer" id="ibsStretchTimerBox">
+            <div class="toilet-timer-top">
+              <div>
+                <h3 class="toilet-timer-title" id="ibsStretchTimerTitle">⏱️ IBS＆全身ストレッチ 自動ガイド（全10種）</h3>
+                <p class="toilet-timer-sub" id="ibsStretchTimerMsg">スタートを押すと、呼吸のコツ付きで順番にチャイム案内します。</p>
+              </div>
+              <div class="toilet-timer-display" id="ibsStretchTimerDisplay">00:30</div>
+            </div>
+            <div class="barometer-track">
+              <div class="barometer-fill" id="ibsStretchTimerBar" style="width: 100%"></div>
+            </div>
+            <div class="exercise-anim-stage" id="ibsStretchAnimStage" data-state="preview">
+              <div class="ex-stage-figure" aria-hidden="true"></div>
+              <div class="ex-stage-info">
+                <span class="ex-stage-badge">▶ 動きプレビュー</span>
+                <strong class="ex-stage-title">ガス抜き抱え（右→左→両膝）</strong>
+                <span class="ex-stage-tip">仰向けで右膝→左膝→両膝の順に胸へやさしく抱える</span>
+              </div>
+            </div>
+            <div class="toilet-timer-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="ibsStretchTimerStartBtn">▶ スタート</button>
+              <button type="button" class="btn btn-soft btn-sm" id="ibsStretchTimerNextBtn">次の種目へ ⏭</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="ibsStretchTimerResetBtn">リセット</button>
+            </div>
+          </div>
+
+          <div class="posture-step-list" id="ibsStretchStepList">
+            <!-- 10 IBS & full-body stretch cards injected by JS -->
+          </div>
+
+          <div class="tibet-done-bar">
+            <button type="button" class="btn btn-soft btn-sm full-width" id="ibsStretchMarkHabitBtn">✅ 今日の習慣「チベット体操・軽いストレッチ」を完了にする</button>
           </div>
         </div>
 
@@ -3122,14 +3314,14 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=20261226seatedv3"></script>
-  <script src="js/store.js?v=20261226seatedv3"></script>
+  <script src="js/data.js?v=20261227v3"></script>
+  <script src="js/store.js?v=20261227v4"></script>
   <script src="js/timeline.js?v=20261225mmcfit"></script>
-  <script src="js/dashboard.js?v=20261227avoidvisible"></script>
-  <script src="js/animations.js?v=20261226seatedv3"></script>
-  <script src="js/mountain.js?v=20261225refined"></script>
-  <script src="js/modals.js?v=20261227timerfix"></script>
+  <script src="js/dashboard.js?v=20261227v3"></script>
+  <script src="js/animations.js?v=20261227v3"></script>
+  <script src="js/mountain.js?v=20261227v3"></script>
+  <script src="js/modals.js?v=20261227v4"></script>
   <script src="js/ibs_tools.js?v=20261225refined"></script>
-  <script src="js/app.js?v=20261227timerfix"></script>
+  <script src="js/app.js?v=20261227v3"></script>
 </body>
 </html>

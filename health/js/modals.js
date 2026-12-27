@@ -8,23 +8,31 @@ const selectedSelfChecks = new Set();
 let activeIbsDetailTab = "ibs_c";
 
 function openToolsTab(tabName = "breathe") {
+  const openTabataDirect = tabName === "tabata";
+  const resolvedTab = openTabataDirect ? "workout" : tabName;
   document.querySelectorAll("[data-ttab]").forEach((t) => {
-    t.classList.toggle("active", t.dataset.ttab === tabName);
+    t.classList.toggle("active", t.dataset.ttab === resolvedTab);
   });
   document.querySelectorAll("[data-tpanel]").forEach((p) => {
-    p.hidden = p.dataset.tpanel !== tabName;
+    p.hidden = p.dataset.tpanel !== resolvedTab;
   });
-  if (tabName !== "breathe") stopBreathing(true);
-  if (tabName !== "posture") stopPostureTimer();
-  if (tabName !== "workout") stopWorkoutTimer();
-  if (tabName !== "pelvic") {
+  if (resolvedTab !== "breathe") stopBreathing(true);
+  if (resolvedTab !== "posture") stopPostureTimer();
+  if (resolvedTab !== "workout") {
+    stopWorkoutTimer();
+    stopTabataTimer();
+  } else if (openTabataDirect) {
+    setWorkoutSubTab("tabata");
+  }
+  if (resolvedTab !== "ibsStretch") stopIbsStretchTimer();
+  if (resolvedTab !== "pelvic") {
     stopPelvicTimer();
     stopPelvicStretchTimer();
   }
-  if (tabName !== "seatedGlute") stopSeatedGluteTimer();
-  if (tabName !== "tibet") stopTibetTimer();
-  if (tabName !== "toilet") stopToiletTimer();
-  if (tabName !== "guthypno" && typeof stopGutHypno === "function") stopGutHypno();
+  if (resolvedTab !== "seatedGlute") stopSeatedGluteTimer();
+  if (resolvedTab !== "tibet") stopTibetTimer();
+  if (resolvedTab !== "toilet") stopToiletTimer();
+  if (resolvedTab !== "guthypno" && typeof stopGutHypno === "function") stopGutHypno();
   const body = els.toolsModal?.querySelector(".modal-body");
   if (body) body.scrollTop = 0;
   els.toolsModal.hidden = false;
@@ -37,6 +45,8 @@ function stopAllToolTimers() {
   stopBreathing(true);
   stopPostureTimer();
   stopWorkoutTimer();
+  stopTabataTimer();
+  stopIbsStretchTimer();
   stopPelvicTimer();
   stopPelvicStretchTimer();
   stopSeatedGluteTimer();
@@ -1865,6 +1875,1260 @@ function renderWorkoutSteps() {
       if (nowEnabled.length > 0 && nowEnabled.every((s) => workoutDone.has(s.id))) {
         playGentleChime();
         showToast(`自律神経筋トレ（${nowEnabled.length}種）完了！血流と自律神経が整いました💪✨`);
+      }
+    });
+    list.appendChild(card);
+  });
+}
+
+// --- Workout Sub-tab Switcher (Standard 12-step vs Tabata 4-min HIIT) ---
+let activeWorkoutSubTab = "standard";
+
+function setWorkoutSubTab(sub = "standard") {
+  activeWorkoutSubTab = sub === "tabata" ? "tabata" : "standard";
+  if (activeWorkoutSubTab === "tabata") {
+    stopWorkoutTimer();
+  } else {
+    stopTabataTimer();
+  }
+  if (els.workoutStandardPane) els.workoutStandardPane.hidden = activeWorkoutSubTab !== "standard";
+  if (els.workoutTabataPane) els.workoutTabataPane.hidden = activeWorkoutSubTab !== "tabata";
+  if (els.workoutSubSwitch) {
+    els.workoutSubSwitch.querySelectorAll("[data-wsub]").forEach((btn) => {
+      const isAct = btn.dataset.wsub === activeWorkoutSubTab;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", String(isAct));
+    });
+  }
+  if (activeWorkoutSubTab === "tabata") {
+    renderTabataTimer();
+    renderTabataSteps();
+  } else {
+    renderWorkoutTimer();
+    renderWorkoutSteps();
+  }
+}
+
+// --- Tabata HIIT Training Timer (20s Work / 10s Rest x 8 Rounds) ---
+const TABATA_PRESETS = {
+  kodenmako: {
+    label: "🧬 小伝馬子さん式（その場ダッシュ）",
+    desc: "「20秒間その場で足を高く上げて全力ダッシュ ＋ 10秒休憩」を8ラウンド（計4分）繰り返す小伝馬子さん式タバタ。器具不要でVO2MAX向上・腸活・ミトコンドリア活性を狙います。",
+    guideTitle: "🧬 小伝馬子さん式「その場もも上げダッシュ」のポイント（週2回・4分）",
+    guidePoints: [
+      "<strong>やり方</strong>：<strong>20秒間その場で足を高く上げて全力ダッシュ → 10秒しっかり休憩</strong>を6〜8ラウンド（約3〜4分）繰り返します。",
+      "<strong>ねらい</strong>：最大酸素摂取量（VO2MAX）向上・腸内環境（酪酸菌など短鎖脂肪酸産生菌や腸のぜん動）サポート・リーキーガット予防・血糖値＆インスリン安定・ミトコンドリア活性・BDNF分泌。",
+      "<strong>頻度とコツ</strong>：まずは<strong>週2回</strong>でOK。体力に不安がある日は<strong>初心者(3本)</strong>からスタートしても大丈夫です。前後のウォームアップ＆深呼吸クールダウンを忘れずに。"
+    ],
+    exercises: [
+      {
+        animId: "tabata_dash",
+        tag: "その場ダッシュ・VO2MAX",
+        title: "その場もも上げ全力ダッシュ",
+        cue: "腕をしっかり振り、太ももを高く上げて20秒間その場で全力ダッシュ！（息を止めずに）",
+        desc: "20秒間その場で足を高く上げて全力ダッシュ → 10秒完全休息を繰り返します。下半身の大筋群・腸腰筋・心肺（VO2MAX）を一気に刺激し、腸のめぐりと代謝を高めます。"
+      }
+    ]
+  },
+  balanced: {
+    label: "🌿 標準バランス",
+    desc: "スクワット・腕立て・もも上げ・マウンテンクライマーで全身と心肺をバランスよく刺激します。",
+    guideTitle: "🌿 「標準バランス」コースのポイント（4種目×2周・計4分）",
+    guidePoints: [
+      "<strong>やり方</strong>：<strong>スクワット → 腕立て伏せ → ハイニー → マウンテンクライマー</strong>の4種目を各20秒運動＋10秒休憩で2周（全8ラウンド）行います。",
+      "<strong>ねらい</strong>：下半身・上半身・心肺・体幹をまんべんなく動かし、全身の血流促進・自律神経の切り替え・基礎代謝と持久力アップをバランスよく狙えます。",
+      "<strong>頻度とコツ</strong>：週2〜3回が目安。腕立てはひざつき・壁立てでもOK。スピードよりも「息を止めずに20秒動き続けること」を意識しましょう。"
+    ],
+    exercises: [
+      {
+        animId: "squat",
+        tag: "下半身・代謝",
+        title: "テンポスクワット",
+        cue: "お尻を後ろへ引き、息を吐きながらテンポよく立ち上がる",
+        desc: "太ももとお尻の大きな筋肉をリズミカルに動かし、血流と代謝を一気に高めます。"
+      },
+      {
+        animId: "pushup",
+        tag: "上半身・胸",
+        title: "腕立て伏せ（ひざつきOK）",
+        cue: "息を止めずにテンポよく（ひざつき・壁立てでもOK）",
+        desc: "胸・肩・体幹を使って上半身の血流と姿勢を支える筋力を鍛えます。"
+      },
+      {
+        animId: "tabata_knee",
+        tag: "心肺・腸刺激",
+        title: "ハイニー（その場もも上げ）",
+        cue: "腕をしっかり振り、太ももを腰の高さまでリズミカルに上げる",
+        desc: "腸腰筋と心肺を刺激し、下半身のポンプ機能と全身のめぐりを活性化します。"
+      },
+      {
+        animId: "tabata_climber",
+        tag: "体幹・全身",
+        title: "マウンテンクライマー",
+        cue: "プランク姿勢から左右の膝を交互にテンポよく胸へ引き寄せる",
+        desc: "体幹を保ちながら心拍数を上げる全身運動。スピードは体調に合わせて調整OK。"
+      }
+    ]
+  },
+  gentle: {
+    label: "🪶 やさしい低衝撃",
+    desc: "ジャンプなし・騒音控えめ。集合住宅や体調を整えたい日・初心者におすすめの4分間です。",
+    guideTitle: "🪶 「やさしい低衝撃」コースのポイント（ジャンプなし・静音4分）",
+    guidePoints: [
+      "<strong>やり方</strong>：<strong>スロースクワット → リズミカル足踏み → プランクキープ → 背筋</strong>の4種目を各20秒運動＋10秒休憩で2周（全8ラウンド）行います。",
+      "<strong>ねらい</strong>：ジャンプ動作を省いて関節や床への衝撃を抑えながら、大きな筋肉と体幹をしっかり刺激。集合住宅・夜間・運動初心者や体調調整日に最適です。",
+      "<strong>頻度とコツ</strong>：足音を立てず静かに動き、プランクや背筋では息を止めず細く長く吐き続けましょう。つらい日は<strong>初心者(3本)</strong>から無理なく始めてOKです。"
+    ],
+    exercises: [
+      {
+        animId: "squat",
+        tag: "下半身・低衝撃",
+        title: "スロースクワット",
+        cue: "ひざがつま先より前に出すぎないよう、お尻を後ろへ引いて繰り返す",
+        desc: "ジャンプなしで大きな筋肉をしっかり刺激。血糖値安定と下半身強化に◎。"
+      },
+      {
+        animId: "tabata_knee",
+        tag: "有酸素・静音",
+        title: "リズミカル足踏み（もも上げ）",
+        cue: "足音を立てず静かに、腕を振って太ももをしっかり引き上げる",
+        desc: "ジャンプなしで心拍数を心地よく上げ、自律神経のリズムと血流を整えます。"
+      },
+      {
+        animId: "plank",
+        tag: "体幹・静音",
+        title: "プランクキープ",
+        cue: "頭からかかとまで一直線・息を止めず細く長く呼吸を続ける",
+        desc: "20秒間の体幹キープで姿勢と腹圧を安定させます（ひざつきでもOK）。"
+      },
+      {
+        animId: "back_ext",
+        tag: "背中・猫背ケア",
+        title: "バックエクステンション（背筋）",
+        cue: "反らしすぎず、首を長く保って吐きながら胸を軽く浮かせる",
+        desc: "丸まりがちな背中を起こし、胸郭と背骨沿いの巡りを整えます。"
+      }
+    ]
+  },
+  intense: {
+    label: "🔥 しっかり燃焼",
+    desc: "心肺と全身をしっかり追い込む本格HIITコース（無理のない範囲で・水分補給を忘れずに）。",
+    guideTitle: "🔥 「しっかり燃焼」コースのポイント（高強度HIIT・4分）",
+    guidePoints: [
+      "<strong>やり方</strong>：<strong>ジャンピングジャック → ハイテンポスクワット → マウンテンクライマー → 簡易バーピー</strong>の4種目を各20秒全力＋10秒休憩で2周（全8ラウンド）行います。",
+      "<strong>ねらい</strong>：全身の大筋群と心肺機能を高負荷で追い込み、短時間で脂肪燃焼・アフターバーン効果（運動後の代謝アップ）・VO2MAX向上を狙います。",
+      "<strong>頻度とコツ</strong>：負荷が高いため<strong>週2回（中1〜2日の回復日）</strong>が目安。前後のウォームアップ＆水分補給・深呼吸クールダウンを必ず行い、食後2時間以内やお腹が不調な日は避けましょう。"
+    ],
+    exercises: [
+      {
+        animId: "tabata_jack",
+        tag: "全身・心肺",
+        title: "ジャンピングジャック",
+        cue: "手足を大きくリズムよく開閉（きつければ片足ステップでもOK）",
+        desc: "肩甲骨と股関節を大きく動かし、短時間で心拍数と体温を引き上げます。"
+      },
+      {
+        animId: "squat",
+        tag: "下半身・燃焼",
+        title: "ハイテンポスクワット",
+        cue: "フォームを保ちながらテンポよく上下運動を繰り返す",
+        desc: "下半身の大筋群を連続刺激し、タバタ式特有の代謝アップ効果を引き出します。"
+      },
+      {
+        animId: "tabata_climber",
+        tag: "体幹・腹筋",
+        title: "マウンテンクライマー",
+        cue: "お尻が上がらないよう体幹を締めて、左右の膝を素早く引き寄せる",
+        desc: "体幹と心肺を同時に追い込む高効率インターバル種目です。"
+      },
+      {
+        animId: "tabata_burpee",
+        tag: "全身HIIT",
+        title: "簡易バーピー（ジャンプ任意）",
+        cue: "しゃがむ→足を後ろへ→戻して伸び上がる（背伸びor小ジャンプ）",
+        desc: "全身の筋肉を総動員するタバタ定番種目。着地はやさしくコントロールしましょう。"
+      }
+    ]
+  }
+};
+
+function loadTabataPresetKey() {
+  const saved = safeGetStorage(TABATA_PRESET_KEY, "balanced");
+  return TABATA_PRESETS[saved] ? saved : "balanced";
+}
+
+let tabataPresetKey = loadTabataPresetKey();
+let tabataCfg = loadTimerCfg(TABATA_CFG_KEY, { work: 20, rest: 10, rounds: 8 });
+tabataCfg.work = clampInt(tabataCfg.work, 10, 60, 20);
+tabataCfg.rest = clampInt(tabataCfg.rest, 5, 30, 10);
+tabataCfg.rounds = clampInt(tabataCfg.rounds, 3, 12, 8);
+
+let tabataPhase = "ready"; // "ready" | "prep" | "work" | "rest" | "done"
+let tabataRoundIdx = 0; // 0-based
+let tabataRemainSecs = tabataCfg.work;
+let tabataTimerId = null;
+let lastTabataGuidePreset = "";
+let lastTabataDotsSig = "";
+
+function getTabataExerciseForRound(roundIdx) {
+  const preset = TABATA_PRESETS[tabataPresetKey] || TABATA_PRESETS.balanced;
+  const list = preset.exercises;
+  return list[((roundIdx % list.length) + list.length) % list.length];
+}
+
+function getTabataTotalSecs() {
+  return tabataCfg.rounds * tabataCfg.work + Math.max(0, tabataCfg.rounds - 1) * tabataCfg.rest;
+}
+
+function syncTabataCfgInputs() {
+  if (els.tabataWorkInput) els.tabataWorkInput.value = String(tabataCfg.work);
+  if (els.tabataRestInput) els.tabataRestInput.value = String(tabataCfg.rest);
+  if (els.tabataRoundsInput) els.tabataRoundsInput.value = String(tabataCfg.rounds);
+}
+
+function updateTabataCfg(partial) {
+  tabataCfg = {
+    work: clampInt(partial.work ?? tabataCfg.work, 10, 60, 20),
+    rest: clampInt(partial.rest ?? tabataCfg.rest, 5, 30, 10),
+    rounds: clampInt(partial.rounds ?? tabataCfg.rounds, 3, 12, 8)
+  };
+  safeSetStorage(TABATA_CFG_KEY, JSON.stringify(tabataCfg));
+  syncTabataCfgInputs();
+  if (!tabataTimerId) {
+    tabataPhase = "ready";
+    tabataRoundIdx = 0;
+    tabataRemainSecs = tabataCfg.work;
+  } else if (tabataRoundIdx >= tabataCfg.rounds) {
+    stopTabataTimer();
+    tabataPhase = "ready";
+    tabataRoundIdx = 0;
+    tabataRemainSecs = tabataCfg.work;
+  }
+  renderTabataTimer();
+  renderTabataSteps();
+}
+
+function selectTabataPreset(key) {
+  if (!TABATA_PRESETS[key]) return;
+  tabataPresetKey = key;
+  safeSetStorage(TABATA_PRESET_KEY, key);
+  stopTabataTimer();
+  tabataPhase = "ready";
+  tabataRoundIdx = 0;
+  tabataRemainSecs = tabataCfg.work;
+  renderTabataTimer();
+  renderTabataSteps();
+}
+
+function renderTabataRoundDots() {
+  const wrap = els.tabataRoundDots;
+  if (!wrap) return;
+  const sig = `${tabataPresetKey}|${tabataCfg.rounds}|${tabataRoundIdx}|${tabataPhase}`;
+  if (sig === lastTabataDotsSig) return;
+  lastTabataDotsSig = sig;
+  wrap.innerHTML = "";
+  for (let i = 0; i < tabataCfg.rounds; i++) {
+    const dot = document.createElement("span");
+    let cls = "tabata-round-dot";
+    if (tabataPhase === "done" || i < tabataRoundIdx) {
+      cls += " is-done";
+    } else if (i === tabataRoundIdx && tabataPhase === "work") {
+      cls += " is-current-work";
+    } else if (i === tabataRoundIdx && tabataPhase === "rest") {
+      cls += " is-current-rest";
+    }
+    dot.className = cls;
+    dot.textContent = `R${i + 1}`;
+    dot.title = `ラウンド ${i + 1}：${getTabataExerciseForRound(i).title}`;
+    wrap.appendChild(dot);
+  }
+}
+
+function renderTabataTimer() {
+  const preset = TABATA_PRESETS[tabataPresetKey] || TABATA_PRESETS.balanced;
+  if (lastTabataGuidePreset !== tabataPresetKey) {
+    lastTabataGuidePreset = tabataPresetKey;
+    if (els.tabataPresetBar) {
+      els.tabataPresetBar.querySelectorAll("[data-tabata-preset]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tabataPreset === tabataPresetKey);
+      });
+    }
+    if (els.tabataPresetDesc) {
+      els.tabataPresetDesc.textContent = preset.desc;
+    }
+    if (els.tabataGuideSummary && preset.guideTitle) {
+      els.tabataGuideSummary.textContent = preset.guideTitle;
+    }
+    if (els.tabataGuideList && Array.isArray(preset.guidePoints)) {
+      els.tabataGuideList.innerHTML = preset.guidePoints.map((pt) => `<li>${pt}</li>`).join("");
+    }
+  }
+  if (!els.tabataTimerDisplay) return;
+
+  const ex = getTabataExerciseForRound(tabataRoundIdx);
+  const nextEx = tabataRoundIdx + 1 < tabataCfg.rounds ? getTabataExerciseForRound(tabataRoundIdx + 1) : null;
+  const totalPhaseSecs =
+    tabataPhase === "prep" ? 3 :
+    tabataPhase === "rest" ? Math.max(1, tabataCfg.rest) :
+    tabataCfg.work;
+
+  if (els.tabataTimerBox) {
+    els.tabataTimerBox.dataset.phase = tabataPhase;
+  }
+  els.tabataTimerDisplay.textContent = tabataPhase === "done" ? "00:00" : formatTimerClock(tabataRemainSecs);
+  if (els.tabataTimerBar) {
+    const pct = tabataPhase === "done" ? 100 : Math.round((tabataRemainSecs / totalPhaseSecs) * 100);
+    els.tabataTimerBar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+  }
+
+  if (els.tabataPhaseBadge) {
+    if (tabataPhase === "prep") els.tabataPhaseBadge.textContent = "⏳ 準備カウントダウン";
+    else if (tabataPhase === "work") els.tabataPhaseBadge.textContent = `🔥 WORK（全力 ${tabataCfg.work}秒）`;
+    else if (tabataPhase === "rest") {
+      els.tabataPhaseBadge.textContent = (tabataRemainSecs <= 3 && nextEx)
+        ? `⚡ まもなく R${tabataRoundIdx + 2} 開始！`
+        : `🌿 REST（休憩 ${tabataCfg.rest}秒）`;
+    }
+    else if (tabataPhase === "done") els.tabataPhaseBadge.textContent = "✨ タバタ完走！";
+    else els.tabataPhaseBadge.textContent = `⏱️ 待機中（合計 ${formatTimerClock(getTabataTotalSecs())}）`;
+  }
+
+  if (els.tabataTimerTitle) {
+    if (tabataPhase === "prep") {
+      els.tabataTimerTitle.textContent = `まもなく開始：R${tabataRoundIdx + 1} ${ex.title}`;
+    } else if (tabataPhase === "work") {
+      els.tabataTimerTitle.textContent = `🔥 R${tabataRoundIdx + 1}/${tabataCfg.rounds}：${ex.title}`;
+    } else if (tabataPhase === "rest") {
+      els.tabataTimerTitle.textContent = `🌿 休憩（R${tabataRoundIdx + 1} 完了）`;
+    } else if (tabataPhase === "done") {
+      els.tabataTimerTitle.textContent = `✨ タバタ式（${tabataCfg.rounds}ラウンド・${preset.label}）完走！`;
+    } else {
+      els.tabataTimerTitle.textContent = `🔥 R${tabataRoundIdx + 1}/${tabataCfg.rounds}：${ex.title}`;
+    }
+  }
+
+  if (els.tabataTimerMsg) {
+    if (tabataPhase === "prep") {
+      els.tabataTimerMsg.textContent = `姿勢を整えて… ${ex.cue}`;
+    } else if (tabataPhase === "work") {
+      els.tabataTimerMsg.textContent = ex.cue;
+    } else if (tabataPhase === "rest") {
+      els.tabataTimerMsg.textContent = nextEx ? `呼吸を整えて… つぎ（R${tabataRoundIdx + 2}）：${nextEx.title}` : "まもなくフィニッシュ！";
+    } else if (tabataPhase === "done") {
+      els.tabataTimerMsg.textContent = "ナイスファイト！水分補給と深呼吸で心拍数を落ち着かせましょう。下のボタンで今日の習慣を完了にできます。";
+    } else {
+      els.tabataTimerMsg.textContent = `${tabataCfg.work}秒運動＋${tabataCfg.rest}秒休憩 × ${tabataCfg.rounds}本（合計${formatTimerClock(getTabataTotalSecs())}）。切替3秒前から音で合図します。`;
+    }
+  }
+
+  if (els.tabataTimerStartBtn) {
+    if (tabataTimerId) {
+      els.tabataTimerStartBtn.textContent = "⏸ 一時停止";
+    } else if (tabataPhase === "work" || tabataPhase === "rest" || tabataPhase === "prep") {
+      els.tabataTimerStartBtn.textContent = "▶ 再開";
+    } else {
+      els.tabataTimerStartBtn.textContent = "▶ スタート（3秒準備）";
+    }
+  }
+
+  renderTabataRoundDots();
+
+  if (typeof updateExerciseAnimStage === "function") {
+    const showRestAnim = tabataPhase === "rest" || tabataPhase === "done";
+    updateExerciseAnimStage(els.tabataAnimStage, {
+      animId: showRestAnim ? "rest_relax" : ex.animId,
+      state:
+        tabataPhase === "rest" ? "rest" :
+        tabataPhase === "work" ? (tabataTimerId ? "playing" : "preview") :
+        tabataPhase === "done" ? "done" : "preview",
+      badgeText:
+        tabataPhase === "prep" ? "⏳ まもなく開始" :
+        tabataPhase === "work" ? (tabataTimerId ? "🔥 WORK 実行中" : "⏸ 一時停止中") :
+        tabataPhase === "rest" ? "🌿 REST 休憩中" :
+        tabataPhase === "done" ? "✨ 完走" : "▶ 動きプレビュー",
+      captionText:
+        tabataPhase === "rest"
+          ? (nextEx ? `つぎ：${nextEx.title}` : "ゆっくり深呼吸しましょう")
+          : tabataPhase === "done"
+          ? "お疲れさまでした！深呼吸してクールダウン"
+          : ex.cue
+    });
+  }
+}
+
+function stopTabataTimer() {
+  if (tabataTimerId) {
+    clearInterval(tabataTimerId);
+    tabataTimerId = null;
+  }
+  renderTabataTimer();
+  renderTabataSteps();
+}
+
+function resetTabataTimer() {
+  if (tabataTimerId) {
+    clearInterval(tabataTimerId);
+    tabataTimerId = null;
+  }
+  tabataPhase = "ready";
+  tabataRoundIdx = 0;
+  tabataRemainSecs = tabataCfg.work;
+  renderTabataTimer();
+  renderTabataSteps();
+}
+
+function nextTabataRound() {
+  if (tabataRoundIdx + 1 < tabataCfg.rounds) {
+    tabataRoundIdx += 1;
+    tabataPhase = tabataTimerId ? "work" : "ready";
+    tabataRemainSecs = tabataCfg.work;
+    if (tabataTimerId) playTabataTone("work");
+  } else {
+    resetTabataTimer();
+    return;
+  }
+  renderTabataTimer();
+  renderTabataSteps();
+}
+
+function toggleTabataTimer() {
+  if (tabataTimerId) {
+    stopTabataTimer();
+    return;
+  }
+  if (typeof unlockAudioCtx === "function") unlockAudioCtx();
+  if (tabataPhase === "ready" || tabataPhase === "done") {
+    if (tabataPhase === "done") tabataRoundIdx = 0;
+    tabataPhase = "prep";
+    tabataRemainSecs = 3;
+    playTabataTone("tick");
+  }
+  tabataTimerId = setInterval(() => {
+    tabataRemainSecs -= 1;
+    if (tabataRemainSecs > 0 && tabataRemainSecs <= 3) {
+      playTabataTone("tick");
+    }
+    if (tabataRemainSecs <= 0) {
+      if (tabataPhase === "prep") {
+        tabataPhase = "work";
+        tabataRemainSecs = tabataCfg.work;
+        playTabataTone("work");
+      } else if (tabataPhase === "work") {
+        if (tabataRoundIdx + 1 >= tabataCfg.rounds) {
+          clearInterval(tabataTimerId);
+          tabataTimerId = null;
+          tabataPhase = "done";
+          tabataRemainSecs = 0;
+          playTabataTone("finish");
+          renderTabataTimer();
+          renderTabataSteps();
+          showToast(`🔥 タバタ式トレーニング（${tabataCfg.rounds}ラウンド）完走！お疲れさまでした✨`);
+          return;
+        }
+        tabataPhase = "rest";
+        tabataRemainSecs = tabataCfg.rest;
+        playTabataTone("rest");
+      } else if (tabataPhase === "rest") {
+        tabataRoundIdx += 1;
+        tabataPhase = "work";
+        tabataRemainSecs = tabataCfg.work;
+        playTabataTone("work");
+      }
+      renderTabataSteps();
+    }
+    renderTabataTimer();
+  }, 1000);
+  renderTabataTimer();
+  renderTabataSteps();
+}
+
+function renderTabataSteps() {
+  const list = els.tabataStepList;
+  if (!list) return;
+  list.innerHTML = "";
+  for (let i = 0; i < tabataCfg.rounds; i++) {
+    const ex = getTabataExerciseForRound(i);
+    const isDone = tabataPhase === "done" || i < tabataRoundIdx;
+    const isCurrent = i === tabataRoundIdx && (tabataPhase === "work" || tabataPhase === "prep");
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = `posture-step-card${isDone ? " is-done" : ""}${isCurrent ? " is-current" : ""}`;
+    card.innerHTML = `
+      <span class="posture-check">${isDone ? "✓" : `R${i + 1}`}</span>
+      <div class="posture-step-body">
+        <div class="posture-step-top">
+          <strong>R${i + 1}：${escapeHtml(ex.title)}</strong>
+          <div class="posture-step-badges">
+            <span class="posture-preview-btn${i === tabataRoundIdx ? " is-active" : ""}">${i === tabataRoundIdx ? "▶ 表示中" : "🎬 動き"}</span>
+            <span class="posture-step-tag">${escapeHtml(ex.tag)}</span>
+            <span class="posture-step-meta">${tabataCfg.work}秒 / 休${tabataCfg.rest}秒</span>
+          </div>
+        </div>
+        <p>${escapeHtml(ex.desc)}</p>
+      </div>
+    `;
+    card.addEventListener("click", () => {
+      stopTabataTimer();
+      tabataRoundIdx = i;
+      tabataPhase = "ready";
+      tabataRemainSecs = tabataCfg.work;
+      renderTabataTimer();
+      renderTabataSteps();
+      els.tabataAnimStage?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    list.appendChild(card);
+  }
+}
+
+// --- IBS & Full-Body Flexibility Stretch Routine (10 steps) ---
+const IBS_STRETCH_STEPS = [
+  {
+    id: "ibs_gas_hug",
+    shortLabel: "① ガス抜き抱え",
+    tag: "ガス抜き・腰",
+    title: "① ガス抜き抱え（右膝 → 左膝 → 両膝）",
+    cue: "まず右膝→次に左膝→最後に両膝を胸へ抱え、吐く息でお腹をやさしくゆるめる",
+    desc: "大腸の流れ（右下の上行結腸→左下の下行結腸）に沿ってやさしく圧迫・解放することで、溜まったガスや便の移動を助け、腰の張りもほぐします。"
+  },
+  {
+    id: "ibs_twist",
+    bilateral: true,
+    shortLabel: "② 仰向け腸ひねり",
+    tag: "ぜん動・腰背骨",
+    title: "② 仰向けワニのポーズ（やさしい腸ひねり・左右）",
+    cue: "両膝を立てて吐く息でゆっくり左右へ倒し、顔は反対側へ向けて深呼吸（折り返し音で左右交代）",
+    desc: "お腹と腰の深層筋をやさしくひねって腸のぜん動と血流を促し、背骨周りの自律神経の緊張をほぐします。"
+  },
+  {
+    id: "ibs_cat_cow",
+    shortLabel: "③ キャット＆カウ",
+    tag: "背骨・自律神経",
+    title: "③ キャット＆カウ（背骨・胸・横隔膜）",
+    cue: "四つん這いで吸って胸を軽く開き、吐いておへそを覗き込むように背中を丸める",
+    desc: "背骨・横隔膜・骨盤底を連動させてしなやかに動かすことで、脳腸相関の過敏さを鎮め、腸が動きやすい副交感神経優位へ導きます。"
+  },
+  {
+    id: "ibs_shoulder_open",
+    bilateral: true,
+    shortLabel: "④ 肩・胸ひらき",
+    tag: "肩・胸郭・迷走神経",
+    title: "④ 肩＆胸ひらき（糸通しストレッチ・左右）",
+    cue: "四つん這いから片腕を胸の下へ通して肩を床へ預け、肩甲骨と胸郭を伸ばす（折り返し音で左右交代）",
+    desc: "猫背や緊張で固まりやすい肩・肩甲骨・胸郭を深くほぐし、呼吸を深くして首〜胸を通る迷走神経の働きを整えます。"
+  },
+  {
+    id: "ibs_happy_baby",
+    shortLabel: "⑤ ハッピーベイビー",
+    tag: "股関節・骨盤底",
+    title: "⑤ ハッピーベイビー（股関節＆骨盤底ゆるめ）",
+    cue: "仰向けで両膝を大きく開き、足裏またはすねを持って脱力・吸う息で骨盤底が広がるイメージ",
+    desc: "お腹を圧迫せずに股関節を深く開き、骨盤底筋の過緊張をほどきます。ガスが抜けにくい時や残便感ケアにも◎。"
+  },
+  {
+    id: "ibs_quad_hip",
+    bilateral: true,
+    shortLabel: "⑥ 股関節・前もも",
+    tag: "股関節前・太もも前",
+    title: "⑥ 腸腰筋＆前もも伸ばし（ローランジ・左右）",
+    cue: "片膝立ちから腰を反らさず骨盤を前へスライドし、後ろ脚の付け根と前ももを伸ばす（折り返し音で左右交代）",
+    desc: "座りっぱなしで縮みやすい股関節前面（腸腰筋）と太もも前側を伸ばし、骨盤の傾き・内臓の圧迫・姿勢の崩れをリセットします。"
+  },
+  {
+    id: "ibs_hamstring",
+    bilateral: true,
+    shortLabel: "⑦ 太もも裏伸ばし",
+    tag: "太もも裏・骨盤",
+    title: "⑦ 太もも裏（ハムストリングス）伸ばし（左右）",
+    cue: "片脚を前へ伸ばし、背筋を保ったまま股関節からゆっくり前傾（折り返し音で左右交代）",
+    desc: "硬くなりやすい太もも裏〜膝裏をしなやかに伸ばすことで骨盤が立ちやすくなり、下半身の血流と腰の負担軽減に役立ちます。"
+  },
+  {
+    id: "ibs_achilles",
+    bilateral: true,
+    shortLabel: "⑧ アキレス腱",
+    tag: "アキレス腱・血流",
+    title: "⑧ アキレス腱＆ふくらはぎ伸ばし（左右）",
+    cue: "後ろ脚のかかとを床にしっかりつけ、ふくらはぎとアキレス腱を心地よく伸ばす（折り返し音で左右交代）",
+    desc: "「第二の心臓」ふくらはぎとアキレス腱・足首を伸ばして下半身の血流を促し、冷え改善と副交感神経のリラックスを後押しします。"
+  },
+  {
+    id: "ibs_prone_roll",
+    shortLabel: "⑨ うつ伏せガス抜き",
+    tag: "重力ガス抜き",
+    title: "⑨ うつ伏せゴロゴロ（重力ガス抜き）",
+    cue: "うつ伏せで全身の力を抜き、腰とお腹を左右にゆっくりゆらゆら揺らす（腹痛・下痢時はスキップOK）",
+    desc: "重力を利用して腸の曲がり角に溜まったガスを移動させやすくする定番のガス抜き法。朝の便秘や夜の張りケアにおすすめです。"
+  },
+  {
+    id: "ibs_butterfly",
+    shortLabel: "⑩ バタフライ呼吸",
+    tag: "内もも・迷走神経",
+    title: "⑩ 仰向けバタフライ＋「長い吐く息」腹式呼吸",
+    cue: "仰向けで足裏を合わせて膝を外へ開き、温かい両手をおへそに当てて「4秒吸う → 6〜8秒細く吐く」",
+    desc: "股関節と内ももをやさしく開きながら下腹部を温め、長い呼気で迷走神経を鎮めます。下痢・腹痛・けいれんがある日でも安心の仕上げです。"
+  }
+];
+
+const NORMAL_STRETCH_STEPS = [
+  {
+    id: "std_neck_side",
+    animId: "seat_neck_side_r",
+    bilateral: true,
+    shortLabel: "① 首すじ伸ばし",
+    tag: "首・肩こり",
+    title: "① 首すじ・肩の側面伸ばし（左右）",
+    cue: "片手で頭をやさしく横へ傾け、反対の肩を下げて首の横をじんわり伸ばす（折り返し音で左右交代）",
+    desc: "デスクワークやスマホ姿勢で張りやすい首筋〜僧帽筋上部をほぐし、肩こりと頭の重だるさを和らげます。"
+  },
+  {
+    id: "std_arm_cross",
+    animId: "std_arm_cross",
+    bilateral: true,
+    shortLabel: "② 腕クロス肩うら",
+    tag: "肩・肩甲骨",
+    title: "② 腕クロス・肩うら伸ばし（左右）",
+    cue: "片腕を胸の前へ伸ばし、反対の腕で抱えて肩が上がらないよう引き寄せる（折り返し音で左右交代）",
+    desc: "肩の外側（三角筋）と肩甲骨まわりを気持ちよく伸ばし、腕の疲れと背中の張りをゆるめます。"
+  },
+  {
+    id: "std_chest_open",
+    animId: "chest_open",
+    shortLabel: "③ 胸ひらきW字",
+    tag: "胸・猫背",
+    title: "③ 胸ひらき＆肩甲骨寄せ（W字・背面組手）",
+    cue: "吸いながら肘を後ろへ引いて胸を大きく開き、吐きながら肩の力を抜く",
+    desc: "縮こまりやすい胸の筋肉（大胸筋）と肩の前側を広げ、猫背リセットと深い呼吸を助けます。"
+  },
+  {
+    id: "std_side_bend",
+    animId: "seat_side_bend",
+    bilateral: true,
+    shortLabel: "④ 体側伸ばし",
+    tag: "脇腹・背中",
+    title: "④ 体側伸ばし（バンザイ横倒し・左右）",
+    cue: "片腕を頭上へ高く伸ばし、吐く息でゆっくり真横へ倒して肋骨の間を広げる（折り返し音で左右交代）",
+    desc: "脇腹・広背筋・肋骨まわりを縦に大きく伸ばし、呼吸のしやすさと上半身の柔軟性を高めます。"
+  },
+  {
+    id: "std_forward_fold",
+    animId: "ibs_hamstring",
+    shortLabel: "⑤ 座位前屈",
+    tag: "太もも裏・腰",
+    title: "⑤ 座位前屈（長座・太もも裏＆腰）",
+    cue: "脚を前へ伸ばし、膝は少し曲がってOK・背筋を保って股関節からゆっくり前傾",
+    desc: "太もも裏（ハムストリングス）から腰・背中まで身体の背面全体をまとめて伸ばす王道ストレッチです。"
+  },
+  {
+    id: "std_straddle",
+    animId: "std_straddle",
+    shortLabel: "⑥ 開脚ストレッチ",
+    tag: "股関節・内もも",
+    title: "⑥ 開脚ストレッチ（内もも＆股関節）",
+    cue: "両脚を無理のない幅に開き、背筋を伸ばしたまま吐く息で少しずつ前へ倒す",
+    desc: "硬くなりやすい内もも（内転筋）と股関節まわりをじっくりほぐし、下半身の可動域と巡りを高めます。"
+  },
+  {
+    id: "std_figure4",
+    animId: "figure4_r",
+    bilateral: true,
+    shortLabel: "⑦ お尻4の字",
+    tag: "お尻・腰",
+    title: "⑦ お尻・梨状筋伸ばし（4の字・左右）",
+    cue: "仰向けまたは椅子で片足首を反対の膝へ乗せ、息を吐きながらじんわり伸ばす（折り返し音で左右交代）",
+    desc: "長時間座ることで固まりやすいお尻の深部（大殿筋・梨状筋）をほぐし、腰の重だるさを予防します。"
+  },
+  {
+    id: "std_quad_hip",
+    animId: "ibs_quad_hip",
+    bilateral: true,
+    shortLabel: "⑧ 前もも・股関節",
+    tag: "太もも前・股関節",
+    title: "⑧ 太もも前＆股関節前面伸ばし（左右）",
+    cue: "片膝立ちで腰を反らさず骨盤を前へスライドし、前ももと付け根を伸ばす（折り返し音で左右交代）",
+    desc: "太もも前側（大腿四頭筋）と腸腰筋をしっかり伸ばし、反り腰や下半身の疲労蓄積をケアします。"
+  },
+  {
+    id: "std_achilles",
+    animId: "ibs_achilles",
+    bilateral: true,
+    shortLabel: "⑨ アキレス腱",
+    tag: "アキレス腱・足首",
+    title: "⑨ アキレス腱＆ふくらはぎ伸ばし（左右）",
+    cue: "後ろ脚のかかとを床につけて重心を前へ移し、アキレス腱とふくらはぎを伸ばす（折り返し音で左右交代）",
+    desc: "足首・アキレス腱・ふくらはぎの柔軟性を高め、むくみ・冷え対策と歩きやすさをサポートします。"
+  },
+  {
+    id: "std_full_extend",
+    animId: "overhead_stretch",
+    shortLabel: "⑩ 全身背伸び",
+    tag: "全身・仕上げ",
+    title: "⑩ 全身のびのび背伸び＆脱力",
+    cue: "両手を高く上げて吸いながら全身をぐーっと伸ばし、吐きながらストンと脱力",
+    desc: "指先から足先まで全身を縦に大きく伸ばしてから一気に脱力し、巡りとリラックス感を仕上げます。"
+  }
+];
+
+const IBS_STRETCH_PRESETS = {
+  full: {
+    label: "🌟 全身＋IBSフル（10種）",
+    desc: "腸ケア6種＋肩・股関節・太もも（前/裏）・アキレス腱まで全身をしなやかにほぐすフルコース（約5分30秒）。",
+    ids: IBS_STRETCH_STEPS.map((s) => s.id)
+  },
+  gas: {
+    label: "🫧 ガス・張りスッキリ（6種）",
+    desc: "大腸の流れに沿ったガス抜き抱え・腸ひねり・うつ伏せゴロゴロ＋股関節＆アキレス腱で張りを逃がします。",
+    ids: ["ibs_gas_hug", "ibs_twist", "ibs_happy_baby", "ibs_achilles", "ibs_prone_roll", "ibs_butterfly"]
+  },
+  constipation: {
+    label: "🌿 便秘・全身めぐり（7種）",
+    desc: "背骨・腸腰筋・太もも・ふくらはぎまで下半身と体幹の巡りを高め、自然なぜん動と排便リズムを後押しします。",
+    ids: ["ibs_gas_hug", "ibs_twist", "ibs_cat_cow", "ibs_happy_baby", "ibs_quad_hip", "ibs_hamstring", "ibs_achilles"]
+  },
+  diarrhea: {
+    label: "😣 下痢・腹痛やさしい（5種）",
+    desc: "お腹を圧迫する種目を省き、肩・背骨・太もも裏・アキレス腱ほぐし＋長い吐く息で迷走神経と腸のけいれんを鎮めます。",
+    ids: ["ibs_cat_cow", "ibs_shoulder_open", "ibs_hamstring", "ibs_achilles", "ibs_butterfly"]
+  }
+};
+
+const NORMAL_STRETCH_PRESETS = {
+  normal_full: {
+    label: "🌟 全身やわらかフル（10種）",
+    desc: "首・肩・胸・体側・前屈・開脚・お尻・太もも・アキレス腱まで全身をまんべんなくほぐすフルコース（約5分30秒）。",
+    ids: NORMAL_STRETCH_STEPS.map((s) => s.id)
+  },
+  normal_upper: {
+    label: "💆 首・肩こり＆猫背（5種）",
+    desc: "デスクワークやスマホ疲れで固まりやすい首・肩・胸・脇腹を集中ケアして呼吸を深くする上半身コース。",
+    ids: ["std_neck_side", "std_arm_cross", "std_chest_open", "std_side_bend", "std_full_extend"]
+  },
+  normal_lower: {
+    label: "🦵 股関節・腰＆下半身（5種）",
+    desc: "座り疲れ・腰の重だるさ・脚のむくみを解消する、前屈・開脚・お尻・太もも前・アキレス腱の下半身コース。",
+    ids: ["std_forward_fold", "std_straddle", "std_figure4", "std_quad_hip", "std_achilles"]
+  },
+  normal_relax: {
+    label: "🌙 寝る前リラックス（6種）",
+    desc: "1日の疲労をやさしく抜き、首・胸・股関節・お尻・足首をゆるめて深い睡眠へ導く就寝前コース。",
+    ids: ["std_neck_side", "std_chest_open", "std_straddle", "std_figure4", "std_achilles", "std_full_extend"]
+  }
+};
+
+function loadIbsStretchEnabledFlags() {
+  try {
+    const raw = safeGetStorage(IBS_STRETCH_ENABLED_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length === IBS_STRETCH_STEPS.length) {
+        return arr.map(Boolean);
+      }
+    }
+  } catch {
+    // Fallback
+  }
+  return Array(IBS_STRETCH_STEPS.length).fill(true);
+}
+
+function loadNormalStretchEnabledFlags() {
+  try {
+    const raw = safeGetStorage(NORMAL_STRETCH_ENABLED_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length === NORMAL_STRETCH_STEPS.length) {
+        return arr.map(Boolean);
+      }
+    }
+  } catch {
+    // Fallback
+  }
+  return Array(NORMAL_STRETCH_STEPS.length).fill(true);
+}
+
+let ibsStretchMode = safeGetStorage(IBS_STRETCH_MODE_KEY, "ibs") === "normal" ? "normal" : "ibs";
+let ibsStretchPresetKey = (() => {
+  const saved = safeGetStorage(IBS_STRETCH_PRESET_KEY, "full");
+  return IBS_STRETCH_PRESETS[saved] ? saved : "full";
+})();
+let normalStretchPresetKey = (() => {
+  const saved = safeGetStorage(NORMAL_STRETCH_PRESET_KEY, "normal_full");
+  return NORMAL_STRETCH_PRESETS[saved] ? saved : "normal_full";
+})();
+let ibsStretchEnabled = loadIbsStretchEnabledFlags();
+let normalStretchEnabled = loadNormalStretchEnabledFlags();
+let ibsStretchCfg = loadTimerCfg(IBS_STRETCH_CFG_KEY, { secs: 30, sets: 1, rest: 5 });
+ibsStretchCfg.secs = clampInt(ibsStretchCfg.secs, 15, 120, 30);
+ibsStretchCfg.sets = clampInt(ibsStretchCfg.sets, 1, 3, 1);
+ibsStretchCfg.rest = clampInt(ibsStretchCfg.rest, 0, 30, 5);
+let ibsStretchDone = new Set();
+let ibsStretchStepIdx = 0;
+let ibsStretchCurrentSet = 1;
+let ibsStretchIsRest = false;
+let ibsStretchRemainSecs = ibsStretchCfg.secs;
+let ibsStretchTimerId = null;
+
+function getActiveStretchSteps() {
+  return ibsStretchMode === "normal" ? NORMAL_STRETCH_STEPS : IBS_STRETCH_STEPS;
+}
+
+function getActiveStretchEnabled() {
+  return ibsStretchMode === "normal" ? normalStretchEnabled : ibsStretchEnabled;
+}
+
+function getActiveStretchPresets() {
+  return ibsStretchMode === "normal" ? NORMAL_STRETCH_PRESETS : IBS_STRETCH_PRESETS;
+}
+
+function getActiveStretchPresetKey() {
+  return ibsStretchMode === "normal" ? normalStretchPresetKey : ibsStretchPresetKey;
+}
+
+function syncIbsStretchModeUI() {
+  if (els.ibsStretchModeSwitch) {
+    els.ibsStretchModeSwitch.querySelectorAll("[data-stretch-mode]").forEach((btn) => {
+      const isAct = btn.dataset.stretchMode === ibsStretchMode;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", String(isAct));
+    });
+  }
+  if (els.ibsStretchPresetWrap) {
+    els.ibsStretchPresetWrap.hidden = false;
+  }
+  if (els.ibsStretchNote) {
+    els.ibsStretchNote.innerHTML = ibsStretchMode === "normal"
+      ? "<strong>ねらい</strong>：毎日の疲労回復・肩こり・腰痛予防・柔軟性アップのための<strong>王道・全身ストレッチ10種</strong>（首・肩・胸・体側・前屈・開脚・お尻・太もも・アキレス腱・全身背伸び）です。<br><small>※ お風呂上がりや起床後・寝る前に、呼吸を止めず「痛気持ちいい範囲」でじっくり伸ばしましょう。</small>"
+      : "<strong>ねらい</strong>：過敏性腸症候群（IBS）の<strong>ガス抜き・ぜん動調整・骨盤底リラックス・自律神経の鎮静</strong>に、<strong>肩・背骨・股関節・太もも（前/裏）・アキレス腱</strong>の全身柔軟を組み合わせた10種目メニューです。<br><small>※ 食後1〜2時間以内は避け、息を止めずに「痛気持ちいい手前」で行いましょう。</small>";
+  }
+}
+
+function setIbsStretchMode(mode = "ibs") {
+  const next = mode === "normal" ? "normal" : "ibs";
+  if (next === ibsStretchMode) return;
+  stopIbsStretchTimer();
+  ibsStretchMode = next;
+  safeSetStorage(IBS_STRETCH_MODE_KEY, ibsStretchMode);
+  ibsStretchDone.clear();
+  const first = getFirstEnabledIbsStretchIdx(0);
+  ibsStretchStepIdx = first !== -1 ? first : 0;
+  ibsStretchCurrentSet = 1;
+  ibsStretchIsRest = false;
+  ibsStretchRemainSecs = ibsStretchCfg.secs;
+  syncIbsStretchModeUI();
+  renderIbsStretchTimer();
+  renderIbsStretchSteps();
+}
+
+function getFirstEnabledIbsStretchIdx(fromIdx = 0) {
+  const steps = getActiveStretchSteps();
+  const flags = getActiveStretchEnabled();
+  for (let i = fromIdx; i < steps.length; i++) {
+    if (flags[i]) return i;
+  }
+  return -1;
+}
+
+function syncIbsStretchCfgInputs() {
+  if (els.ibsStretchSecsInput) els.ibsStretchSecsInput.value = String(ibsStretchCfg.secs);
+  if (els.ibsStretchSetsInput) els.ibsStretchSetsInput.value = String(ibsStretchCfg.sets);
+  if (els.ibsStretchRestInput) els.ibsStretchRestInput.value = String(ibsStretchCfg.rest);
+}
+
+function updateIbsStretchCfg(partial) {
+  ibsStretchCfg = {
+    secs: clampInt(partial.secs ?? ibsStretchCfg.secs, 15, 120, 30),
+    sets: clampInt(partial.sets ?? ibsStretchCfg.sets, 1, 3, 1),
+    rest: clampInt(partial.rest ?? ibsStretchCfg.rest, 0, 30, 5)
+  };
+  safeSetStorage(IBS_STRETCH_CFG_KEY, JSON.stringify(ibsStretchCfg));
+  syncIbsStretchCfgInputs();
+  if (!ibsStretchTimerId) {
+    ibsStretchIsRest = false;
+    ibsStretchCurrentSet = 1;
+    ibsStretchRemainSecs = ibsStretchCfg.secs;
+  }
+  renderIbsStretchTimer();
+  renderIbsStretchSteps();
+}
+
+function selectIbsStretchPreset(key) {
+  const presets = getActiveStretchPresets();
+  const preset = presets[key];
+  if (!preset) return;
+  if (ibsStretchMode === "normal") {
+    normalStretchPresetKey = key;
+    safeSetStorage(NORMAL_STRETCH_PRESET_KEY, key);
+    normalStretchEnabled = NORMAL_STRETCH_STEPS.map((s) => preset.ids.includes(s.id));
+    safeSetStorage(NORMAL_STRETCH_ENABLED_KEY, JSON.stringify(normalStretchEnabled));
+  } else {
+    ibsStretchPresetKey = key;
+    safeSetStorage(IBS_STRETCH_PRESET_KEY, key);
+    ibsStretchEnabled = IBS_STRETCH_STEPS.map((s) => preset.ids.includes(s.id));
+    safeSetStorage(IBS_STRETCH_ENABLED_KEY, JSON.stringify(ibsStretchEnabled));
+  }
+  stopIbsStretchTimer();
+  ibsStretchDone.clear();
+  const first = getFirstEnabledIbsStretchIdx(0);
+  ibsStretchStepIdx = first !== -1 ? first : 0;
+  ibsStretchCurrentSet = 1;
+  ibsStretchIsRest = false;
+  ibsStretchRemainSecs = ibsStretchCfg.secs;
+  renderIbsStretchTimer();
+  renderIbsStretchSteps();
+}
+
+function findMatchingStretchPresetKey() {
+  const steps = getActiveStretchSteps();
+  const flags = getActiveStretchEnabled();
+  const presets = getActiveStretchPresets();
+  for (const [key, meta] of Object.entries(presets)) {
+    const exactMatch = steps.every((s, idx) => Boolean(flags[idx]) === meta.ids.includes(s.id));
+    if (exactMatch) return key;
+  }
+  return null;
+}
+
+function renderIbsStretchPresetBar() {
+  const bar = els.ibsStretchPresetBar;
+  if (!bar) return;
+  const presets = getActiveStretchPresets();
+  const matchedKey = findMatchingStretchPresetKey();
+  bar.innerHTML = "";
+  Object.entries(presets).forEach(([key, meta]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `tabata-preset-btn${key === matchedKey ? " active" : ""}`;
+    btn.dataset.ibsPreset = key;
+    btn.textContent = meta.label;
+    bar.appendChild(btn);
+  });
+  if (els.ibsStretchPresetDesc) {
+    if (matchedKey && presets[matchedKey]) {
+      els.ibsStretchPresetDesc.textContent = presets[matchedKey].desc;
+    } else {
+      const count = getActiveStretchEnabled().filter(Boolean).length;
+      els.ibsStretchPresetDesc.textContent = `カスタム選択中（${count}種を選択・上のコースボタンでいつでも一括切替できます）。`;
+    }
+  }
+}
+
+function renderIbsStretchIncludeChecks() {
+  const wrap = els.ibsStretchIncludeChecks;
+  if (!wrap) return;
+  const steps = getActiveStretchSteps();
+  const flags = getActiveStretchEnabled();
+  wrap.innerHTML = "";
+  steps.forEach((step, idx) => {
+    const label = document.createElement("label");
+    label.className = `tool-include-chip${flags[idx] ? " is-on" : ""}`;
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = flags[idx];
+    cb.addEventListener("change", () => {
+      flags[idx] = cb.checked;
+      if (ibsStretchMode === "normal") {
+        safeSetStorage(NORMAL_STRETCH_ENABLED_KEY, JSON.stringify(normalStretchEnabled));
+      } else {
+        safeSetStorage(IBS_STRETCH_ENABLED_KEY, JSON.stringify(ibsStretchEnabled));
+      }
+      if (!flags[ibsStretchStepIdx]) {
+        const nextIdx = getFirstEnabledIbsStretchIdx(ibsStretchStepIdx + 1);
+        const fallbackIdx = nextIdx !== -1 ? nextIdx : getFirstEnabledIbsStretchIdx(0);
+        if (fallbackIdx === -1) {
+          stopIbsStretchTimer();
+        } else {
+          ibsStretchStepIdx = fallbackIdx;
+          ibsStretchIsRest = false;
+          ibsStretchRemainSecs = ibsStretchCfg.secs;
+        }
+      }
+      renderIbsStretchIncludeChecks();
+      renderIbsStretchTimer();
+      renderIbsStretchSteps();
+    });
+    const span = document.createElement("span");
+    span.textContent = step.shortLabel;
+    label.append(cb, span);
+    wrap.appendChild(label);
+  });
+}
+
+function renderIbsStretchTimer() {
+  const steps = getActiveStretchSteps();
+  const flags = getActiveStretchEnabled();
+  if (!els.ibsStretchTimerDisplay) return;
+
+  const enabledCount = flags.filter(Boolean).length;
+  if (enabledCount === 0) {
+    els.ibsStretchTimerDisplay.textContent = "--:--";
+    if (els.ibsStretchTimerBar) els.ibsStretchTimerBar.style.width = "0%";
+    if (els.ibsStretchTimerTitle) els.ibsStretchTimerTitle.textContent = "⏱️ 実施するストレッチが選択されていません";
+    if (els.ibsStretchTimerMsg) els.ibsStretchTimerMsg.textContent = "上のチェックボックスから1つ以上選んでください。";
+    if (els.ibsStretchTimerStartBtn) els.ibsStretchTimerStartBtn.textContent = "▶ スタート";
+    if (typeof updateExerciseAnimStage === "function") {
+      updateExerciseAnimStage(els.ibsStretchAnimStage, {
+        animId: "rest_relax",
+        state: "rest",
+        badgeText: "未選択",
+        captionText: "実施したいストレッチをチェックすると動きが表示されます"
+      });
+    }
+    return;
+  }
+  if (!flags[ibsStretchStepIdx]) {
+    const first = getFirstEnabledIbsStretchIdx(0);
+    if (first !== -1) {
+      ibsStretchStepIdx = first;
+      ibsStretchRemainSecs = ibsStretchCfg.secs;
+    }
+  }
+  const step = steps[ibsStretchStepIdx] || steps[0];
+  const totalSecs = ibsStretchIsRest ? Math.max(1, ibsStretchCfg.rest) : ibsStretchCfg.secs;
+  const setSuffix = ibsStretchCfg.sets > 1 ? `（${ibsStretchCurrentSet}/${ibsStretchCfg.sets}セット）` : "";
+  els.ibsStretchTimerDisplay.textContent = formatTimerClock(ibsStretchRemainSecs);
+  if (els.ibsStretchTimerBar) {
+    els.ibsStretchTimerBar.style.width = `${Math.round((ibsStretchRemainSecs / totalSecs) * 100)}%`;
+  }
+  if (els.ibsStretchTimerTitle) {
+    els.ibsStretchTimerTitle.textContent = ibsStretchIsRest
+      ? `🌿 ひと呼吸・次のストレッチへ...${setSuffix}`
+      : `⏱️ ${step.title}${setSuffix}`;
+  }
+  if (els.ibsStretchTimerMsg) {
+    if (ibsStretchIsRest) {
+      const nextIdx = getFirstEnabledIbsStretchIdx(ibsStretchStepIdx + 1);
+      const nextStep = nextIdx !== -1
+        ? steps[nextIdx]
+        : (ibsStretchCurrentSet < ibsStretchCfg.sets ? steps[getFirstEnabledIbsStretchIdx(0)] : null);
+      els.ibsStretchTimerMsg.textContent = nextStep ? `つぎ：${nextStep.title}` : "まもなく完了です";
+    } else if (ibsStretchTimerId) {
+      const halfway = Math.floor(ibsStretchCfg.secs / 2);
+      const isSecondHalf = Boolean(step.bilateral) && ibsStretchCfg.secs >= 20 && ibsStretchRemainSecs <= halfway;
+      els.ibsStretchTimerMsg.textContent = isSecondHalf
+        ? `🔄 折り返し！反対側へ交代してじっくり伸ばしましょう（残り${ibsStretchRemainSecs}秒）`
+        : step.cue;
+    } else {
+      const totalSteps = enabledCount * ibsStretchCfg.sets;
+      const estSecs = totalSteps * ibsStretchCfg.secs + Math.max(0, totalSteps - 1) * ibsStretchCfg.rest;
+      const setsText = ibsStretchCfg.sets > 1 ? ` × ${ibsStretchCfg.sets}セット` : "";
+      els.ibsStretchTimerMsg.textContent = `選択中の ${enabledCount}種（各${ibsStretchCfg.secs}秒${setsText}・合計約${formatTimerClock(estSecs)}）をチャイムで案内します。`;
+    }
+  }
+  if (els.ibsStretchTimerStartBtn) {
+    els.ibsStretchTimerStartBtn.textContent = ibsStretchTimerId ? "⏸ 一時停止" : "▶ スタート";
+  }
+  if (typeof updateExerciseAnimStage === "function") {
+    const isCompleted = !ibsStretchTimerId && ibsStretchRemainSecs === 0;
+    updateExerciseAnimStage(els.ibsStretchAnimStage, {
+      animId: ibsStretchIsRest || isCompleted ? "rest_relax" : (step.animId || step.id),
+      state: ibsStretchIsRest ? "rest" : (ibsStretchTimerId ? "playing" : (isCompleted ? "done" : "preview")),
+      badgeText: ibsStretchIsRest ? "🌿 休憩中" : (ibsStretchTimerId ? "● 実行中" : (isCompleted ? "✨ 完了" : "▶ 動きプレビュー")),
+      captionText: ibsStretchIsRest ? "ゆったり呼吸して次の種目へ準備しましょう" : step.cue
+    });
+  }
+}
+
+function stopIbsStretchTimer() {
+  if (ibsStretchTimerId) {
+    clearInterval(ibsStretchTimerId);
+    ibsStretchTimerId = null;
+  }
+  renderIbsStretchTimer();
+  renderIbsStretchSteps();
+}
+
+function resetIbsStretchTimer() {
+  stopIbsStretchTimer();
+  const first = getFirstEnabledIbsStretchIdx(0);
+  ibsStretchStepIdx = first !== -1 ? first : 0;
+  ibsStretchCurrentSet = 1;
+  ibsStretchIsRest = false;
+  ibsStretchRemainSecs = ibsStretchCfg.secs;
+  renderIbsStretchTimer();
+  renderIbsStretchSteps();
+}
+
+function nextIbsStretchStep() {
+  const first = getFirstEnabledIbsStretchIdx(0);
+  if (first === -1) {
+    showToast("実施するストレッチを1つ以上チェックしてください");
+    return;
+  }
+  const wasRunning = Boolean(ibsStretchTimerId);
+  ibsStretchIsRest = false;
+  const nextIdx = getFirstEnabledIbsStretchIdx(ibsStretchStepIdx + 1);
+  if (nextIdx !== -1) {
+    ibsStretchStepIdx = nextIdx;
+    ibsStretchRemainSecs = ibsStretchCfg.secs;
+  } else if (ibsStretchCurrentSet < ibsStretchCfg.sets) {
+    ibsStretchCurrentSet += 1;
+    ibsStretchStepIdx = first;
+    ibsStretchRemainSecs = ibsStretchCfg.secs;
+  } else {
+    ibsStretchCurrentSet = 1;
+    ibsStretchStepIdx = first;
+    ibsStretchRemainSecs = ibsStretchCfg.secs;
+    if (wasRunning) stopIbsStretchTimer();
+  }
+  renderIbsStretchTimer();
+  renderIbsStretchSteps();
+}
+
+function toggleIbsStretchTimer() {
+  if (ibsStretchTimerId) {
+    stopIbsStretchTimer();
+    return;
+  }
+  if (typeof unlockAudioCtx === "function") unlockAudioCtx();
+  const first = getFirstEnabledIbsStretchIdx(0);
+  if (first === -1) {
+    showToast("実施するストレッチを1つ以上チェックしてください");
+    return;
+  }
+  if (ibsStretchRemainSecs <= 0) {
+    ibsStretchDone.clear();
+  }
+  if (!getActiveStretchEnabled()[ibsStretchStepIdx] || ibsStretchRemainSecs <= 0) {
+    ibsStretchStepIdx = first;
+    ibsStretchCurrentSet = 1;
+    ibsStretchIsRest = false;
+    ibsStretchRemainSecs = ibsStretchCfg.secs;
+  }
+  ibsStretchTimerId = setInterval(() => {
+    const steps = getActiveStretchSteps();
+    const flags = getActiveStretchEnabled();
+    const modeLabel = ibsStretchMode === "normal" ? "通常ストレッチ" : "IBS＆全身ストレッチ";
+    ibsStretchRemainSecs -= 1;
+    if (!ibsStretchIsRest && ibsStretchRemainSecs > 0) {
+      const curStep = steps[ibsStretchStepIdx];
+      const halfway = Math.floor(ibsStretchCfg.secs / 2);
+      if (curStep && curStep.bilateral && ibsStretchCfg.secs >= 20 && ibsStretchRemainSecs === halfway) {
+        if (typeof playTabataTone === "function") playTabataTone("tick");
+      }
+    }
+    if (ibsStretchRemainSecs <= 0) {
+      if (ibsStretchIsRest) {
+        const nextIdx = getFirstEnabledIbsStretchIdx(ibsStretchStepIdx + 1);
+        if (nextIdx !== -1) {
+          ibsStretchStepIdx = nextIdx;
+        } else if (ibsStretchCurrentSet < ibsStretchCfg.sets) {
+          ibsStretchCurrentSet += 1;
+          ibsStretchDone.clear();
+          ibsStretchStepIdx = getFirstEnabledIbsStretchIdx(0);
+        } else {
+          stopIbsStretchTimer();
+          return;
+        }
+        ibsStretchIsRest = false;
+        ibsStretchRemainSecs = ibsStretchCfg.secs;
+      } else {
+        const curStep = steps[ibsStretchStepIdx];
+        ibsStretchDone.add(curStep.id);
+        playGentleChime();
+        const nextIdx = getFirstEnabledIbsStretchIdx(ibsStretchStepIdx + 1);
+        const hasMore = nextIdx !== -1 || ibsStretchCurrentSet < ibsStretchCfg.sets;
+        if (!hasMore) {
+          stopIbsStretchTimer();
+          ibsStretchRemainSecs = 0;
+          const enabledCount = flags.filter(Boolean).length;
+          if (els.ibsStretchTimerTitle) els.ibsStretchTimerTitle.textContent = `✨ ${modeLabel}（${enabledCount}種）完了！`;
+          if (els.ibsStretchTimerMsg) els.ibsStretchTimerMsg.textContent = "お疲れさまでした！全身がやわらかくほぐれました。";
+          renderIbsStretchSteps();
+          showToast(`${modeLabel}（${enabledCount}種）完了！全身がほぐれました🌿✨`);
+          return;
+        }
+        if (ibsStretchCfg.rest > 0) {
+          ibsStretchIsRest = true;
+          ibsStretchRemainSecs = ibsStretchCfg.rest;
+        } else {
+          if (nextIdx !== -1) {
+            ibsStretchStepIdx = nextIdx;
+          } else {
+            ibsStretchCurrentSet += 1;
+            ibsStretchDone.clear();
+            ibsStretchStepIdx = getFirstEnabledIbsStretchIdx(0);
+          }
+          ibsStretchRemainSecs = ibsStretchCfg.secs;
+        }
+      }
+      renderIbsStretchSteps();
+    }
+    renderIbsStretchTimer();
+  }, 1000);
+  renderIbsStretchTimer();
+  renderIbsStretchSteps();
+}
+
+function renderIbsStretchSteps() {
+  renderIbsStretchPresetBar();
+  renderIbsStretchIncludeChecks();
+  const list = els.ibsStretchStepList;
+  if (!list) return;
+  const steps = getActiveStretchSteps();
+  const flags = getActiveStretchEnabled();
+  const modeLabel = ibsStretchMode === "normal" ? "通常ストレッチ" : "IBS＆全身ストレッチ";
+  list.innerHTML = "";
+  const enabledSteps = steps.filter((_, i) => flags[i]);
+  const doneCount = enabledSteps.filter((s) => ibsStretchDone.has(s.id)).length;
+  if (els.ibsStretchProgressText) {
+    els.ibsStretchProgressText.textContent = enabledSteps.length > 0
+      ? `${modeLabel}進捗：${doneCount} / ${enabledSteps.length}${doneCount === enabledSteps.length ? " ✨完了!" : ""}`
+      : `${modeLabel}進捗：実施項目なし`;
+  }
+
+  steps.forEach((step, idx) => {
+    const isEnabled = flags[idx];
+    const isDone = isEnabled && ibsStretchDone.has(step.id);
+    const isCurrent = isEnabled && Boolean(ibsStretchTimerId) && !ibsStretchIsRest && idx === ibsStretchStepIdx;
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = `posture-step-card${isDone ? " is-done" : ""}${isCurrent ? " is-current" : ""}${!isEnabled ? " is-excluded" : ""}`;
+    card.disabled = !isEnabled;
+    card.innerHTML = `
+      <span class="posture-check">${isDone ? "✓" : (!isEnabled ? "−" : "")}</span>
+      <div class="posture-step-body">
+        <div class="posture-step-top">
+          <strong>${escapeHtml(step.title)}</strong>
+          <div class="posture-step-badges">
+            ${isEnabled ? `<span role="button" tabindex="0" class="posture-preview-btn${idx === ibsStretchStepIdx ? " is-active" : ""}" data-preview-ibs="${idx}" title="このストレッチの動きをプレビュー">${idx === ibsStretchStepIdx ? "▶ 表示中" : "🎬 動き"}</span>` : ""}
+            <span class="posture-step-tag">${isEnabled ? escapeHtml(step.tag) : "省略中"}</span>
+            <span class="posture-step-meta">${ibsStretchCfg.secs}秒</span>
+          </div>
+        </div>
+        <p>${escapeHtml(step.desc)}</p>
+      </div>
+    `;
+    const prevBtn = card.querySelector("[data-preview-ibs]");
+    if (prevBtn) {
+      const triggerPreview = (e) => {
+        e.stopPropagation();
+        if (!isEnabled) return;
+        stopIbsStretchTimer();
+        ibsStretchStepIdx = idx;
+        ibsStretchIsRest = false;
+        ibsStretchRemainSecs = ibsStretchCfg.secs;
+        renderIbsStretchTimer();
+        renderIbsStretchSteps();
+        els.ibsStretchAnimStage?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+      prevBtn.addEventListener("click", triggerPreview);
+      prevBtn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          triggerPreview(e);
+        }
+      });
+    }
+    card.addEventListener("click", () => {
+      if (!isEnabled) return;
+      if (ibsStretchDone.has(step.id)) {
+        ibsStretchDone.delete(step.id);
+      } else {
+        ibsStretchDone.add(step.id);
+      }
+      renderIbsStretchSteps();
+      const nowEnabled = steps.filter((_, i) => flags[i]);
+      if (nowEnabled.length > 0 && nowEnabled.every((s) => ibsStretchDone.has(s.id))) {
+        playGentleChime();
+        showToast(`${modeLabel}（${nowEnabled.length}種）完了！全身がほぐれました🌿✨`);
       }
     });
     list.appendChild(card);

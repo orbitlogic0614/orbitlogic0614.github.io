@@ -324,7 +324,8 @@ const els = {
   trendChart: document.getElementById("trendChart"),
 
   habitProgressBadge: document.getElementById("habitProgressBadge"),
-  habitDetailsToggleBtn: document.getElementById("habitDetailsToggleBtn"),
+  habitViewSwitch: document.getElementById("habitViewSwitch"),
+  habitViewStatus: document.getElementById("habitViewStatus"),
   habitIbsPill: document.getElementById("habitIbsPill"),
   habitPhaseBar: document.getElementById("habitPhaseBar"),
   habitPhaseHint: document.getElementById("habitPhaseHint"),
@@ -433,6 +434,9 @@ const els = {
   postureTimerStartBtn: document.getElementById("postureTimerStartBtn"),
   postureTimerNextBtn: document.getElementById("postureTimerNextBtn"),
   postureTimerResetBtn: document.getElementById("postureTimerResetBtn"),
+  workoutSubSwitch: document.getElementById("workoutSubSwitch"),
+  workoutStandardPane: document.getElementById("workoutStandardPane"),
+  workoutTabataPane: document.getElementById("workoutTabataPane"),
   workoutProgressText: document.getElementById("workoutProgressText"),
   workoutIncludeChecks: document.getElementById("workoutIncludeChecks"),
   workoutSecsInput: document.getElementById("workoutSecsInput"),
@@ -449,6 +453,50 @@ const els = {
   workoutTimerStartBtn: document.getElementById("workoutTimerStartBtn"),
   workoutTimerNextBtn: document.getElementById("workoutTimerNextBtn"),
   workoutTimerResetBtn: document.getElementById("workoutTimerResetBtn"),
+  tabataPresetBar: document.getElementById("tabataPresetBar"),
+  tabataPresetDesc: document.getElementById("tabataPresetDesc"),
+  tabataCourseGuide: document.getElementById("tabataCourseGuide"),
+  tabataGuideSummary: document.getElementById("tabataGuideSummary"),
+  tabataGuideList: document.getElementById("tabataGuideList"),
+  tabataWorkInput: document.getElementById("tabataWorkInput"),
+  tabataRestInput: document.getElementById("tabataRestInput"),
+  tabataRoundsInput: document.getElementById("tabataRoundsInput"),
+  tabataBeginnerBtn: document.getElementById("tabataBeginnerBtn"),
+  tabataStandardBtn: document.getElementById("tabataStandardBtn"),
+  tabataTimerBox: document.getElementById("tabataTimerBox"),
+  tabataPhaseBadge: document.getElementById("tabataPhaseBadge"),
+  tabataTimerTitle: document.getElementById("tabataTimerTitle"),
+  tabataTimerMsg: document.getElementById("tabataTimerMsg"),
+  tabataTimerDisplay: document.getElementById("tabataTimerDisplay"),
+  tabataTimerBar: document.getElementById("tabataTimerBar"),
+  tabataRoundDots: document.getElementById("tabataRoundDots"),
+  tabataAnimStage: document.getElementById("tabataAnimStage"),
+  tabataTimerStartBtn: document.getElementById("tabataTimerStartBtn"),
+  tabataTimerNextBtn: document.getElementById("tabataTimerNextBtn"),
+  tabataTimerResetBtn: document.getElementById("tabataTimerResetBtn"),
+  tabataStepList: document.getElementById("tabataStepList"),
+  tabataMarkHabitBtn: document.getElementById("tabataMarkHabitBtn"),
+  ibsStretchModeSwitch: document.getElementById("ibsStretchModeSwitch"),
+  ibsStretchNote: document.getElementById("ibsStretchNote"),
+  ibsStretchPresetWrap: document.getElementById("ibsStretchPresetWrap"),
+  ibsStretchProgressText: document.getElementById("ibsStretchProgressText"),
+  ibsStretchResetBtn: document.getElementById("ibsStretchResetBtn"),
+  ibsStretchPresetBar: document.getElementById("ibsStretchPresetBar"),
+  ibsStretchPresetDesc: document.getElementById("ibsStretchPresetDesc"),
+  ibsStretchIncludeChecks: document.getElementById("ibsStretchIncludeChecks"),
+  ibsStretchSecsInput: document.getElementById("ibsStretchSecsInput"),
+  ibsStretchSetsInput: document.getElementById("ibsStretchSetsInput"),
+  ibsStretchRestInput: document.getElementById("ibsStretchRestInput"),
+  ibsStretchTimerTitle: document.getElementById("ibsStretchTimerTitle"),
+  ibsStretchTimerMsg: document.getElementById("ibsStretchTimerMsg"),
+  ibsStretchTimerDisplay: document.getElementById("ibsStretchTimerDisplay"),
+  ibsStretchTimerBar: document.getElementById("ibsStretchTimerBar"),
+  ibsStretchAnimStage: document.getElementById("ibsStretchAnimStage"),
+  ibsStretchTimerStartBtn: document.getElementById("ibsStretchTimerStartBtn"),
+  ibsStretchTimerNextBtn: document.getElementById("ibsStretchTimerNextBtn"),
+  ibsStretchTimerResetBtn: document.getElementById("ibsStretchTimerResetBtn"),
+  ibsStretchStepList: document.getElementById("ibsStretchStepList"),
+  ibsStretchMarkHabitBtn: document.getElementById("ibsStretchMarkHabitBtn"),
   pelvicTimerTitle: document.getElementById("pelvicTimerTitle"),
   pelvicTimerMsg: document.getElementById("pelvicTimerMsg"),
   pelvicTimerDisplay: document.getElementById("pelvicTimerDisplay"),
@@ -902,6 +950,21 @@ function calcBarometer(day) {
 
 // --- Gentle Chime (Web Audio API with shared AudioContext) ---
 let sharedAudioCtx = null;
+function unlockAudioCtx() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+  } catch {
+    // Ignore audio errors if blocked
+  }
+}
+
 function playGentleChime() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -926,6 +989,43 @@ function playGentleChime() {
       gain.connect(ctx.destination);
       osc.start(ctx.currentTime + i * 0.18);
       osc.stop(ctx.currentTime + i * 0.18 + 0.48);
+    });
+  } catch {
+    // Ignore audio errors if blocked
+  }
+}
+
+function playTabataTone(kind = "tick") {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+    const ctx = sharedAudioCtx;
+    const seq =
+      kind === "work"
+        ? [{ f: 783.99, t: 0, d: 0.14 }, { f: 1046.5, t: 0.12, d: 0.28 }]
+        : kind === "rest"
+        ? [{ f: 659.25, t: 0, d: 0.16 }, { f: 493.88, t: 0.14, d: 0.3 }]
+        : kind === "finish"
+        ? [{ f: 523.25, t: 0, d: 0.14 }, { f: 659.25, t: 0.13, d: 0.14 }, { f: 783.99, t: 0.26, d: 0.16 }, { f: 1046.5, t: 0.4, d: 0.42 }]
+        : [{ f: 880, t: 0, d: 0.09 }];
+    seq.forEach(({ f, t, d }) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = kind === "tick" ? "triangle" : "sine";
+      osc.frequency.value = f;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + t);
+      gain.gain.exponentialRampToValueAtTime(0.085, ctx.currentTime + t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + d);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + t);
+      osc.stop(ctx.currentTime + t + d + 0.03);
     });
   } catch {
     // Ignore audio errors if blocked

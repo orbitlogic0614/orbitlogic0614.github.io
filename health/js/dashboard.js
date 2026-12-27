@@ -251,10 +251,19 @@ function renderHabits() {
   list.innerHTML = "";
   list.classList.toggle("is-compact-habits", !habitDetailsExpanded);
 
-  if (els.habitDetailsToggleBtn) {
-    els.habitDetailsToggleBtn.textContent = habitDetailsExpanded ? "✨ スッキリ表示" : "📖 効能を表示";
-    els.habitDetailsToggleBtn.setAttribute("aria-pressed", String(habitDetailsExpanded));
-    els.habitDetailsToggleBtn.classList.toggle("is-active", habitDetailsExpanded);
+  if (els.habitViewSwitch) {
+    els.habitViewSwitch.querySelectorAll("[data-habit-view]").forEach((btn) => {
+      const isSelected = (btn.dataset.habitView === "detail") === habitDetailsExpanded;
+      btn.classList.toggle("active", isSelected);
+      btn.setAttribute("aria-pressed", String(isSelected));
+    });
+  }
+  if (els.habitViewStatus) {
+    els.habitViewStatus.textContent = habitDetailsExpanded
+      ? "すべての効能・ポイントを表示中"
+      : (expandedHabitIds.size > 0
+        ? `簡潔に表示中（${expandedHabitIds.size}件を個別表示中・スッキリ表示で一括閉じる）`
+        : "簡潔に表示中（各行の「詳細」で個別確認）");
   }
 
   let checkedCount = 0;
@@ -345,6 +354,11 @@ function renderHabits() {
         row.classList.toggle("is-expanded", expandedHabitIds.has(h.id));
         infoBtn.textContent = expandedHabitIds.has(h.id) ? "▲" : "詳細";
         infoBtn.setAttribute("aria-expanded", String(expandedHabitIds.has(h.id)));
+        if (els.habitViewStatus && !habitDetailsExpanded) {
+          els.habitViewStatus.textContent = expandedHabitIds.size > 0
+            ? `簡潔に表示中（${expandedHabitIds.size}件を個別表示中・スッキリ表示で一括閉じる）`
+            : "簡潔に表示中（各行の「詳細」で個別確認）";
+        }
       });
       row.appendChild(infoBtn);
     }

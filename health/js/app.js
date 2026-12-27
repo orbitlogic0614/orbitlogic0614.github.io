@@ -124,10 +124,15 @@ function bindEvents() {
       els.settingsModal.hidden = false;
     });
   }
-  if (els.habitDetailsToggleBtn) {
-    els.habitDetailsToggleBtn.addEventListener("click", () => {
-      setHabitDetailsExpanded(!habitDetailsExpanded);
-      renderHabits();
+  if (els.habitViewSwitch) {
+    els.habitViewSwitch.querySelectorAll("[data-habit-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const wantDetail = btn.dataset.habitView === "detail";
+        if (wantDetail === habitDetailsExpanded && (wantDetail || expandedHabitIds.size === 0)) return;
+        if (!wantDetail) expandedHabitIds.clear();
+        setHabitDetailsExpanded(wantDetail);
+        renderHabits();
+      });
     });
   }
   if (els.habitIbsPill) {
@@ -245,7 +250,10 @@ function bindEvents() {
     els.sitLivePill.addEventListener("click", () => openToolsTab("pelvic"));
   }
   document.querySelectorAll("[data-qtool]").forEach((btn) => {
-    btn.addEventListener("click", () => openToolsTab(btn.dataset.qtool));
+    btn.addEventListener("click", () => {
+      if (btn.dataset.qtool === "workout") setWorkoutSubTab("standard");
+      openToolsTab(btn.dataset.qtool);
+    });
   });
   if (els.sosApplyGentlePlanBtn) {
     els.sosApplyGentlePlanBtn.addEventListener("click", () => {
@@ -933,6 +941,11 @@ function bindEvents() {
   }
 
   // Autonomic Strength Workout Timer & Controls
+  if (els.workoutSubSwitch) {
+    els.workoutSubSwitch.querySelectorAll("[data-wsub]").forEach((btn) => {
+      btn.addEventListener("click", () => setWorkoutSubTab(btn.dataset.wsub));
+    });
+  }
   if (els.workoutTimerStartBtn) {
     els.workoutTimerStartBtn.addEventListener("click", toggleWorkoutTimer);
   }
@@ -968,6 +981,106 @@ function bindEvents() {
       renderBalanceAndAdvice();
       renderNowBanner();
       showToast("今日の習慣「自律神経に効く筋トレ」を完了にしました💪");
+    });
+  }
+
+  // Tabata HIIT Training Timer & Controls
+  if (els.tabataPresetBar) {
+    els.tabataPresetBar.querySelectorAll("[data-tabata-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => selectTabataPreset(btn.dataset.tabataPreset));
+    });
+  }
+  if (els.tabataWorkInput) {
+    els.tabataWorkInput.addEventListener("change", (e) => updateTabataCfg({ work: e.target.value }));
+  }
+  if (els.tabataRestInput) {
+    els.tabataRestInput.addEventListener("change", (e) => updateTabataCfg({ rest: e.target.value }));
+  }
+  if (els.tabataRoundsInput) {
+    els.tabataRoundsInput.addEventListener("change", (e) => updateTabataCfg({ rounds: e.target.value }));
+  }
+  if (els.tabataBeginnerBtn) {
+    els.tabataBeginnerBtn.addEventListener("click", () => {
+      updateTabataCfg({ work: 20, rest: 10, rounds: 3 });
+      showToast("初心者向け（運動20秒・休憩10秒・3ラウンド）に設定しました🌱");
+    });
+  }
+  if (els.tabataStandardBtn) {
+    els.tabataStandardBtn.addEventListener("click", () => {
+      updateTabataCfg({ work: 20, rest: 10, rounds: 8 });
+      showToast("タバタ標準設定（運動20秒・休憩10秒・8ラウンド）に戻しました🔥");
+    });
+  }
+  if (els.tabataTimerStartBtn) {
+    els.tabataTimerStartBtn.addEventListener("click", toggleTabataTimer);
+  }
+  if (els.tabataTimerNextBtn) {
+    els.tabataTimerNextBtn.addEventListener("click", nextTabataRound);
+  }
+  if (els.tabataTimerResetBtn) {
+    els.tabataTimerResetBtn.addEventListener("click", resetTabataTimer);
+  }
+  if (els.tabataMarkHabitBtn) {
+    els.tabataMarkHabitBtn.addEventListener("click", () => {
+      const day = getDayData();
+      day.habits.workout = true;
+      saveStore();
+      renderHabits();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+      showToast("タバタ式完了！今日の習慣「自律神経に効く筋トレ」を完了にしました🔥💪");
+    });
+  }
+
+  // IBS & Full-Body Flexibility Stretch Timer & Controls
+  if (els.ibsStretchModeSwitch) {
+    els.ibsStretchModeSwitch.querySelectorAll("[data-stretch-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => setIbsStretchMode(btn.dataset.stretchMode));
+    });
+  }
+  if (els.ibsStretchPresetBar) {
+    els.ibsStretchPresetBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-ibs-preset]");
+      if (btn) selectIbsStretchPreset(btn.dataset.ibsPreset);
+    });
+  }
+  if (els.ibsStretchTimerStartBtn) {
+    els.ibsStretchTimerStartBtn.addEventListener("click", toggleIbsStretchTimer);
+  }
+  if (els.ibsStretchTimerNextBtn) {
+    els.ibsStretchTimerNextBtn.addEventListener("click", nextIbsStretchStep);
+  }
+  if (els.ibsStretchTimerResetBtn) {
+    els.ibsStretchTimerResetBtn.addEventListener("click", resetIbsStretchTimer);
+  }
+  if (els.ibsStretchSecsInput) {
+    els.ibsStretchSecsInput.addEventListener("change", (e) => updateIbsStretchCfg({ secs: e.target.value }));
+  }
+  if (els.ibsStretchSetsInput) {
+    els.ibsStretchSetsInput.addEventListener("change", (e) => updateIbsStretchCfg({ sets: e.target.value }));
+  }
+  if (els.ibsStretchRestInput) {
+    els.ibsStretchRestInput.addEventListener("change", (e) => updateIbsStretchCfg({ rest: e.target.value }));
+  }
+  if (els.ibsStretchResetBtn) {
+    els.ibsStretchResetBtn.addEventListener("click", () => {
+      ibsStretchDone.clear();
+      resetIbsStretchTimer();
+    });
+  }
+  if (els.ibsStretchMarkHabitBtn) {
+    els.ibsStretchMarkHabitBtn.addEventListener("click", () => {
+      const day = getDayData();
+      day.habits.tibet = true;
+      saveStore();
+      renderHabits();
+      renderBarometerAndScore();
+      renderCalendar();
+      renderBalanceAndAdvice();
+      renderNowBanner();
+      showToast("今日の習慣「チベット体操・軽いストレッチ」を完了にしました🌿✨");
     });
   }
 
@@ -1248,6 +1361,8 @@ initAppMode();
 updateNotifyUI();
 syncPostureCfgInputs();
 syncWorkoutCfgInputs();
+syncTabataCfgInputs();
+syncIbsStretchCfgInputs();
 syncPelvicCfgInputs();
 syncPelvicStretchCfgInputs();
 syncSeatedGluteCfgInputs();
@@ -1256,6 +1371,11 @@ renderPostureTimer();
 renderPostureSteps();
 renderWorkoutTimer();
 renderWorkoutSteps();
+renderTabataTimer();
+renderTabataSteps();
+syncIbsStretchModeUI();
+renderIbsStretchTimer();
+renderIbsStretchSteps();
 renderPelvicStretchTimer();
 renderPelvicStretchSteps();
 renderSeatedGlutePresets();

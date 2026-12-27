@@ -13,12 +13,20 @@ const TIBET_ENABLED_KEY = "totonou_time_tibet_enabled";
 const TIBET_CFG_KEY = "totonou_time_tibet_cfg";
 const WORKOUT_ENABLED_KEY = "totonou_time_workout_enabled";
 const WORKOUT_CFG_KEY = "totonou_time_workout_cfg";
+const TABATA_CFG_KEY = "totonou_time_tabata_cfg";
+const TABATA_PRESET_KEY = "totonou_time_tabata_preset";
 const PELVIC_CFG_KEY = "totonou_time_pelvic_cfg";
 const PELVIC_STRETCH_ENABLED_KEY = "totonou_time_pelvic_stretch_enabled";
 const PELVIC_STRETCH_CFG_KEY = "totonou_time_pelvic_stretch_cfg";
 const SEATED_GLUTE_ENABLED_KEY = "totonou_time_seated_glute_enabled";
 const SEATED_GLUTE_CFG_KEY = "totonou_time_seated_glute_cfg";
 const SEATED_GLUTE_PRESET_KEY = "totonou_time_seated_glute_preset";
+const IBS_STRETCH_ENABLED_KEY = "totonou_time_ibs_stretch_enabled";
+const IBS_STRETCH_CFG_KEY = "totonou_time_ibs_stretch_cfg";
+const IBS_STRETCH_PRESET_KEY = "totonou_time_ibs_stretch_preset";
+const IBS_STRETCH_MODE_KEY = "totonou_time_ibs_stretch_mode";
+const NORMAL_STRETCH_ENABLED_KEY = "totonou_time_normal_stretch_enabled";
+const NORMAL_STRETCH_PRESET_KEY = "totonou_time_normal_stretch_preset";
 const ERGO_CHECKS_KEY = "totonou_time_ergo_checks";
 const HOUR_HEIGHT = 108; // px per hour (1.8px = 1min, 15min = 27px)
 

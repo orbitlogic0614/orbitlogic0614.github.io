@@ -265,11 +265,12 @@ function triggerMountainReward(kind = "step") {
   startMountainLoop();
 }
 
-// Continuous uphill slope spanning the entire 0..880 width with ZERO flat clamping plateaus!
-function mountainGroundY(screenX, worldX, slopeDeg, valleyAmp, rockiness) {
-  const pivotX = 290;
+// Continuous uphill slope spanning the entire 0..W width with ZERO flat clamping plateaus or edge cut-offs!
+function mountainGroundY(screenX, worldX, slopeDeg, valleyAmp, rockiness, W = 880, pivotX = 290) {
   const baseY = 85;
-  const slopeTan = Math.tan((slopeDeg * Math.PI) / 180);
+  const rightSpan = Math.max(260, W - pivotX);
+  const maxTan = 52 / rightSpan; // keep right edge gracefully below top sky edge even on ultrawide monitors
+  const slopeTan = Math.min(Math.tan((slopeDeg * Math.PI) / 180), maxTan);
   const linearY = baseY - (screenX - pivotX) * slopeTan;
   const wx = screenX + worldX;
   const valleyWave = Math.sin(wx * 0.014) * valleyAmp + Math.cos(wx * 0.0065) * (valleyAmp * 0.4);
@@ -278,27 +279,33 @@ function mountainGroundY(screenX, worldX, slopeDeg, valleyAmp, rockiness) {
 }
 
 function renderMountainSceneSvg() {
-  const W = 880;
   const H = 116;
+  const stageEl = els.mountainScene;
+  const rectW = stageEl ? stageEl.clientWidth : 0;
+  const rectH = stageEl ? stageEl.clientHeight : 0;
+  const W = (rectW > 0 && rectH > 0)
+    ? Math.max(420, Math.min(2400, Math.round((rectW / rectH) * H)))
+    : 880;
+  const px = Math.round(Math.max(120, Math.min(W * 0.32, 460)));
   const s = mountainState;
   const wx = s.worldX;
   const r = s.rewards;
   const isDark = document.documentElement.getAttribute("data-theme") === "dark";
 
   const parts = [];
+  const sunX = Math.max(px + 140, W - Math.round(Math.min(130, W * 0.12)));
 
   // 1. Sky celestial body + Sunrise rays (morning routine reward) + Shooting star (dark superStar)
   if (isDark) {
-    parts.push(`<g class="mt-stars">
-      <circle cx="90" cy="20" r="1.4" /><circle cx="170" cy="30" r="1.1" />
-      <circle cx="310" cy="18" r="1.5" /><circle cx="430" cy="26" r="1.1" />
-      <circle cx="560" cy="16" r="1.4" /><circle cx="680" cy="28" r="1.2" />
-      <circle cx="790" cy="19" r="1.5" />
-    </g>`);
-    parts.push(`<path d="M 768 20 A 11 11 0 1 0 781 33 A 9 9 0 1 1 768 20 Z" class="mt-moon" />`);
+    const starFracs = [0.09, 0.19, 0.33, 0.47, 0.61, 0.74, 0.87];
+    const starYs = [20, 30, 18, 26, 16, 28, 19];
+    const starRs = [1.4, 1.1, 1.5, 1.1, 1.4, 1.2, 1.5];
+    const starsHtml = starFracs.map((f, i) => `<circle cx="${(W * f).toFixed(1)}" cy="${starYs[i]}" r="${starRs[i]}" />`).join("");
+    parts.push(`<g class="mt-stars">${starsHtml}</g>`);
+    parts.push(`<path d="M ${(sunX - 2).toFixed(1)} 20 A 11 11 0 1 0 ${(sunX + 11).toFixed(1)} 33 A 9 9 0 1 1 ${(sunX - 2).toFixed(1)} 20 Z" class="mt-moon" />`);
     if (r.superStar || s.burstTimer > 0) {
       const shootPhase = (s.fxTime * 0.55) % 1;
-      const sx = 640 - shootPhase * 180;
+      const sx = sunX - 130 - shootPhase * 180;
       const sy = 14 + shootPhase * 34;
       const op = Math.sin(shootPhase * Math.PI) * 0.9;
       parts.push(`<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(sx + 26).toFixed(1)}" y2="${(sy - 5).toFixed(1)}" class="mt-shooting-star" style="opacity:${op.toFixed(2)}" />`);
@@ -307,33 +314,35 @@ function renderMountainSceneSvg() {
     if (r.sunrise) {
       // Golden sunrise rays behind sun
       parts.push(`<g class="mt-sunrise-rays">
-        <line x1="770" y1="28" x2="725" y2="8" />
-        <line x1="770" y1="28" x2="710" y2="28" />
-        <line x1="770" y1="28" x2="730" y2="52" />
-        <line x1="770" y1="28" x2="812" y2="10" />
-        <line x1="770" y1="28" x2="825" y2="36" />
+        <line x1="${sunX}" y1="28" x2="${sunX - 45}" y2="8" />
+        <line x1="${sunX}" y1="28" x2="${sunX - 60}" y2="28" />
+        <line x1="${sunX}" y1="28" x2="${sunX - 40}" y2="52" />
+        <line x1="${sunX}" y1="28" x2="${sunX + 42}" y2="10" />
+        <line x1="${sunX}" y1="28" x2="${sunX + 55}" y2="36" />
       </g>`);
     }
-    parts.push(`<circle cx="770" cy="28" r="${(s.terrain === "summit" || r.sunrise) ? 14 : 11.5}" class="mt-sun" />`);
+    parts.push(`<circle cx="${sunX}" cy="28" r="${(s.terrain === "summit" || r.sunrise) ? 14 : 11.5}" class="mt-sun" />`);
     if (s.terrain === "summit" || r.sunrise) {
-      parts.push(`<circle cx="770" cy="28" r="${(21 + Math.sin(s.fxTime * 2) * 2).toFixed(1)}" class="mt-sun-halo" />`);
+      parts.push(`<circle cx="${sunX}" cy="28" r="${(21 + Math.sin(s.fxTime * 2) * 2).toFixed(1)}" class="mt-sun-halo" />`);
     }
   }
 
   // Rainbow reward (gut happy / MMC / high score)
   if (r.rainbow) {
+    const rbStart = Math.round(W * 0.55);
+    const rbEnd = Math.min(W - 40, rbStart + 230);
     parts.push(`<g class="mt-rainbow">
-      <path d="M 480 96 A 120 72 0 0 1 710 96" class="mt-rb-1" />
-      <path d="M 486 96 A 114 67 0 0 1 704 96" class="mt-rb-2" />
-      <path d="M 492 96 A 108 62 0 0 1 698 96" class="mt-rb-3" />
+      <path d="M ${rbStart} 96 A 120 72 0 0 1 ${rbEnd} 96" class="mt-rb-1" />
+      <path d="M ${rbStart + 6} 96 A 114 67 0 0 1 ${rbEnd - 6} 96" class="mt-rb-2" />
+      <path d="M ${rbStart + 12} 96 A 108 62 0 0 1 ${rbEnd - 12} 96" class="mt-rb-3" />
     </g>`);
   }
 
   // 2. Drifting clouds
   const cloudPeriod = W + 160;
-  const c1 = ((720 - s.cloudX * 1.0) % cloudPeriod + cloudPeriod) % cloudPeriod - 80;
-  const c2 = ((380 - s.cloudX * 0.7) % cloudPeriod + cloudPeriod) % cloudPeriod - 80;
-  const c3 = ((120 - s.cloudX * 1.2) % cloudPeriod + cloudPeriod) % cloudPeriod - 80;
+  const c1 = ((W * 0.82 - s.cloudX * 1.0) % cloudPeriod + cloudPeriod) % cloudPeriod - 80;
+  const c2 = ((W * 0.44 - s.cloudX * 0.7) % cloudPeriod + cloudPeriod) % cloudPeriod - 80;
+  const c3 = ((W * 0.14 - s.cloudX * 1.2) % cloudPeriod + cloudPeriod) % cloudPeriod - 80;
   parts.push(`
     <g class="mt-clouds">
       <path d="M ${c1.toFixed(1)} 28 Q ${(c1 + 14).toFixed(1)} 18 ${(c1 + 28).toFixed(1)} 26 Q ${(c1 + 40).toFixed(1)} 20 ${(c1 + 52).toFixed(1)} 28 Z" />
@@ -342,7 +351,7 @@ function renderMountainSceneSvg() {
     </g>
   `);
 
-  // 3. Far mountain ridge
+  // 3. Far mountain ridge (explicitly spans to exact W)
   const farPts = [`0 ${H}`];
   for (let x = 0; x <= W; x += 28) {
     const fx = x + wx * 0.14;
@@ -352,10 +361,17 @@ function renderMountainSceneSvg() {
     const fy = 78 - peak;
     farPts.push(`${x} ${fy.toFixed(1)}`);
   }
+  if (W % 28 !== 0) {
+    const fx = W + wx * 0.14;
+    const peak = s.terrain === "steep"
+      ? Math.abs(Math.sin(fx * 0.0085)) * 34 + Math.sin(fx * 0.019) * 10
+      : Math.sin(fx * 0.0075) * 18 + Math.cos(fx * 0.014) * 10 + 18;
+    farPts.push(`${W} ${(78 - peak).toFixed(1)}`);
+  }
   farPts.push(`${W} ${H}`);
   parts.push(`<polygon points="${farPts.join(" ")}" class="mt-ridge-far" />`);
 
-  // 4. Mid mountain ridge
+  // 4. Mid mountain ridge (explicitly spans to exact W)
   const midPts = [`0 ${H}`];
   for (let x = 0; x <= W; x += 22) {
     const mx = x + wx * 0.34;
@@ -365,23 +381,40 @@ function renderMountainSceneSvg() {
     const my = 92 - mh;
     midPts.push(`${x} ${my.toFixed(1)}`);
   }
+  if (W % 22 !== 0) {
+    const mx = W + wx * 0.34;
+    const mh = s.terrain === "steep"
+      ? Math.abs(Math.sin(mx * 0.011 + 1.2)) * 28 + Math.sin(mx * 0.025) * 6
+      : Math.sin(mx * 0.009 + 0.8) * 14 + Math.cos(mx * 0.018) * 7 + 14;
+    midPts.push(`${W} ${(92 - mh).toFixed(1)}`);
+  }
   midPts.push(`${W} ${H}`);
   parts.push(`<polygon points="${midPts.join(" ")}" class="mt-ridge-mid" />`);
 
-  // Valley mist or Summit sea of clouds
+  // Valley mist or Summit sea of clouds (dynamically spans full W)
   if (s.terrain === "valley" || s.terrain === "summit") {
     const mistShift = (s.cloudX * 1.4) % 180;
     const mistCls = s.terrain === "summit" ? "mt-cloud-sea" : "mt-valley-mist";
-    parts.push(`<path d="M ${(-mistShift).toFixed(1)} 102 Q ${(90 - mistShift).toFixed(1)} 90 ${(180 - mistShift).toFixed(1)} 100 T ${(360 - mistShift).toFixed(1)} 100 T ${(540 - mistShift).toFixed(1)} 100 T ${(720 - mistShift).toFixed(1)} 100 T ${(900 - mistShift).toFixed(1)} 100 T ${(1080 - mistShift).toFixed(1)} 100 L ${W} ${H} L 0 ${H} Z" class="${mistCls}" />`);
+    let mistD = `M ${(-mistShift).toFixed(1)} 102 Q ${(90 - mistShift).toFixed(1)} 90 ${(180 - mistShift).toFixed(1)} 100`;
+    for (let mx = 360; mx <= W + 360; mx += 180) {
+      mistD += ` T ${(mx - mistShift).toFixed(1)} 100`;
+    }
+    mistD += ` L ${W} ${H} L 0 ${H} Z`;
+    parts.push(`<path d="${mistD}" class="${mistCls}" />`);
   }
 
-  // 5. Foreground continuous mountain slope
+  // 5. Foreground continuous mountain slope (explicitly spans to exact W so right edge never drops off)
   const fgPts = [`0 ${H}`];
   const trailLine = [];
   for (let x = 0; x <= W; x += 14) {
-    const y = mountainGroundY(x, wx, s.slopeDeg, s.valleyAmp, s.rockiness);
+    const y = mountainGroundY(x, wx, s.slopeDeg, s.valleyAmp, s.rockiness, W, px);
     fgPts.push(`${x} ${y.toFixed(1)}`);
     trailLine.push(`${x === 0 ? "M" : "L"} ${x} ${y.toFixed(1)}`);
+  }
+  if (W % 14 !== 0) {
+    const yEnd = mountainGroundY(W, wx, s.slopeDeg, s.valleyAmp, s.rockiness, W, px);
+    fgPts.push(`${W} ${yEnd.toFixed(1)}`);
+    trailLine.push(`L ${W} ${yEnd.toFixed(1)}`);
   }
   fgPts.push(`${W} ${H}`);
   parts.push(`<polygon points="${fgPts.join(" ")}" class="mt-ground" />`);
@@ -395,7 +428,7 @@ function renderMountainSceneSvg() {
     const worldPropX = idx * spacing + ((idx * 37) % 29);
     const sx = worldPropX - wx;
     if (sx < -30 || sx > W + 30) continue;
-    const sy = mountainGroundY(sx, wx, s.slopeDeg, s.valleyAmp, s.rockiness);
+    const sy = mountainGroundY(sx, wx, s.slopeDeg, s.valleyAmp, s.rockiness, W, px);
     const kind = ((idx % 4) + 4) % 4;
 
     if (kind === 0 || (kind === 2 && s.terrain !== "steep")) {
@@ -421,7 +454,7 @@ function renderMountainSceneSvg() {
     if (r.flowers && (idx % 2 === 0)) {
       const fx = sx + 28;
       if (fx > 10 && fx < W - 10) {
-        const fy = mountainGroundY(fx, wx, s.slopeDeg, s.valleyAmp, s.rockiness);
+        const fy = mountainGroundY(fx, wx, s.slopeDeg, s.valleyAmp, s.rockiness, W, px);
         const fColor = idx % 4 === 0 ? "mt-flower-warm" : "mt-flower-pink";
         parts.push(`<g transform="translate(${fx.toFixed(1)}, ${fy.toFixed(1)})">
           <line x1="0" y1="0" x2="0" y2="-6" class="mt-flower-stem" />
@@ -433,10 +466,10 @@ function renderMountainSceneSvg() {
 
   // Companion birds flying gently ahead when user did exercise / stretches
   if (r.birds) {
-    const b1x = 325 + Math.sin(s.fxTime * 0.9) * 18;
+    const b1x = px + 35 + Math.sin(s.fxTime * 0.9) * 18;
     const b1y = 32 + Math.cos(s.fxTime * 1.8) * 5;
     const flap1 = Math.sin(s.fxTime * 8) * 3.5;
-    const b2x = 352 + Math.cos(s.fxTime * 0.8) * 16;
+    const b2x = px + 62 + Math.cos(s.fxTime * 0.8) * 16;
     const b2y = 24 + Math.sin(s.fxTime * 1.6) * 4;
     const flap2 = Math.sin(s.fxTime * 8 + 1.5) * 3;
     parts.push(`<g class="mt-birds">
@@ -446,9 +479,8 @@ function renderMountainSceneSvg() {
   }
 
   // 7. The Cute Green Climber (with Rewarding / Celebratory Movements!)
-  const px = 290;
-  const py = mountainGroundY(px, wx, s.slopeDeg, s.valleyAmp, s.rockiness);
-  const pyAhead = mountainGroundY(px + 12, wx, s.slopeDeg, s.valleyAmp, s.rockiness);
+  const py = mountainGroundY(px, wx, s.slopeDeg, s.valleyAmp, s.rockiness, W, px);
+  const pyAhead = mountainGroundY(px + 12, wx, s.slopeDeg, s.valleyAmp, s.rockiness, W, px);
   const localSlopeDeg = (Math.atan2(pyAhead - py, 12) * 180) / Math.PI;
 
   const ph = s.stepPhase;
@@ -481,7 +513,7 @@ function renderMountainSceneSvg() {
     const kneeBend = Math.max(0, -Math.cos(a)) * 34 * stride + 8;
     const knee = exRotPt(hip, [hip[0], hip[1] + 10], thighAng);
     const foot = exRotPt(knee, [knee[0], knee[1] + 10], thighAng + kneeBend);
-    const gY = mountainGroundY(foot[0], wx, s.slopeDeg, s.valleyAmp, s.rockiness);
+    const gY = mountainGroundY(foot[0], wx, s.slopeDeg, s.valleyAmp, s.rockiness, W, px);
     if (foot[1] > gY) foot[1] = gY;
     return [hip, knee, foot];
   }
@@ -573,7 +605,7 @@ function renderMountainSceneSvg() {
       climber.push(`<line x1="${(frontHa[0] - 4).toFixed(1)}" y1="${(frontHa[1] + 8).toFixed(1)}" x2="${tipX.toFixed(1)}" y2="${tipY.toFixed(1)}" class="mt-gear-pole" />`);
     } else {
       const tipX = frontHa[0] + 10;
-      const tipY = mountainGroundY(tipX, wx, s.slopeDeg, s.valleyAmp, s.rockiness);
+      const tipY = mountainGroundY(tipX, wx, s.slopeDeg, s.valleyAmp, s.rockiness, W, px);
       climber.push(`<line x1="${(frontHa[0] - 2).toFixed(1)}" y1="${(frontHa[1] - 4).toFixed(1)}" x2="${tipX.toFixed(1)}" y2="${tipY.toFixed(1)}" class="mt-gear-pole" />`);
     }
   }
@@ -741,7 +773,20 @@ function applyMountainCollapsed(collapsed, save = true) {
       mountainState.rafId = null;
     }
   } else {
-    updateMountainClimber();
+    window.addEventListener("resize", () => {
+    if (els.mountainScene && !mountainState.collapsed) {
+      els.mountainScene.innerHTML = renderMountainSceneSvg();
+    }
+  });
+  if (typeof ResizeObserver !== "undefined" && els.mountainScene) {
+    const ro = new ResizeObserver(() => {
+      if (!mountainState.collapsed && els.mountainScene) {
+        els.mountainScene.innerHTML = renderMountainSceneSvg();
+      }
+    });
+    ro.observe(els.mountainScene);
+  }
+  updateMountainClimber();
   }
 }
 
@@ -759,5 +804,18 @@ function initMountainClimber() {
       startMountainLoop();
     }
   });
+  window.addEventListener("resize", () => {
+    if (els.mountainScene && !mountainState.collapsed) {
+      els.mountainScene.innerHTML = renderMountainSceneSvg();
+    }
+  });
+  if (typeof ResizeObserver !== "undefined" && els.mountainScene) {
+    const ro = new ResizeObserver(() => {
+      if (!mountainState.collapsed && els.mountainScene) {
+        els.mountainScene.innerHTML = renderMountainSceneSvg();
+      }
+    });
+    ro.observe(els.mountainScene);
+  }
   updateMountainClimber();
 }
