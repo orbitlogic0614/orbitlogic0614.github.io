@@ -368,7 +368,7 @@ function renderHabits() {
           e.preventDefault();
           e.stopPropagation();
           if (h.toolLink.tab === "posture" && h.toolLink.preset && typeof openPosturePreset === "function") {
-            openPosturePreset(h.toolLink.preset);
+            openPosturePreset(h.toolLink.preset, h.toolLink.sectionId || null);
           } else {
             if (h.toolLink.tab === "workout" && typeof setWorkoutSubTab === "function") {
               setWorkoutSubTab("standard");

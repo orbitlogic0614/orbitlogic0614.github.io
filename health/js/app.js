@@ -571,7 +571,7 @@ function bindEvents() {
   // Quick jump buttons inside Guide Modal (e.g., Roadmap -> other guide tabs or care tools)
   document.querySelectorAll("[data-jump-gtab]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      openGuideTab(btn.dataset.jumpGtab);
+      openGuideTab(btn.dataset.jumpGtab, btn.dataset.jumpGsub || null, btn.dataset.jumpGsec || null);
     });
   });
   document.querySelectorAll("[data-jump-ttool]").forEach((btn) => {

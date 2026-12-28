@@ -1177,9 +1177,9 @@ function applyPosturePreset(presetKey, silent = false) {
   }
 }
 
-function openPosturePreset(presetKey) {
+function openPosturePreset(presetKey, sectionId = null) {
   applyPosturePreset(presetKey, true);
-  openToolsTab("posture");
+  openToolsTab("posture", sectionId);
 }
 
 function syncPostureCfgInputs() {

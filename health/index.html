@@ -316,7 +316,7 @@
                 <small id="habitReuteriSub">効能：イヌリン不使用（SIBO・ガス腹にやさしい）＋36時間発酵で乳糖・カゼイン分解＆腸内環境・便通・口腔ケアをサポート（相性に個人差あり・任意）</small>
               </span>
             </label>
-            <button type="button" class="btn btn-soft btn-xs habit-guide-btn" data-jump-gtab="reuteri">📖 ガイド</button>
+            <button type="button" class="btn btn-soft btn-xs habit-guide-btn" data-jump-gtab="reuteri" data-jump-gsec="guideReuteriOverview">📖 ガイド</button>
           </div>
         </section>
 
@@ -782,7 +782,7 @@
         </div>
 
         <!-- Tool Tab 1: Breathing Timer -->
-        <div class="guide-panel breathe-body" data-tpanel="breathe">
+        <div class="guide-panel breathe-body" data-tpanel="breathe" id="toolBreathePanel">
           <div class="breathe-mode-tabs">
             <button type="button" class="chip active" data-bmode="478">リラックス (4-7-8)</button>
             <button type="button" class="chip" data-bmode="444">整える (4-4-4)</button>
@@ -1412,7 +1412,7 @@
         </div>
 
         <!-- Tool Tab 2: Tibetan Rites Counter -->
-        <div class="guide-panel" data-tpanel="tibet" hidden>
+        <div class="guide-panel" data-tpanel="tibet" id="toolTibetPanel" hidden>
           <p class="guide-note"><strong>タイミング</strong>：朝イチの電解質ウォーターの後、朝食前（空腹時）がおすすめ。最初は<strong>各3〜5回</strong>から無理なく始めましょう。</p>
 
           <div class="tibet-toolbar">
@@ -1560,7 +1560,7 @@
 
         <!-- Tool Tab 3: Morning Toilet 5-min Timer -->
         <div class="guide-panel" data-tpanel="toilet" hidden>
-          <div class="toilet-timer-box">
+          <div class="toilet-timer-box" id="toolToiletTimerBox">
             <div class="toilet-timer-top">
               <div>
                 <h3 class="toilet-timer-title">⏱️ 朝のトイレ5分タイマー</h3>
@@ -2162,7 +2162,7 @@
 
           <!-- Sub-panel 2: Blood Sugar & Holistic Snacking -->
           <div class="autonomic-subpanel" data-asubpanel="glucose" hidden>
-            <div class="guide-card">
+            <div class="guide-card" id="guideGlucoseSpike">
               <h3>📈 血糖値スパイク対策（食後の眠気・だるさ・イライラ予防）</h3>
               <p class="ibs-sub-note">空腹時に糖質を一気にとると血糖値が急上昇→急降下し、交感神経が過剰に反応して<strong>食後の強い眠気・だるさ・不安感・動悸</strong>が起きます。低FODMAP・MMCの習慣はそのまま血糖値の安定にも直結します。</p>
               <div class="fodmap-grid" style="margin-top:8px;">
@@ -2250,7 +2250,7 @@
 
           <!-- Sub-panel 3: Posture, Slouching & Straight Neck -->
           <div class="autonomic-subpanel" data-asubpanel="posture" hidden>
-            <div class="guide-card">
+            <div class="guide-card" id="guidePostureOverview">
               <h3>🧍 姿勢・猫背が自律神経とお腹に与える3つの影響</h3>
               <div class="sibo-compare-grid">
                 <div class="sibo-box sibo-small">
@@ -2447,7 +2447,7 @@
 
           <!-- Sub-panel 2: Real-Time Posture Simulator + Safe Sitting Guide -->
           <div class="autonomic-subpanel" data-pssubpanel="sitting" hidden>
-            <div class="guide-card ps-live-sim-card">
+            <div class="guide-card ps-live-sim-card" id="guideSittingSimulator">
               <div class="ps-master-header">
                 <h3>🎓 適切な座り方マスター・シミュレーター</h3>
                 <span class="badge" id="postureMasterBadge">🏅 習得 0 / 5</span>
@@ -3098,7 +3098,7 @@
 
         <!-- Tab 1.5: 36-Hour Inulin-Free L. Reuteri Yogurt Complete Guide -->
         <div class="guide-panel" data-gpanel="reuteri" hidden>
-          <div class="ibs-record-trend-box">
+          <div class="ibs-record-trend-box" id="guideReuteriOverview">
             <strong>🥄 イヌリンなし・36時間ロイテリヨーグルト徹底ガイド（小伝馬子さん式）</strong><br>
             高FODMAPのイヌリンを使わず、成分無調整牛乳の<strong>乳糖のみをエサに36時間じっくり発酵</strong>させることで、SIBO・ガス腹を悪化させにくく、乳糖・カゼインが分解されたお腹にやさしい高密度ヨーグルトを作る実践ガイドです。
           </div>
@@ -3227,7 +3227,7 @@
 
         <!-- Tab 2: MMC (Gut Cleaning Wave) -->
         <div class="guide-panel" data-gpanel="mmc" hidden>
-          <div class="guide-card">
+          <div class="guide-card" id="guideMmcOverview">
             <h3>🧹 MMC（伝播性複合運動）とは？</h3>
             <p>食後<strong>約90〜120分</strong>たって胃が空になると動き出す、小腸の「お掃除用の強力な波状運動」です。約90〜120分サイクルで小腸に残った食べカスや余分な細菌を大腸へ押し流し、SIBOやガス腹を防ぎます（空腹時にお腹が「グーッ」と鳴るのもその一部）。</p>
           </div>

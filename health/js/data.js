@@ -458,7 +458,7 @@ const HABITS = [
     title: "チベット体操・軽いストレッチ（空腹時）",
     sub: "各3〜5回など無理のない回数で（めまい時は第1を省略OK）",
     benefit: "お腹周りの血流と腹圧を整え、腸の押し出す動き（蠕動運動）と自律神経の切り替えを助けます",
-    toolLink: { tab: "tibet", label: "🧘 実践", title: "チベット体操ガイド＆タイマーを開く" }
+    toolLink: { tab: "tibet", sectionId: "toolTibetPanel", label: "🧘 実践", title: "チベット体操ガイド＆タイマーを開く" }
   },
   {
     id: "misoshiru",
@@ -475,7 +475,7 @@ const HABITS = [
     sub: "前かがみ＋足台・スマホなし・出なくても5分で切り上げ",
     benefit: "食後の「胃結腸反射」を活かし、直腸をまっすぐにして骨盤底筋を守りながら自然な排便・ガス抜きリズムを作ります",
     guideLink: { tab: "posturesit", subTab: "sitting", sectionId: "guideToiletPosture", label: "📖 ガイド", title: "トイレ（排便姿勢）ガイドを開く" },
-    toolLink: { tab: "toilet", label: "🚽 実践", title: "朝のトイレ5分タイマーを開く" }
+    toolLink: { tab: "toilet", sectionId: "toolToiletTimerBox", label: "🚽 実践", title: "朝のトイレ5分タイマーを開く" }
   },
   {
     id: "warmtea",
@@ -491,7 +491,7 @@ const HABITS = [
     title: "血糖値ケア（汁・タンパク質→主食の順で食べる）",
     sub: "温かい味噌汁・卵・魚肉を先に数口→白米へ／糖質単品食い・朝食抜きを避ける",
     benefit: "食後の血糖値スパイクを防ぎ、強い眠気・だるさ・イライラと交感神経の過剰反応を抑え、朝のタンパク質で自律神経も整えます",
-    guideLink: { tab: "autonomic", subTab: "glucose", label: "📖 ガイド", title: "血糖値スパイク対策ガイドを開く" }
+    guideLink: { tab: "autonomic", subTab: "glucose", sectionId: "guideGlucoseSpike", label: "📖 ガイド", title: "血糖値スパイク対策ガイドを開く" }
   },
   {
     id: "mmc",
@@ -499,7 +499,7 @@ const HABITS = [
     title: "食事間隔4〜5時間＋おやつは食後少量（MMC）",
     sub: "空腹間食なし（甘みは食後すぐ少量）・就寝3〜4時間前までに夕食",
     benefit: "小腸のお掃除波（MMC）と血糖値の安定を両立させ、SIBO・ガス溜まり・食後の張りの元を洗い流します",
-    guideLink: { tab: "mmc", label: "📖 ガイド", title: "MMC（腸のお掃除）ガイドを開く" }
+    guideLink: { tab: "mmc", sectionId: "guideMmcOverview", label: "📖 ガイド", title: "MMC（腸のお掃除）ガイドを開く" }
   },
   {
     id: "sloweat",
@@ -523,7 +523,7 @@ const HABITS = [
     title: "着席時間対策（30〜45分ごとに立ち上がる・座り環境ケア）",
     sub: "家勉強は30〜45分ごとに2分立つ／立ち暗記・授業中は座ったまま坐骨ゆらゆら＆かかと上げ・足を組まない坐骨座り",
     benefit: "連続座位による陰部神経・骨盤底筋の圧迫疲労と血流低下を防ぎ、無意識のガス漏れ予防・下半身の巡り・集中力リセットにつながります",
-    guideLink: { tab: "posturesit", subTab: "sitting", label: "📖 ガイド", title: "適切な座り方・着座環境ガイドを開く" },
+    guideLink: { tab: "posturesit", subTab: "sitting", sectionId: "guideSittingSimulator", label: "📖 ガイド", title: "適切な座り方・着座環境ガイドを開く" },
     toolLink: { tab: "pelvic", sectionId: "sitTimerBox", label: "🪑 実践", title: "30/45分 立ち上がりリセットタイマーを開く" }
   },
   {
@@ -532,8 +532,8 @@ const HABITS = [
     title: "猫背・ストレートネックリセット（胸開き・あご引き）",
     sub: "1時間に1回胸を開く・チンタック・スマホやPC画面を目線に近づける",
     benefit: "胸郭・横隔膜と首の迷走神経への圧迫をほどき、深い呼吸・首肩こり予防・副交感神経の安定につなげます",
-    guideLink: { tab: "autonomic", subTab: "exercise", sectionId: "guidePostureExercises", label: "📖 ガイド", title: "猫背・ストレートネック改善体操ガイドを開く" },
-    toolLink: { tab: "posture", preset: "hourly_quick", label: "🧍 実践", title: "1時間に1回・胸開き＆チンタックを実践する" }
+    guideLink: { tab: "autonomic", subTab: "posture", sectionId: "guidePostureOverview", label: "📖 ガイド", title: "姿勢・猫背・スマホ首ガイドを開く" },
+    toolLink: { tab: "posture", preset: "hourly_quick", sectionId: "posturePresetBar", label: "🧍 実践", title: "1時間に1回・胸開き＆チンタックを実践する" }
   },
   {
     id: "workout",
@@ -542,7 +542,7 @@ const HABITS = [
     sub: "10種目からできるものを選んで無理なく実践（筋トレ＋首肩・背伸び・首トレ）",
     benefit: "大きな筋肉と体幹を動かすことで血流促進・セロトニン活性・血糖値安定・姿勢改善につながり、自律神経の切り替えと深い睡眠を支えます",
     guideLink: { tab: "autonomic", subTab: "exercise", sectionId: "guideWorkoutList", label: "📖 ガイド", title: "自律神経に効く筋トレ10種ガイドを開く" },
-    toolLink: { tab: "workout", label: "💪 実践", title: "自律神経筋トレ（12ステップ）を開く" }
+    toolLink: { tab: "workout", sectionId: "workoutStandardPane", label: "💪 実践", title: "自律神経筋トレ（12ステップ）を開く" }
   },
   {
     id: "private_time",
@@ -559,7 +559,7 @@ const HABITS = [
     sub: "ぬるめの入浴・4-7-8呼吸・起床と就寝のリズムを整える",
     benefit: "副交感神経（迷走神経）を優位にして腸の知覚過敏やけいれんを鎮め、夜間のMMCと翌日の便通を整えます",
     guideLink: { tab: "autonomic", subTab: "food", sectionId: "guideAutonomicNight", label: "📖 ガイド", title: "夜の自律神経ケア（入浴・睡眠）ガイドを開く" },
-    toolLink: { tab: "breathe", label: "🫧 実践", title: "4-7-8 深呼吸タイマーを開く" }
+    toolLink: { tab: "breathe", sectionId: "toolBreathePanel", label: "🫧 実践", title: "4-7-8 深呼吸タイマーを開く" }
   }
 ];
 

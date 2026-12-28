@@ -1625,7 +1625,7 @@ button, input, select, textarea {
 .habit-guide-btn {
   flex-shrink: 0;
   white-space: nowrap;
-  align-self: center;
+  align-self: flex-start;
 }
 
 .habit-optional input {
@@ -6000,6 +6000,29 @@ summary:focus-visible {
 .section-jump-highlight {
   animation: sectionJumpFlash 1.5s ease-out;
   scroll-margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .habit-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .habit-item-main {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .habit-item-actions {
+    width: 100%;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+  .habit-optional {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .habit-guide-btn {
+    align-self: flex-end;
+  }
 }
 
 @media (max-width: 520px) {
